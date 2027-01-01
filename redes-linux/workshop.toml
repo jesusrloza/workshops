@@ -1,0 +1,106 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "redes-linux"
+name = "Redes Linux"
+icon = "network"                  # ícono de Lucide (_shared/lucide.json)
+summary = "Capas, direcciones y subredes, ARP, rutas y routers, NAT, DHCP, DNS, IPv6, VLANs, OSPF y diagnóstico, en una red de oficina que montas tú"
+level = "Inicial–avanzado (basta con saber moverte en la terminal)"
+duration = "~10 h en 3 sesiones"
+status = "disponible"
+
+[home]
+eyebrow = "Laboratorio práctico · redes con Linux"
+title_html = "Aprende redes <em>montándolas</em>."
+lead_html = """Construyes la red de una oficina, equipo a equipo, con contenedores que hacen de PCs, routers y servidores.
+  Cada paso tiene el comando exacto, la salida que deberías ver y un <code>check.sh</code> que verifica tu red. Sin <code>sudo</code> y sin tocar la red de tu máquina."""
+first_check = "exercises/00b-laboratorio/check.sh"
+
+[docs]
+# Sesiones dentro de un equipo: "pc1:/# comando"
+prompts = ['[a-z][a-z0-9-]*:[/~][^ ]*#']
+
+[theme]
+# Paleta del taller: cada token de _shared/assets/style.css como [claro, oscuro]. Azul cielo: se separa
+# del morado de Podman y del teal que usan los diagramas. El build revisa el contraste; véase docs/diseno.html.
+bg          = ["#f5f8fb", "#0b131c"]
+surface     = ["#ffffff", "#111c27"]
+surface-2   = ["#eef3f8", "#172634"]
+border      = ["#dbe4ee", "#263849"]
+text        = ["#13202e", "#e6eef6"]
+muted       = ["#556273", "#9fb0c2"]
+accent      = ["#0369a1", "#38bdf8"]
+accent-soft = ["#e0f2fe", "#0c2a3d"]
+accent-text = ["#075985", "#7dd3fc"]
+accent-2    = ["#4f46e5", "#818cf8"]   # segundo color de los degradados (índigo)
+code-bg     = ["#0f1a26", "#070d14"]
+code-text   = ["#e6eef6", "#e6eef6"]
+code-muted  = ["#8ea3b8", "#7d93a9"]
+code-prompt = ["#38bdf8", "#38bdf8"]
+goal        = ["#0369a1", "#38bdf8"]
+goal-bg     = ["#eef7fd", "#0d2231"]
+dg-bg       = ["#f8fbfd", "#0e1720"]
+dg-box      = ["#ffffff", "#15212d"]
+dg-line     = ["#a3b4c5", "#3d5266"]
+dg-text     = ["#13202e", "#e6eef6"]
+dg-muted    = ["#556273", "#9fb0c2"]
+dg-arrow    = ["#45556a", "#b3c3d4"]
+dg-p        = ["#0284c7", "#38bdf8"]
+dg-p-fill   = ["#e0f2fe", "#0c2a3d"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos", "00b-laboratorio"]
+
+[[groups]]
+name = "Fundamentos"
+pages = ["01-tu-maquina", "02-subredes", "03-capa2", "04-router"]
+
+[[groups]]
+name = "Transporte y servicios"
+pages = ["05-icmp-mtu", "06-tcp-udp", "07-nat", "08-dhcp", "09-dns", "10-http-tls"]
+
+[[groups]]
+name = "Avanzado"
+pages = ["11-ipv6", "12-red-a-mano", "13-ospf", "14-diagnostico"]
+
+[[groups]]
+name = "Reto final"
+pages = ["15-reto-sede2"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"00b-laboratorio" = "flask-conical"
+"01-tu-maquina" = "laptop"
+"02-subredes" = "calculator"
+"03-capa2" = "cable"
+"04-router" = "router"
+"05-icmp-mtu" = "ruler"
+"06-tcp-udp" = "handshake"
+"07-nat" = "drama"
+"08-dhcp" = "ticket"
+"09-dns" = "book-user"
+"10-http-tls" = "lock"
+"11-ipv6" = "binary"
+"12-red-a-mano" = "wrench"
+"13-ospf" = "route"
+"14-diagnostico" = "gauge"
+"15-reto-sede2" = "trophy"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+slow = 'podman (build|pull)\b|traceroute|mtr |iperf3 -c'
+# Salidas que muestran un fallo a propósito
+expected_errors = ['Network unreachable', '100% packet loss', 'Destination Host Unreachable', 'Connection refused',
+                   'timed out', 'Could not connect', 'Try again', 'mount of /sys failed']
+
+[test.before_verify]
+"01-tu-maquina" = "bash exercises/01-tu-maquina/solution/respuestas.sh > exercises/01-tu-maquina/respuestas.txt"
+"02-subredes" = "cp exercises/02-subredes/solution/respuestas.txt exercises/02-subredes/respuestas.txt"
+"14-diagnostico" = "bash exercises/14-diagnostico/solution/averias.sh"
+"15-reto-sede2" = "bash exercises/15-reto-sede2/solution/sede2.sh"

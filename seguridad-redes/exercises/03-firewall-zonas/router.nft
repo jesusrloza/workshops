@@ -1,0 +1,42 @@
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "wan" masquerade
+	}
+
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "wan" tcp dport 80 dnat to 10.10.2.10
+	}
+}
+table inet filtro {
+	map zonas {
+		type ifname . ifname : verdict
+		elements = { "lan" . "wan" : accept,
+			     "dmz" . "wan" : jump dmz_wan,
+			     "lan" . "dmz" : jump lan_dmz,
+			     "wan" . "dmz" : jump wan_dmz }
+	}
+
+	chain reenvio {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname . oifname vmap @zonas
+		log prefix "fw-descarta " group 1
+	}
+
+	chain lan_dmz {
+		icmp type echo-request accept
+		tcp dport { 80, 443 } accept
+	}
+
+	chain dmz_wan {
+		tcp dport { 80, 443 } accept
+		udp dport 53 accept
+	}
+
+	chain wan_dmz {
+		ct status dnat accept
+	}
+}

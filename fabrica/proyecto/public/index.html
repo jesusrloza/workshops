@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bodega · herramientas del barrio</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #faf9f7; color: #1c1917; }
+  h1 { font-family: ui-serif, Georgia, serif; }
+  li { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #d6d3d1; }
+  .prestada { color: #78716c; }
+  button { font: inherit; padding: 4px 12px; }
+  #mensaje { min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>Bodega</h1>
+<p>Herramientas del barrio. Socio: <select id="socio"><option value="1">Ana</option><option value="2">Luis</option><option value="3">Bea</option></select></p>
+<p id="mensaje" role="status"></p>
+<ul id="lista"></ul>
+<script>
+  const lista = document.getElementById("lista"), mensaje = document.getElementById("mensaje");
+  async function cargar() {
+    const hs = await (await fetch("/api/herramientas")).json();
+    lista.innerHTML = "";
+    for (const h of hs) {
+      const li = document.createElement("li");
+      li.dataset.herramienta = h.id;
+      li.innerHTML = `<span class="${h.prestada ? "prestada" : ""}">${h.nombre} · ${h.categoria}</span>`;
+      if (!h.prestada) {
+        const b = document.createElement("button");
+        b.textContent = "Prestar";
+        b.onclick = async () => {
+          const r = await fetch("/api/prestamos", { method: "POST", body: JSON.stringify({ herramienta: h.id, socio: Number(socio.value) }) });
+          const d = await r.json();
+          mensaje.textContent = r.ok ? `Prestada hasta el ${d.vence}` : d.error;
+          cargar();
+        };
+        li.append(b);
+      } else li.append("prestada");
+      lista.append(li);
+    }
+  }
+  cargar();
+</script>
+</body>
+</html>

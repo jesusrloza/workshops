@@ -1,0 +1,11 @@
+# Ejercicio 01 · Reconocimiento
+# Escribe cada hallazgo después del "=". Las listas de puertos o nombres, separadas por comas (el orden da igual).
+
+equipos_internet =   # 1. Paso 2: ¿cuántos equipos responden en 198.51.100.0/24, contando al atacante?
+tcp_router_wan =     # 2. Paso 2: puertos TCP abiertos en la IP pública del router (198.51.100.2)
+puerto_culpable =    # 3. Paso 3: ¿a qué puerto apunta la regla que hace parecer vivas todas las IPs?
+equipos_lan =        # 4. Paso 4: ¿cuántos equipos ve pc3 en 10.10.1.0/24, contándose a sí mismo?
+tcp_srv =            # 5. Paso 4: puertos TCP abiertos en srv (de los 65535)
+udp_srv =            # 6. Paso 4: puertos UDP abiertos en srv, de los que probaste
+version_dns =        # 7. Paso 5: programa y versión del servidor DNS de srv (p. ej. "bind 9.18")
+nombres_cert =       # 8. Paso 5: nombres (DNS) que lleva el certificado de srv

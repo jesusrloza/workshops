@@ -1,0 +1,3 @@
+FROM localhost/lab-app:1.0
+ENV APP_VERSION=1.0
+LABEL lab="podman-lab" org.opencontainers.image.version="1.0"

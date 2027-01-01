@@ -1,0 +1,60 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "fabrica"
+name = "Fábrica de software con agentes"
+icon = "factory"   # ícono de Lucide (_shared/lucide.json)
+summary = "El día a día cuando los agentes escriben y revisan casi todo: qué escribe la persona, qué revisa y cómo se monta y se mide la fábrica"
+level = "Intermedio · requiere Ingeniería con agentes (10a) y HTML efectivo (11)"
+duration = "~10 h en 4 sesiones (en construcción)"
+status = "en construcción"
+red = "online"   # usa un modelo en la nube
+
+[home]
+eyebrow = "Laboratorio práctico · fase 12 · en construcción"
+title_html = "Diseña <em>la línea</em>, no las piezas."
+lead_html = """Cuando los agentes escriben y revisan casi todo el código, la persona cambia de sitio: escribe la spec y las pruebas antes, y lee la evidencia después.
+  Aquí montas esa fábrica sobre un proyecto nuevo, Bodega, y la mides. Empieza por las <a href="../../docs/plan-fabrica/propuestas.html">cuatro formas de montarla</a>."""
+first_check = "exercises/01-entorno/check.sh"
+
+[docs]
+prompts = []
+indice = ["07-cola", "08-bucle"]   # prueba (22-12-2026): índice de pasos al margen
+
+# Paleta del taller: ámbar oscuro (el de una fábrica), separado del naranja de Rust,
+# el verde de Ingeniería con agentes y el fucsia de HTML efectivo. El build revisa el contraste.
+[theme]
+accent      = ["#a16207", "#d4a017"]
+accent-2    = ["#d97706", "#f59e0b"]
+accent-soft = ["#fef3c7", "#3a2f0b"]
+accent-text = ["#854d0e", "#fde68a"]
+code-prompt = ["#facc15", "#facc15"]
+goal        = ["#a16207", "#facc15"]
+goal-bg     = ["#fffbeb", "#2a220a"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos"]
+
+[[groups]]
+name = "Montar la fábrica"
+pages = ["01-entorno", "02-contrato", "03-disenar", "04-linea", "05-revisor", "06-hilos", "07-cola", "08-bucle"]
+
+[[groups]]
+name = "Referencia"
+pages = ["glosario", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"01-entorno" = "wrench"
+"02-contrato" = "drafting-compass"
+"03-disenar" = "pencil-ruler"
+"04-linea" = "siren"
+"05-revisor" = "scan-search"
+"06-hilos" = "git-fork"
+"07-cola" = "layout-dashboard"
+"08-bucle" = "gauge"
+glosario = "book-open"
+facilitador = "presentation"
+
+[test]
+slow = 'claude -p|scripts/hilos.sh docs|scripts/cola.ts$'
+expected_errors = []

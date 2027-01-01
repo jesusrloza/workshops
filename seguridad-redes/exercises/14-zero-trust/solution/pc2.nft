@@ -1,0 +1,16 @@
+#!/usr/sbin/nft -f
+# Firewall de host de pc2, la CA (reto 1 del 14): no ofrece nada, así que no entra nada que no haya pedido.
+# Cargar:  nft -f /etc/pc2.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+table inet filtro
+delete table inet filtro
+table inet filtro {
+	chain entrada {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept   # respuestas a lo que pc2 inició
+		ct state invalid drop
+		iifname "lo" accept
+		icmp type echo-request accept
+		meta l4proto ipv6-icmp accept          # IPv6 no funciona sin Neighbor Discovery
+		log prefix "pc2-descarta " group 1
+	}
+}

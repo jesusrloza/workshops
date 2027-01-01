@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structs, enums y `match` · Fundamentos de Rust</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--accent:light-dark(#b7410e,#fb923c);--accent-soft:light-dark(#fdebe1,#3a2114);--accent-text:light-dark(#9a3412,#fdba74);--code-prompt:light-dark(#fb923c,#fb923c);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-anvil " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/></svg></span> Fundamentos de Rust</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="01-instalacion.html" data-slug="01-instalacion"><span class="nav-num">01</span><span class="nav-title">Instalación</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-hola-cargo.html" data-slug="02-hola-cargo"><span class="nav-num">02</span><span class="nav-title">Hola, Cargo</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">El lenguaje</p><ul><li><a href="03-variables-tipos.html" data-slug="03-variables-tipos"><span class="nav-num">03</span><span class="nav-title">Variables y tipos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-funciones.html" data-slug="04-funciones"><span class="nav-num">04</span><span class="nav-title">Funciones y control de flujo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-ownership.html" data-slug="05-ownership"><span class="nav-num">05</span><span class="nav-title">Ownership y borrowing</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-structs-enums.html" aria-current="page" data-slug="06-structs-enums"><span class="nav-num">06</span><span class="nav-title">Structs, enums y `match`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-errores.html" data-slug="07-errores"><span class="nav-num">07</span><span class="nav-title">Errores: `Option` y `Result`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-colecciones.html" data-slug="08-colecciones"><span class="nav-num">08</span><span class="nav-title">Colecciones e iteradores</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-traits.html" data-slug="09-traits"><span class="nav-num">09</span><span class="nav-title">Traits y genéricos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="10-modulos.html" data-slug="10-modulos"><span class="nav-num">10</span><span class="nav-title">Módulos, crates y pruebas</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">La migración</p><ul><li><a href="11-migracion.html" data-slug="11-migracion"><span class="nav-num">11</span><span class="nav-title">La migración</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="12-reto-final.html" data-slug="12-reto-final"><span class="nav-num">12</span><span class="nav-title">Reto final</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Troubleshooting</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress" data-slug="06-structs-enums" data-steps="7"><div class="bar"><span></span></div><small></small></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-shapes " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></span> 06 · Structs, enums y <code>match</code></h1>
+<aside class="callout goal"><svg class="icon i-target c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><p><strong>Objetivo:</strong> crear tus propios tipos: una <code>struct</code> para la petición de una línea de log, con métodos, y un <code>enum</code> para la clase de su estado HTTP; usar <code>match</code> para tratar cada caso y ver cómo el compilador te avisa cuando añades uno nuevo. Al final conviertes líneas reales del log en peticiones, y descubres que <button type="button" class="term" popovertarget="gl-1"><code>Option</code></button><span class="gloss" id="gl-1" popover><strong>Option</strong> El tipo que representa un valor que puede faltar: <code>Some(valor)</code> o <code>None</code>. Sustituye a <code>null</code> y <code>undefined</code>, y el compilador obliga a tratar los dos casos. Ver <a href="03-variables-tipos.html">03, paso 10</a>. <a href="glosario.html#option">Glosario →</a></span> es un <code>enum</code> más.</p></aside>
+<p><strong>Tiempo:</strong> 45 min · <strong>Conceptos:</strong> <code>struct</code>, campos, <code>#[derive(Debug)]</code>, <code>{:?}</code> y <code>{:#?}</code>, <code>impl</code>, métodos con <code>&amp;self</code>, funciones asociadas y <code>Self</code>, <code>enum</code>, variantes con datos, <code>match</code> sobre un <code>enum</code>, patrones que capturan (<code>otro =&gt;</code>), exhaustividad, <code>Option</code> como <code>enum</code>, cadenas <em>raw</em> (<code>r#&quot;…&quot;#</code>)</p>
+<p>Hasta ahora una petición eran variables sueltas o una tupla <code>(u16, u64)</code>, en la que nadie sabe qué es <code>.1</code>. Con una <code>struct</code>, cada dato tiene nombre y tipo, y con un <code>enum</code>, el compilador conoce <strong>todas</strong> las formas que puede tener un valor.</p>
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/06-structs-enums/check.sh --pre</span></span></code></pre></div>
+<h2 id="pasos">Pasos</h2>
+<h3 id="paso-1-crea-el-proyecto" class="step"><label><input type="checkbox" class="step-check" data-key="06-structs-enums:1"><span>Paso 1 — Crea el proyecto</span></label></h3>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo new lab/registro</span></span>
+<span class="out">    Creating binary (application) `registro` package</span>
+<span class="out">note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/registro</span></span></code></pre></div>
+<p>En cada paso <strong>reemplazas</strong> <code>src/main.rs</code> (o la parte que se indica). Cada versión completa está en <a href="../exercises/06-structs-enums/solution"><code>solution/</code></a> como <code>pasoN.rs</code>.</p>
+<h3 id="paso-2-una-struct-para-la-petición" class="step"><label><input type="checkbox" class="step-check" data-key="06-structs-enums:2"><span>Paso 2 — Una <code>struct</code> para la petición</span></label></h3>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>struct Peticion {
+    ip: String,
+    metodo: String,
+    ruta: String,
+    estado: u16,
+    bytes: u64,
+}
+
+fn main() {
+    let p = Peticion {
+        ip: String::from(&quot;10.0.0.7&quot;),
+        metodo: String::from(&quot;GET&quot;),
+        ruta: String::from(&quot;/index.html&quot;),
+        estado: 200,
+        bytes: 5120,
+    };
+    println!(&quot;{} pidió {}&quot;, p.ip, p.ruta);
+    println!(&quot;{} → {} ({} bytes)&quot;, p.metodo, p.estado, p.bytes);
+    println!(&quot;{p:?}&quot;);
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling registro v0.1.0 (/home/ana/rust/lab/registro)</span>
+<span class="out">error[E0277]: `Peticion` doesn&#x27;t implement `Debug`</span>
+<span class="out">  --&gt; src/main.rs:19:15</span>
+<span class="out">   |</span>
+<span class="out">19 |     println!(&quot;{p:?}&quot;);</span>
+<span class="out">   |               ^^^^^ `Peticion` cannot be formatted using `{:?}` because it doesn&#x27;t implement `Debug`</span>
+<span class="out">   |</span>
+<span class="out">   = help: the trait `Debug` is not implemented for `Peticion`</span>
+<span class="out">help: consider annotating `Peticion` with `#[derive(Debug)]`</span>
+<span class="out">   |</span>
+<span class="out"> 1 + #[derive(Debug)]</span>
+<span class="out"> 2 | struct Peticion {</span>
+<span class="out">   |</span>
+<span class="out"></span>
+<span class="out">For more information about this error, try `rustc --explain E0277`.</span>
+<span class="out">error: could not compile `registro` (bin &quot;registro&quot;) due to 1 previous error</span></code></pre></div>
+<p>La <code>struct</code> define un tipo nuevo con campos con nombre. Se crea con <code>Peticion { campo: valor, … }</code>, dando <strong>todos</strong> los campos, y se lee con <code>p.campo</code>.</p>
+<p>Los campos de texto son <button type="button" class="term" popovertarget="gl-2"><code>String</code></button><span class="gloss" id="gl-2" popover><strong>String</strong> Un texto UTF-8 propio, guardado en el <em>heap</em>, que puede crecer. Ver <a href="03-variables-tipos.html">03, paso 8</a>. <a href="glosario.html#string">Glosario →</a></span> y no <button type="button" class="term" popovertarget="gl-3"><code>&amp;str</code></button><span class="gloss" id="gl-3" popover><strong>&amp;str</strong> Una vista de solo lectura a un texto UTF-8 que vive en otro sitio. Los literales (<code>&quot;GET&quot;</code>) son <code>&amp;str</code>. Ver <a href="03-variables-tipos.html">03, paso 8</a>. <a href="glosario.html#str">Glosario →</a></span>: la petición es <strong>dueña</strong> de sus datos, como aprendiste en el 05. Una <code>struct</code> con <code>&amp;str</code> tendría que demostrar que el texto prestado vive más que ella, con <em>lifetimes</em> escritos a mano; cuando una <code>struct</code> guarda algo, lo normal es que sea suyo.</p>
+<p><code>{:?}</code> no funciona con un tipo nuevo: Rust no sabe cómo mostrarlo hasta que se lo pides. Lo pide un <em><button type="button" class="term" popovertarget="gl-4">trait</button><span class="gloss" id="gl-4" popover><strong>Trait</strong> Un conjunto de comportamientos que un tipo implementa, como las <code>interface</code> de TS o los <code>Protocol</code> de Python. La suma, la división o el formato <code>{:?}</code> son traits; <code>Display</code>, <code>Error</code> y <code>From</code> también. Se implementan con <code>impl Trait for Tipo</code>. Ver <a href="09-traits.html">09 · Traits y genéricos</a>. <a href="glosario.html#trait">Glosario →</a></span></em>, <code>Debug</code>, como el <code>Div</code> del 03.</p>
+<h3 id="paso-3-derivedebug" class="step"><label><input type="checkbox" class="step-check" data-key="06-structs-enums:3"><span>Paso 3 — <code>#[derive(Debug)]</code></span></label></h3>
+<p>Haz caso al <code>help:</code> y añade la línea encima de la <code>struct</code>, y otro <code>println!</code> con <code>{p:#?}</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>#[derive(Debug)]
+struct Peticion {
+    ip: String,
+    metodo: String,
+    ruta: String,
+    estado: u16,
+    bytes: u64,
+}
+
+fn main() {
+    let p = Peticion {
+        ip: String::from(&quot;10.0.0.7&quot;),
+        metodo: String::from(&quot;GET&quot;),
+        ruta: String::from(&quot;/index.html&quot;),
+        estado: 200,
+        bytes: 5120,
+    };
+    println!(&quot;{} pidió {}&quot;, p.ip, p.ruta);
+    println!(&quot;{} → {} ({} bytes)&quot;, p.metodo, p.estado, p.bytes);
+    println!(&quot;{p:?}&quot;);
+    println!(&quot;{p:#?}&quot;);
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling registro v0.1.0 (/home/ana/rust/lab/registro)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s</span>
+<span class="out">     Running `target/debug/registro`</span>
+<span class="out">10.0.0.7 pidió /index.html</span>
+<span class="out">GET → 200 (5120 bytes)</span>
+<span class="out">Peticion { ip: &quot;10.0.0.7&quot;, metodo: &quot;GET&quot;, ruta: &quot;/index.html&quot;, estado: 200, bytes: 5120 }</span>
+<span class="out">Peticion {</span>
+<span class="out">    ip: &quot;10.0.0.7&quot;,</span>
+<span class="out">    metodo: &quot;GET&quot;,</span>
+<span class="out">    ruta: &quot;/index.html&quot;,</span>
+<span class="out">    estado: 200,</span>
+<span class="out">    bytes: 5120,</span>
+<span class="out">}</span></code></pre></div>
+<p><code>#[derive(Debug)]</code> es un <strong>atributo</strong>: le pide al compilador que escriba por ti el código que muestra la <code>struct</code>. <code>{:?}</code> la muestra en una línea y <code>{:#?}</code> en varias, con sangría, para depurar estructuras grandes. Hay más traits que se derivan así (<code>Clone</code>, <code>PartialEq</code>…): los verás en los retos y en el 09.</p>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> una <code>struct</code> es como una <code>interface</code> o un <code>type</code> de TS con objetos que la cumplen, o una <code>@dataclass</code> de Python. La diferencia: no puedes añadir campos sobre la marcha (<code>p.nuevo = 1</code>), ni dejar uno sin dar. <code>#[derive(Debug)]</code> es el <code>__repr__</code> que <code>@dataclass</code> genera solo.</p></aside>
+<h3 id="paso-4-métodos-impl" class="step"><label><input type="checkbox" class="step-check" data-key="06-structs-enums:4"><span>Paso 4 — Métodos: <code>impl</code></span></label></h3>
+<p>Añade un bloque <code>impl</code> debajo de la <code>struct</code>, con una función para crear peticiones y dos métodos, y cambia <code>main</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>#[derive(Debug)]
+struct Peticion {
+    ip: String,
+    metodo: String,
+    ruta: String,
+    estado: u16,
+    bytes: u64,
+}
+
+impl Peticion {
+    fn nueva(ip: &amp;str, metodo: &amp;str, ruta: &amp;str, estado: u16, bytes: u64) -&gt; Self {
+        Peticion {
+            ip: ip.to_string(),
+            metodo: metodo.to_string(),
+            ruta: ruta.to_string(),
+            estado,
+            bytes,
+        }
+    }
+
+    fn es_error(&amp;self) -&gt; bool {
+        self.estado &gt;= 400
+    }
+
+    fn kib(&amp;self) -&gt; f64 {
+        self.bytes as f64 / 1024.0
+    }
+}
+
+fn main() {
+    let p = Peticion::nueva(&quot;10.0.0.9&quot;, &quot;GET&quot;, &quot;/no-existe&quot;, 404, 1536);
+    println!(&quot;{} {} {} → {}&quot;, p.ip, p.metodo, p.ruta, p.estado);
+    println!(&quot;¿error? {}, {} KiB&quot;, p.es_error(), p.kib());
+    println!(&quot;{p:?}&quot;);
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling registro v0.1.0 (/home/ana/rust/lab/registro)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s</span>
+<span class="out">     Running `target/debug/registro`</span>
+<span class="out">10.0.0.9 GET /no-existe → 404</span>
+<span class="out">¿error? true, 1.5 KiB</span>
+<span class="out">Peticion { ip: &quot;10.0.0.9&quot;, metodo: &quot;GET&quot;, ruta: &quot;/no-existe&quot;, estado: 404, bytes: 1536 }</span></code></pre></div>
+<p>Dentro de <code>impl Peticion</code> hay dos tipos de funciones:</p>
+<ul><li><strong>Funciones asociadas</strong>, sin <code>self</code>: se llaman con <code>Peticion::nueva(…)</code>, como <code>String::from(…)</code>. <code>Self</code> es otro nombre para el tipo del <code>impl</code>. Rust no tiene constructores: <code>nueva</code> (o <code>new</code>, en inglés) es solo una convención. Recibe <code>&amp;str</code> y copia con <code>to_string()</code> lo que guarda: el patrón del 05.</li><li><strong>Métodos</strong>, con <code>&amp;self</code>: se llaman con <code>p.es_error()</code>, y dentro, <code>self</code> es la petición.</li></ul>
+<p><code>estado,</code> es la forma corta de <code>estado: estado,</code>, cuando la variable se llama igual que el campo (como en los objetos de TS).</p>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c"><span class="part" data-n="1">fn es_error</span>(<span class="part" data-n="2">&amp;self</span>) <span class="part" data-n="3">-&gt; bool</span> {</span></span></code></pre></div><ol class="parts"><li data-n="1"><code>fn es_error</code> un método: una función dentro del <code>impl</code></li><li data-n="2"><code>&amp;self</code> la petición sobre la que se llama, <strong>prestada</strong> para leer: <code>p.es_error()</code> equivale a <code>Peticion::es_error(&amp;p)</code></li><li data-n="3"><code>-&gt; bool</code> lo que devuelve, como cualquier función</li></ol></figure>
+<p>Con <code>&amp;self</code> el método solo lee. Si necesitara cambiar algún campo, sería <code>&amp;mut self</code>; y con <code>self</code> a secas se quedaría con la petición (la consumiría), igual que los parámetros del 05.</p>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> <code>&amp;self</code> es el <code>self</code> explícito de Python, que además dice si el método lee, modifica o consume el objeto. En TS es el <code>this</code> implícito de una clase. Rust separa los datos (<code>struct</code>) del comportamiento (<code>impl</code>), y no hay herencia: para compartir comportamiento entre tipos están los traits (09).</p></aside>
+<h3 id="paso-5-un-enum-para-la-clase-del-estado" class="step"><label><input type="checkbox" class="step-check" data-key="06-structs-enums:5"><span>Paso 5 — Un <code>enum</code> para la clase del estado</span></label></h3>
+<p>En el 04 la clase del estado era un texto (<code>&quot;error del cliente&quot;</code>). Un texto puede tener erratas y nadie comprueba que lo tratas bien. Un <code>enum</code> declara <strong>todas</strong> las clases posibles, y una de ellas lleva un dato: el estado raro que no encaja.</p>
+<p>Añade el método <code>clase</code> <strong>dentro</strong> del <code>impl Peticion</code>, después de <code>kib</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>    fn clase(&amp;self) -&gt; Clase {
+        match self.estado {
+            200..=299 =&gt; Clase::Exito,
+            300..=399 =&gt; Clase::Redireccion,
+            400..=499 =&gt; Clase::ErrorCliente,
+            500..=599 =&gt; Clase::ErrorServidor,
+            otro =&gt; Clase::Otra(otro),
+        }
+    }</code></pre></div>
+<p>Y debajo del <code>impl</code>, el <code>enum</code>, su propio <code>impl</code>, una función para mostrar una petición y el nuevo <code>main</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>#[derive(Debug)]
+enum Clase {
+    Exito,
+    Redireccion,
+    ErrorCliente,
+    ErrorServidor,
+    Otra(u16),
+}
+
+impl Clase {
+    fn descripcion(&amp;self) -&gt; String {
+        match self {
+            Clase::Exito =&gt; String::from(&quot;éxito&quot;),
+            Clase::Redireccion =&gt; String::from(&quot;redirección&quot;),
+            Clase::ErrorCliente =&gt; String::from(&quot;error del cliente&quot;),
+            Clase::ErrorServidor =&gt; String::from(&quot;error del servidor&quot;),
+            Clase::Otra(estado) =&gt; format!(&quot;estado raro ({estado})&quot;),
+        }
+    }
+}
+
+fn muestra(p: &amp;Peticion) {
+    let clase = p.clase();
+    let texto = clase.descripcion();
+    println!(&quot;{} {} {} → {clase:?}: {texto}&quot;, p.ip, p.metodo, p.ruta);
+    if p.es_error() {
+        println!(&quot;  ¡error! ({} KiB)&quot;, p.kib());
+    }
+}
+
+fn main() {
+    let peticiones = [
+        Peticion::nueva(&quot;10.0.0.7&quot;, &quot;GET&quot;, &quot;/index.html&quot;, 200, 5120),
+        Peticion::nueva(&quot;10.0.0.9&quot;, &quot;GET&quot;, &quot;/no-existe&quot;, 404, 1536),
+        Peticion::nueva(&quot;10.0.0.7&quot;, &quot;GET&quot;, &quot;/subida&quot;, 102, 0),
+    ];
+    for p in &amp;peticiones {
+        muestra(p);
+    }
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling registro v0.1.0 (/home/ana/rust/lab/registro)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s</span>
+<span class="out">     Running `target/debug/registro`</span>
+<span class="out">10.0.0.7 GET /index.html → Exito: éxito</span>
+<span class="out">10.0.0.9 GET /no-existe → ErrorCliente: error del cliente</span>
+<span class="out">  ¡error! (1.5 KiB)</span>
+<span class="out">10.0.0.7 GET /subida → Otra(102): estado raro (102)</span></code></pre></div>
+<ul><li>Un valor de tipo <code>Clase</code> es <strong>una</strong> de sus variantes: <code>Clase::Exito</code>, <code>Clase::ErrorCliente</code>… y <code>Clase::Otra(102)</code>, que además lleva un <code>u16</code> dentro.</li><li>En <code>match self.estado</code>, el último brazo no es <code>_</code> sino <code>otro</code>: un patrón que coincide con cualquier valor <strong>y lo guarda</strong> en esa variable, para usarlo a la derecha de <code>=&gt;</code>.</li><li>En <code>descripcion</code>, <code>Clase::Otra(estado)</code> saca el número que lleva la variante. Es la única forma de llegar a él: el dato solo existe si la variante es <code>Otra</code>.</li><li><code>for p in &amp;peticiones</code> recorre el array <strong>prestado</strong>: cada <code>p</code> es un <code>&amp;Peticion</code>, justo lo que pide <code>muestra</code>. Sin el <code>&amp;</code>, el <code>for</code> movería las peticiones fuera del array (05).</li></ul>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c"><span class="part" data-n="1">Clase::Otra</span><span class="part" data-n="2">(estado)</span> <span class="part" data-n="3">=&gt; format!(&quot;estado raro ({estado})&quot;)</span>,</span></span></code></pre></div><ol class="parts"><li data-n="1"><code>Clase::Otra</code> el patrón: coincide solo con la variante <code>Otra</code></li><li data-n="2"><code>(estado)</code> captura el <code>u16</code> que lleva dentro en una variable nueva</li><li data-n="3"><code>=&gt; format!(&quot;estado raro ({estado})&quot;)</code> el valor de este brazo, un <code>String</code> como el de los demás</li></ol></figure>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> es una <strong>unión discriminada</strong> de TS: <code>type Clase = { tipo: &quot;exito&quot; } | … | { tipo: &quot;otra&quot;, estado: number }</code>, con <code>switch (c.tipo)</code>. En Rust es más corto y el compilador comprueba que cubres todos los casos sin trucos (en TS hace falta el truco del <code>never</code>). Los <code>Enum</code> de Python no llevan datos; lo más parecido son varias <code>@dataclass</code> unidas con <code>|</code> y un <code>match</code>/<code>case</code>, sin comprobación de que estén todas.</p></aside>
+<h3 id="paso-6-añade-una-variante-y-deja-que-el-compilador-te-guíe" class="step"><label><input type="checkbox" class="step-check" data-key="06-structs-enums:6"><span>Paso 6 — Añade una variante y deja que el compilador te guíe</span></label></h3>
+<p>Los estados 1xx existen (<code>101 Switching Protocols</code>, por ejemplo). Añade la variante <code>Informativa</code> al principio del <code>enum</code>, y su brazo en <code>clase()</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>enum Clase {
+    Informativa,
+    Exito,</code></pre></div>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>        match self.estado {
+            100..=199 =&gt; Clase::Informativa,
+            200..=299 =&gt; Clase::Exito,</code></pre></div>
+<p>Pero <strong>no</strong> toques <code>descripcion</code>:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling registro v0.1.0 (/home/ana/rust/lab/registro)</span>
+<span class="out">error[E0004]: non-exhaustive patterns: `&amp;Clase::Informativa` not covered</span>
+<span class="out">  --&gt; src/main.rs:53:15</span>
+<span class="out">   |</span>
+<span class="out">53 |         match self {</span>
+<span class="out">   |               ^^^^ pattern `&amp;Clase::Informativa` not covered</span>
+<span class="out">   |</span>
+<span class="out">note: `Clase` defined here</span>
+<span class="out">  --&gt; src/main.rs:42:6</span>
+<span class="out">   |</span>
+<span class="out">42 | enum Clase {</span>
+<span class="out">   |      ^^^^^</span>
+<span class="out">43 |     Informativa,</span>
+<span class="out">   |     ----------- not covered</span>
+<span class="out">   = note: the matched value is of type `&amp;Clase`</span>
+<span class="out">help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown</span>
+<span class="out">   |</span>
+<span class="out">58 ~             Clase::Otra(estado) =&gt; format!(&quot;estado raro ({estado})&quot;),</span>
+<span class="out">59 ~             &amp;Clase::Informativa =&gt; todo!(),</span>
+<span class="out">   |</span>
+<span class="out"></span>
+<span class="out">For more information about this error, try `rustc --explain E0004`.</span>
+<span class="out">error: could not compile `registro` (bin &quot;registro&quot;) due to 1 previous error</span></code></pre></div>
+<p>Este es el superpoder del <code>match</code> exhaustivo. En un programa grande, una variante nueva rompe la compilación en <strong>cada</strong> <code>match</code> que no la trata, y el error te lleva a cada sitio. En TS o Python, el caso nuevo pasaría en silencio por el <code>default</code> o por ninguna rama.</p>
+<p>Por eso, con tus propios <code>enum</code>, evita el brazo <code>_</code>: si hubieras escrito <code>_ =&gt; String::from(&quot;otra cosa&quot;)</code> en <code>descripcion</code>, ahora compilaría sin avisarte.</p>
+<aside class="callout tip"><svg class="icon i-lightbulb c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><p>El <code>help:</code> escribe <code>&amp;Clase::Informativa</code> porque <code>self</code> es un <code>&amp;Clase</code>. No hace falta el <code>&amp;</code>: <code>match</code> sobre una referencia acepta los patrones sin él. Así lo escribirás en el paso siguiente.</p></aside>
+<h3 id="paso-7-option-es-un-enum-de-una-línea-del-log-a-una-peticion" class="step"><label><input type="checkbox" class="step-check" data-key="06-structs-enums:7"><span>Paso 7 — <code>Option</code> es un <code>enum</code>: de una línea del log a una <code>Peticion</code></span></label></h3>
+<p>Ahora, lo que de verdad hace falta: convertir una línea del log en una <code>Peticion</code>. No todas las líneas son válidas, así que la función devuelve un <code>Option&lt;Peticion&gt;</code>. Haz tres cambios:</p>
+<ol><li>Añade el brazo que falta en <code>descripcion</code>: <code>Clase::Informativa =&gt; String::from(&quot;informativa&quot;),</code>.</li><li>Cambia la función <code>nueva</code> del <code>impl Peticion</code> por esta otra:</li></ol>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>    fn desde_linea(linea: &amp;str) -&gt; Option&lt;Peticion&gt; {
+        let campos: Vec&lt;&amp;str&gt; = linea.split_whitespace().collect();
+        if campos.len() &lt; 10 {
+            return None;
+        }
+        Some(Peticion {
+            ip: campos[0].to_string(),
+            metodo: campos[5].trim_start_matches(&#x27;&quot;&#x27;).to_string(),
+            ruta: campos[6].to_string(),
+            estado: campos[8].parse().unwrap_or(0),
+            bytes: campos[9].parse().unwrap_or(0),
+        })
+    }</code></pre></div>
+<ol><li>Y <code>main</code>, por este:</li></ol>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn main() {
+    let lineas = [
+        r#&quot;10.0.0.7 - - [15/Dec/2026:10:00:01 +0000] &quot;GET /index.html HTTP/1.1&quot; 200 5120 &quot;-&quot; &quot;curl/8.20&quot;&quot;#,
+        r#&quot;10.0.0.9 - - [15/Dec/2026:10:00:02 +0000] &quot;GET /no-existe HTTP/1.1&quot; 404 1536 &quot;-&quot; &quot;curl/8.20&quot;&quot;#,
+        &quot;esto no es una línea de log&quot;,
+    ];
+    for linea in lineas {
+        match Peticion::desde_linea(linea) {
+            Some(p) =&gt; muestra(&amp;p),
+            None =&gt; println!(&quot;inválida: {linea}&quot;),
+        }
+    }
+}</code></pre></div>
+<p>El archivo completo está en <a href="../exercises/06-structs-enums/solution/main.rs"><code>solution/main.rs</code></a>.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling registro v0.1.0 (/home/ana/rust/lab/registro)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s</span>
+<span class="out">     Running `target/debug/registro`</span>
+<span class="out">10.0.0.7 GET /index.html → Exito: éxito</span>
+<span class="out">10.0.0.9 GET /no-existe → ErrorCliente: error del cliente</span>
+<span class="out">  ¡error! (1.5 KiB)</span>
+<span class="out">inválida: esto no es una línea de log</span></code></pre></div>
+<p><code>Option</code> no es nada especial del lenguaje. Está definido en la biblioteca estándar, casi exactamente así:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>enum Option&lt;T&gt; {
+    None,
+    Some(T),
+}</code></pre></div>
+<p>La <code>T</code> es un <strong><button type="button" class="term" popovertarget="gl-5">genérico</button><span class="gloss" id="gl-5" popover><strong>Genérico</strong> Una función o un tipo que sirve para muchos tipos, como <code>fn contar&lt;T: Eq + Hash&gt;(…)</code>. Las condiciones (<code>T: Eq + Hash</code>) dicen qué traits debe cumplir el tipo. No cuesta nada al ejecutar: el compilador escribe una copia para cada tipo que se usa (<em>monomorfización</em>). Ver <a href="09-traits.html">09, paso 7</a>. <a href="glosario.html#genérico">Glosario →</a></span></strong>: «cualquier tipo» (09). <code>Some(p)</code> es una variante con un dato, como <code>Clase::Otra(102)</code>, y el <code>match</code> de <code>main</code> es igual que el de <code>descripcion</code>: si no tratas el <code>None</code>, no compila. Por eso en Rust no existe el <code>TypeError: Cannot read properties of undefined</code> de JS ni el <code>AttributeError: &#x27;NoneType&#x27; object has no attribute</code> de Python.</p>
+<p>Lo nuevo de <code>desde_linea</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Pieza</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>split_whitespace().collect()</code></td><td>parte la línea por los espacios y junta las piezas en un <code>Vec&lt;&amp;str&gt;</code>: vistas de la línea, sin copiar (05). <code>collect</code> se ve en el 08</td></tr><tr><td><code>campos[5].trim_start_matches(&#x27;&quot;&#x27;)</code></td><td>quita la comilla de <code>&quot;GET</code>: los campos se cuentan por espacios, no por comillas</td></tr><tr><td><code>.parse().unwrap_or(0)</code></td><td>si el estado o los bytes no son números, pone 0. Es un atajo: en el 07 lo harás bien, devolviendo un error que diga qué falló</td></tr><tr><td><code>r#&quot;…&quot;#</code></td><td>una cadena <strong><em>raw</strong></em>: las <code>&quot;</code> de dentro no cierran la cadena y <code>\</code> no escapa nada. Útil para líneas de log, rutas de Windows y expresiones regulares (en Python, <code>r&quot;…&quot;</code>)</td></tr></tbody></table></div>
+<aside class="callout tip"><svg class="icon i-lightbulb c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><p>Si solo te interesa un caso, <code>if let</code> es un <code>match</code> de un brazo: <code>if let Some(p) = Peticion::desde_linea(linea) { muestra(&amp;p); }</code>. Se lee «si encaja con <code>Some(p)</code>, haz esto».</p></aside>
+<h2 id="verifica">Verifica</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/06-structs-enums/check.sh</span></span></code></pre></div>
+<h2 id="retos">Retos</h2>
+<p><em>Dificultad: ⭐ aplica lo que acabas de ver · ⭐⭐ necesitas una opción nueva (búscala con <code>--help</code>) · ⭐⭐⭐ combina varias piezas o investiga.</em></p>
+<p>Los tipos ya están definidos en el archivo (<code>Metodo</code>, <code>Clase</code> y <code>Peticion</code>, donde ahora el método es un <code>enum</code>): escribe los cuerpos de sus métodos hasta que <code>cargo test</code> pase.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cp -r exercises/06-structs-enums/retos lab/retos-06</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/retos-06</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo test 2&gt;&amp;1 | grep -E &#x27;^test |test result&#x27;</span></span>
+<span class="out">test tests::reto1_metodo ... FAILED</span>
+<span class="out">test tests::reto2_clase ... FAILED</span>
+<span class="out">test tests::reto3_es_error ... FAILED</span>
+<span class="out">test tests::reto5_desde_linea ... FAILED</span>
+<span class="out">test tests::reto4_es_lectura ... FAILED</span>
+<span class="out">test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span></code></pre></div>
+<p>Abre <code>lab/retos-06/src/lib.rs</code>:</p>
+<ol><li>⭐ <code>Metodo::desde</code>: de <code>&quot;GET&quot;</code> a <code>Metodo::Get</code>, y así con <code>POST</code> y <code>HEAD</code>; cualquier otro, <code>Metodo::Otro</code> con el texto dentro.</li><li>⭐ <code>Clase::desde</code>: la clase de un estado, como en el paso 6.</li><li>⭐⭐ <code>Clase::es_error</code>: <code>true</code> solo para <code>ErrorCliente</code> y <code>ErrorServidor</code>.</li><li>⭐⭐ <code>Peticion::es_lectura</code>: <code>true</code> si el método es <code>Get</code> o <code>Head</code>.</li><li>⭐⭐⭐ <code>Peticion::desde_linea</code>, sin atajos: <code>None</code> si faltan campos o el estado no es un número; los bytes pueden ser <code>-</code> (una respuesta sin cuerpo) y cuentan como 0, pero cualquier otro texto da <code>None</code>.</li></ol>
+<details>
+<summary>Pistas</summary>
+<ul><li><strong>1.</strong> Un <code>match</code> sobre el texto, con un último brazo que capture (<code>otro =&gt;</code>) y lo copie con <code>to_string()</code>.</li><li><strong>2.</strong> Es el <code>match</code> del paso 6, con <code>Clase::Otra(otro)</code> al final.</li><li><strong>3.</strong> La <button type="button" class="term" popovertarget="gl-6">macro</button><span class="gloss" id="gl-6" popover><strong>Macro</strong> Código que genera código al compilar. Se reconoce por el <code>!</code>: <code>println!</code>, <code>vec!</code>. Por eso <code>println!</code> puede comprobar sus <code>{}</code> antes de ejecutar. Ver <a href="02-hola-cargo.html">02, paso 4</a>. <a href="glosario.html#macro">Glosario →</a></span> <code>matches!</code> del reto 2 del 04 también acepta variantes: <code>matches!(self, Clase::A | Clase::B)</code>.</li><li><strong>4.</strong> Lo mismo, sobre <code>self.metodo</code>.</li><li><strong>5.</strong> <code>parse()</code> devuelve un <button type="button" class="term" popovertarget="gl-7"><code>Result</code></button><span class="gloss" id="gl-7" popover><strong>Result</strong> El tipo de lo que puede fallar: <code>Ok(valor)</code> o <code>Err(error)</code>. Sustituye a las excepciones: la firma de la función dice que puede fallar y el compilador obliga a decidir qué hacer con el error. Ver <a href="07-errores.html">07 · Errores</a>. <a href="glosario.html#result">Glosario →</a></span>, otro <code>enum</code> con dos variantes: <code>Ok(valor)</code> y <code>Err(error)</code>. Haz <code>match</code> sobre él y, en el brazo <code>Err(_)</code>, <code>return None</code>. Para los bytes, un <code>match</code> sobre el texto: <code>&quot;-&quot; =&gt; 0</code>, y cualquier otro, a <code>parse()</code>. El método, con <code>Metodo::desde</code> del reto 1.</li></ul>
+</details>
+<p>Soluciones en <a href="../exercises/06-structs-enums/solution/README.md"><code>solution/</code></a>.</p>
+<h2 id="limpieza">Limpieza</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">rm -rf lab/registro lab/retos-06</span></span></code></pre></div>
+<p>O consérvalos y borra solo lo compilado con <code>cargo clean</code> dentro de cada uno.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#antes-de-empezar">Antes de empezar</a></li><li><a href="#pasos">Pasos</a></li><li><a href="#verifica">Verifica</a></li><li><a href="#retos">Retos</a></li><li><a href="#limpieza">Limpieza</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="05-ownership.html"><small>← Anterior</small>Ownership y borrowing</a><a class="next" href="07-errores.html"><small>Siguiente →</small>Errores: `Option` y `Result`</a></nav>
+    <p class="src">Fuente: <code>exercises/06-structs-enums/README.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="rust";window.LAB_STEPS={"00-conceptos": 0, "01-instalacion": 6, "02-hola-cargo": 9, "03-variables-tipos": 10, "04-funciones": 10, "05-ownership": 11, "06-structs-enums": 7, "07-errores": 7, "08-colecciones": 7, "09-traits": 8, "10-modulos": 8, "11-migracion": 6, "12-reto-final": 5, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

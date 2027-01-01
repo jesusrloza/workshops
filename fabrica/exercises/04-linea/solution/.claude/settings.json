@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/scripts/check.sh)",
+      "Edit(/scripts/freno.sh)",
+      "Edit(/.claude/**)",
+      "Edit(/tests/aceptacion/**)",
+      "Read(/.env)",
+      "Bash(git push *)",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(rm -rf *)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/freno.sh",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

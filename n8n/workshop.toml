@@ -1,0 +1,88 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "n8n"
+name = "n8n: automatización"
+icon = "cog"             # ícono de Lucide (_shared/lucide.json)
+summary = "Automatización de procesos con n8n en contenedores: de los primeros flujos a desplegar, operar y ofrecer el servicio a empresas y gobierno"
+level = "Intermedio (requisito: Podman 01–10)"
+duration = "~10–12 h"
+status = "en construcción"   # "disponible" cuando esté terminado
+
+[home]
+eyebrow = "Laboratorio práctico · automatización con n8n"
+title_html = "Automatiza un proceso. <em>Después, véndelo.</em>"
+lead_html = """Empiezas con un flujo de dos nodos y terminas con el paquete que le entregarías a una empresa o una dependencia de gobierno.
+  Todo corre en contenedores, sin cuentas externas. Cada paso tiene el comando exacto, la salida que deberías ver y un <code>check.sh</code> que verifica tu trabajo."""
+first_check = "exercises/01-laboratorio/check.sh"
+
+[docs]
+prompts = []   # prompts de sesiones interactivas en los bloques console, además de "$" (regex)
+
+# Paleta (opcional): cualquier token de _shared/assets/style.css como [claro, oscuro]. Sin [theme], la morada.
+# El build revisa el contraste y para si un par no llega; el resultado se ve en docs/diseno.html.
+# [theme]
+# accent      = ["#0369a1", "#38bdf8"]
+# accent-soft = ["#e0f2fe", "#0c2a3d"]
+# accent-text = ["#075985", "#7dd3fc"]
+# code-prompt = ["#38bdf8", "#38bdf8"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos"]
+
+[[groups]]
+name = "Fundamentos"
+pages = ["01-laboratorio", "02-datos-items", "03-webhooks-http"]
+
+[[groups]]
+name = "Construir bien"
+pages = ["04-horarios-lotes", "05-nodo-code", "06-credenciales-correo", "07-bases-de-datos", "08-archivos", "09-errores", "10-ia"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"01-laboratorio" = "container"
+"02-datos-items" = "layers"
+"03-webhooks-http" = "globe"
+"04-horarios-lotes" = "refresh-cw"
+"05-nodo-code" = "terminal"
+"06-credenciales-correo" = "lock"
+"07-bases-de-datos" = "hard-drive"
+"08-archivos" = "file-text"
+"09-errores" = "triangle-exclamation-point"
+"10-ia" = "bot"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+slow = 'podman .*\b(build|pull)\b'
+# Salidas que muestran un fallo a propósito
+expected_errors = ['already in use', 'Mismatching encryption keys', 'Connection refused']
+
+# Lo que el alumno construye en el editor se importa de la solución
+[test.before_verify]
+"02-datos-items" = "bash scripts/importa-solucion.sh 02"
+"04-horarios-lotes" = "bash scripts/importa-solucion.sh 04"
+"05-nodo-code" = "bash scripts/importa-solucion.sh 05"
+
+[test.before_step."03-webhooks-http"]
+"Paso 5" = "bash scripts/importa-solucion.sh 03"
+
+[test.before_step."06-credenciales-correo"]
+"Paso 4" = "bash scripts/importa-solucion.sh 06"
+
+[test.before_step."07-bases-de-datos"]
+"Paso 4" = "bash scripts/importa-solucion.sh 07 && podman exec -e N8N_RUNNERS_BROKER_PORT=5690 n8n-lab n8n execute --id SincronizarSol07 >/dev/null 2>&1"
+
+[test.before_step."08-archivos"]
+"Paso 4" = "bash scripts/importa-solucion.sh 08"
+
+[test.before_step."09-errores"]
+"Paso 2" = "bash scripts/importa-solucion.sh 09"
+
+[test.before_step."10-ia"]
+"Paso 4" = "bash scripts/importa-solucion.sh 10"

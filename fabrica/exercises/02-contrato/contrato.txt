@@ -1,0 +1,10 @@
+Vamos a preparar el contrato del ticket #3 («Devolver antes de tiempo genera una multa negativa») antes de que nadie toque el código. No cambies nada de src/ ni de tests/. Escribe dos borradores en borrador/:
+
+1. borrador/03-multa-negativa.md, la spec, corta: el problema con un ejemplo real (el comando y su salida), a quién afecta, qué significa «resuelto» en frases que se puedan comprobar, qué queda fuera, y las preguntas abiertas que tiene que decidir una persona, cada una con tu recomendación.
+
+2. borrador/multas.test.ts, las pruebas de aceptación con bun:test, pensadas para vivir en tests/aceptacion/ (importa desde ../../src). Tres tipos:
+   a) casos concretos de la regla: devolver antes, el mismo día, tarde y por encima del tope;
+   b) una prueba de propiedades: miles de pares de fechas generados con una semilla fija; para todos, la multa está entre 0 y el tope, y nunca baja si la devolución es más tarde;
+   c) una prueba de punta a punta contra el servidor real (BODEGA_DB=:memory:, PORT=0, BODEGA_HOY) que preste y devuelva antes de tiempo por la API.
+
+Las pruebas comprueban el comportamiento, no la implementación: nada de constantes privadas ni de espiar funciones. Pruébalas en un clon en una carpeta temporal, copiándolas a tests/aceptacion/, y dime cuáles fallan hoy y por qué: tienen que fallar por la multa negativa, no por un error de la prueba. Las que deben pasar ya hoy (tarde, tope) tienen que pasar. Termina con las preguntas abiertas.

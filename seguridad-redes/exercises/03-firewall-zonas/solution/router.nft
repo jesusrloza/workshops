@@ -1,0 +1,33 @@
+#!/usr/sbin/nft -f
+# Firewall perimetral del router (ejercicio 03): qué puede cruzar de una zona a otra.
+# Cargar:  nft -f /etc/router.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+# No toca la tabla ip nat (el NAT de Redes Linux 07).
+table inet filtro
+delete table inet filtro
+table inet filtro {
+	map zonas {                                # la matriz de zonas: origen . destino → qué hacer
+		type ifname . ifname : verdict
+		elements = { "lan" . "wan" : accept,   # la oficina sale a internet
+			     "lan" . "dmz" : jump lan_dmz,
+			     "dmz" . "wan" : jump dmz_wan,
+			     "wan" . "dmz" : jump wan_dmz } # dmz → lan y wan → lan no están: no pasan
+	}
+	chain reenvio {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept   # respuestas y errores ICMP de lo ya aceptado (PMTUD hacia la DMZ)
+		ct state invalid drop
+		iifname . oifname vmap @zonas
+		log prefix "fw-descarta " group 1      # lo que llega aquí se apunta; después, la política lo descarta
+	}
+	chain lan_dmz {
+		icmp type echo-request accept
+		tcp dport { 80, 443 } accept           # web y HTTPS de srv
+	}
+	chain dmz_wan {
+		tcp dport { 80, 443 } accept           # srv descarga actualizaciones
+		udp dport 53 accept
+	}
+	chain wan_dmz {
+		ct status dnat accept                  # solo lo que el router publica con DNAT
+	}
+}

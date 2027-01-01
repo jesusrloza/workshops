@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket #16: tres formas de limitar mensajes</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --caja: #fffefc; --tinta: #26231f; --suave: #67615a; --linea: #d9d4cc;
+    --acento: #a21caf; --bien: #15703a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --caja: #22201d; --tinta: #ece8e1; --suave: #aaa399; --linea: #454039;
+      --acento: #e879f9; --bien: #6fcf8f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 1440px; margin: 0 auto; padding: 72px clamp(20px, 4vw, 56px) 96px; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(32px, 4vw, 46px); max-width: 24ch; }
+  h2 { font-size: 27px; }
+  p, ul, ol { margin: 0; max-width: 70ch; }
+  .etiqueta, h3, dt { font: 600 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); margin: 0; }
+  code { font: .88em/1.5 var(--mono); overflow-wrap: anywhere; }
+
+  .intro { display: grid; gap: 20px; margin-bottom: 64px; }
+
+  .enfoques { display: grid; gap: 32px 24px; }
+  article { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-content: start;
+    padding: 28px; background: var(--caja); border: 1.5px solid var(--linea); border-radius: 14px; }
+  article[data-recomendado] { border-color: var(--acento); }
+  article[data-recomendado] header .etiqueta { color: var(--acento); }
+  article header { display: grid; gap: 8px; align-content: start; }
+  @media (min-width: 1080px) {
+    .enfoques { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    article { grid-row: span 6; grid-template-rows: subgrid; }
+  }
+
+  dl { margin: 0; display: grid; align-content: start; }
+  dl > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 0 12px; align-items: baseline;
+    padding: 12px 0; border-top: 1.5px solid var(--linea); }
+  dl > div:last-child { border-bottom: 1.5px solid var(--linea); }
+  dd { margin: 0; }
+  .cifra { font: 600 22px/1.3 ui-serif, Georgia, serif; }
+  .cifra.bien { color: var(--bien); }
+  dl .nota { grid-column: 2; }
+  .nota, figcaption { font-size: 14px; line-height: 1.5; color: var(--suave); }
+
+  figure { margin: 0; display: grid; gap: 10px; align-content: start; }
+  figure svg { display: block; width: 100%; height: 72px; }
+  .recibidos { fill: var(--linea); }
+  .aceptados { fill: var(--tinta); }
+
+  .codigo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+  .codigo p { font-size: 14px; color: var(--suave); }
+  .codigo p:not(:first-of-type) { margin-top: 10px; }
+  pre { margin: 0; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr);
+    border: 1.5px solid var(--linea); border-radius: 10px; background: var(--fondo);
+    font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+  pre span { display: block; padding-left: 2ch; min-height: 1.6em; }
+  pre span::before { display: inline-block; width: 2ch; margin-left: -2ch; content: " "; }
+  pre .mas::before { content: "+"; }
+  pre .menos { color: var(--suave); }
+  pre .menos::before { content: "−"; }
+
+  .lista { display: grid; gap: 12px; align-content: start; }
+  .lista ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .lista li { padding-left: 24px; position: relative; }
+  .lista li::before { content: "–"; position: absolute; left: 0; color: var(--suave); }
+  .pros li::before { content: "✓"; color: var(--bien); }
+
+  .cierre { margin-top: 80px; display: grid; gap: 24px; }
+  .cierre h2 { font-size: 34px; }
+  .cierre h3 { margin-top: 16px; }
+  .cierre ol, .cierre > ul { padding-left: 1.4em; display: grid; gap: 10px; }
+  .cierre pre { max-width: 76ch; }
+  strong { font-weight: 650; }
+</style>
+</head>
+<body>
+<main>
+
+<section class="intro">
+  <p class="etiqueta">Ticket #16 · seguridad, servidor</p>
+  <h1>Tres formas de limitar los mensajes de cada jugador</h1>
+  <p>Hoy el servidor procesa todo lo que llega: cada mensaje se interpreta y cambia la dirección al momento (<code>src/servidor.ts:32</code>). Recomiendo la <strong>cubeta de fichas</strong>, que ya está descrita en <code>referencia/limitador.py:14</code>.</p>
+  <p>Un detalle condiciona la comparación. El cliente envía un mensaje en cada <code>keydown</code>, también en los que el teclado repite solo al mantener una tecla (<code>public/index.html:59</code>). Si el servidor descarta justo el mensaje de soltarla, la luciérnaga sigue andando sola. Por eso los dos enfoques que descartan mensajes incluyen una línea en el cliente.</p>
+  <p class="nota">Las líneas nuevas cuentan las marcadas con «+», sin pruebas ni líneas en blanco. La memoria es una estimación. Los gráficos y los umbrales están calculados a partir del código. Nada de esto se ha ejecutado todavía.</p>
+</section>
+
+<section class="enfoques" aria-label="Los tres enfoques">
+
+<article data-enfoque="ventana">
+  <header>
+    <p class="etiqueta">Enfoque 1</p>
+    <h2>Ventana fija</h2>
+    <p>Un contador por jugador que vuelve a cero cada segundo. A partir de 30 mensajes, descarta. A partir de 300, desconecta.</p>
+  </header>
+
+  <dl>
+    <div><dt>Líneas nuevas</dt><dd class="cifra" data-criterio="lineas">10</dd><dd class="nota">9 en el servidor y 1 en el cliente</dd></div>
+    <div><dt>Pruebas</dt><dd class="cifra" data-criterio="pruebas">Difícil</dd><dd class="nota">Hay que arrancar el servidor y esperar al reloj real</dd></div>
+    <div><dt>Memoria por jugador</dt><dd class="cifra" data-criterio="memoria">≈ 16 B</dd><dd class="nota">2 números en <code>ws.data</code></dd></div>
+  </dl>
+
+  <figure>
+    <h3>Si llegan 100 mensajes por segundo</h3>
+    <svg viewBox="0 0 200 60" preserveAspectRatio="none" role="img" aria-label="Acepta los 30 mensajes de los primeros 300 milisegundos y ninguno en los 700 restantes">
+      <path class="recibidos" d="M2 5h16v50h-16zM22 5h16v50h-16zM42 5h16v50h-16zM62 5h16v50h-16zM82 5h16v50h-16zM102 5h16v50h-16zM122 5h16v50h-16zM142 5h16v50h-16zM162 5h16v50h-16zM182 5h16v50h-16z"/>
+      <path class="aceptados" d="M2 5h16v50h-16zM22 5h16v50h-16zM42 5h16v50h-16z"/>
+    </svg>
+    <figcaption>Primer segundo, en tramos de 100 ms. Oscuro: aceptados; claro: descartados. Pasan 30, y luego 700 ms sin responder.</figcaption>
+  </figure>
+
+  <section class="codigo">
+    <h3>Código mínimo</h3>
+    <p>Datos de la conexión, <code>src/servidor.ts:10</code> y <code>src/servidor.ts:16</code></p>
+<pre>
+<span class="menos">Bun.serve&lt;{ id: string; nombre: string }&gt;({</span>
+<span class="mas">Bun.serve&lt;{ id: string; nombre: string; segundo: number; mensajes: number }&gt;({</span>
+<span class="menos">return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre } })</span>
+<span class="mas">return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre, segundo: 0, mensajes: 0 } })</span>
+</pre>
+    <p>Al principio de <code>message</code>, <code>src/servidor.ts:32</code></p>
+<pre>
+<span>message(ws, msg) {</span>
+<span class="mas">  const d = ws.data;</span>
+<span class="mas">  const segundo = Math.floor(performance.now() / 1000);</span>
+<span class="mas">  if (segundo !== d.segundo) { d.segundo = segundo; d.mensajes = 0; }</span>
+<span class="mas">  if (++d.mensajes &gt; 30) {</span>
+<span class="mas">    if (d.mensajes &gt; 300) ws.close(1008, "Demasiados mensajes");</span>
+<span class="mas">    return;</span>
+<span class="mas">  }</span>
+</pre>
+    <p>Cliente, <code>public/index.html:59</code></p>
+<pre>
+<span>addEventListener(tipo, (e) =&gt; {</span>
+<span class="mas">  if (e.repeat) return;</span>
+</pre>
+  </section>
+
+  <section class="lista pros">
+    <h3>A favor</h3>
+    <ul>
+      <li>Es el que menos código añade y se entiende de un vistazo.</li>
+      <li>Expulsa pronto: basta con pasar de 300 mensajes en un segundo.</li>
+      <li>El límite coincide con el texto del ticket: «mensajes por segundo».</li>
+    </ul>
+  </section>
+
+  <section class="lista">
+    <h3>En contra</h3>
+    <ul>
+      <li>Deja pasar hasta 60 mensajes casi seguidos: 30 al final de un segundo y 30 al empezar el siguiente.</li>
+      <li>Quien se pasa se queda sin control hasta el segundo siguiente.</li>
+      <li>La lógica queda dentro de <code>src/servidor.ts:10</code>, que abre un puerto al importarse y hoy no tiene pruebas (<code>datos/tickets.md:13</code>).</li>
+    </ul>
+  </section>
+</article>
+
+<article data-enfoque="cubeta" data-recomendado>
+  <header>
+    <p class="etiqueta">Enfoque 2 · Recomendado</p>
+    <h2>Cubeta de fichas</h2>
+    <p>Cada mensaje gasta una ficha. Hay 10 como máximo y se reponen 30 por segundo. Tras 50 descartes seguidos, desconecta.</p>
+  </header>
+
+  <dl>
+    <div><dt>Líneas nuevas</dt><dd class="cifra" data-criterio="lineas">29</dd><dd class="nota">20 en un módulo nuevo, 8 en el servidor y 1 en el cliente</dd></div>
+    <div><dt>Pruebas</dt><dd class="cifra bien" data-criterio="pruebas">Fácil</dd><dd class="nota">Clase sin red; la hora se pasa como argumento</dd></div>
+    <div><dt>Memoria por jugador</dt><dd class="cifra" data-criterio="memoria">≈ 64 B</dd><dd class="nota">1 objeto con 3 números</dd></div>
+  </dl>
+
+  <figure>
+    <h3>Si llegan 100 mensajes por segundo</h3>
+    <svg viewBox="0 0 200 60" preserveAspectRatio="none" role="img" aria-label="Acepta 10 mensajes en los primeros 100 milisegundos, 5 en los siguientes y después 3 cada 100 milisegundos">
+      <path class="recibidos" d="M2 5h16v50h-16zM22 5h16v50h-16zM42 5h16v50h-16zM62 5h16v50h-16zM82 5h16v50h-16zM102 5h16v50h-16zM122 5h16v50h-16zM142 5h16v50h-16zM162 5h16v50h-16zM182 5h16v50h-16z"/>
+      <path class="aceptados" d="M2 5h16v50h-16zM22 30h16v25h-16zM42 40h16v15h-16zM62 40h16v15h-16zM82 40h16v15h-16zM102 40h16v15h-16zM122 40h16v15h-16zM142 40h16v15h-16zM162 40h16v15h-16zM182 40h16v15h-16z"/>
+    </svg>
+    <figcaption>Primer segundo, en tramos de 100 ms. Oscuro: aceptados; claro: descartados. Pasan 39: la ráfaga inicial y luego un goteo constante.</figcaption>
+  </figure>
+
+  <section class="codigo">
+    <h3>Código mínimo</h3>
+    <p>Archivo nuevo <code>src/limitador.ts</code>, adaptado de <code>referencia/limitador.py:14</code></p>
+<pre>
+<span class="mas">// Cubeta de fichas: ver referencia/limitador.py</span>
+<span class="mas">const CAPACIDAD = 10; // ráfaga máxima</span>
+<span class="mas">const RITMO = 30; // fichas por segundo</span>
+<span class="mas">export const EXCESOS_MAX = 50; // seguidos</span>
+<span></span>
+<span class="mas">export class Cubeta {</span>
+<span class="mas">  fichas = CAPACIDAD; // empieza llena</span>
+<span class="mas">  ultimo = 0;</span>
+<span class="mas">  excesos = 0;</span>
+<span class="mas">  permitir(t = performance.now() / 1000): boolean {</span>
+<span class="mas">    this.fichas = Math.min(CAPACIDAD, this.fichas + (t - this.ultimo) * RITMO);</span>
+<span class="mas">    this.ultimo = t;</span>
+<span class="mas">    if (this.fichas &lt; 1) {</span>
+<span class="mas">      this.excesos++;</span>
+<span class="mas">      return false;</span>
+<span class="mas">    }</span>
+<span class="mas">    this.fichas--;</span>
+<span class="mas">    this.excesos = 0;</span>
+<span class="mas">    return true;</span>
+<span class="mas">  }</span>
+<span class="mas">}</span>
+</pre>
+    <p>Import y datos de la conexión, <code>src/servidor.ts:3</code>, <code>src/servidor.ts:10</code> y <code>src/servidor.ts:16</code></p>
+<pre>
+<span class="mas">import { Cubeta, EXCESOS_MAX } from "./limitador";</span>
+<span class="menos">Bun.serve&lt;{ id: string; nombre: string }&gt;({</span>
+<span class="mas">Bun.serve&lt;{ id: string; nombre: string; cubeta: Cubeta }&gt;({</span>
+<span class="menos">return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre } })</span>
+<span class="mas">return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre, cubeta: new Cubeta() } })</span>
+</pre>
+    <p>Al principio de <code>message</code>, <code>src/servidor.ts:32</code></p>
+<pre>
+<span>message(ws, msg) {</span>
+<span class="mas">  const { cubeta } = ws.data;</span>
+<span class="mas">  if (!cubeta.permitir()) {</span>
+<span class="mas">    if (cubeta.excesos &gt;= EXCESOS_MAX) ws.close(1008, "Demasiados mensajes");</span>
+<span class="mas">    return;</span>
+<span class="mas">  }</span>
+</pre>
+    <p>Cliente, <code>public/index.html:59</code></p>
+<pre>
+<span>addEventListener(tipo, (e) =&gt; {</span>
+<span class="mas">  if (e.repeat) return;</span>
+</pre>
+  </section>
+
+  <section class="lista pros">
+    <h3>A favor</h3>
+    <ul>
+      <li>Se prueba igual que el motor, sin servidor y sin esperas.</li>
+      <li>Admite una ráfaga de teclas y nunca deja al jugador un rato largo sin respuesta.</li>
+      <li>Usa las reglas y los números que el repo ya tiene como referencia.</li>
+    </ul>
+  </section>
+
+  <section class="lista">
+    <h3>En contra</h3>
+    <ul>
+      <li>Es el que más código añade: casi el triple que la ventana.</li>
+      <li>Con los números de la referencia tarda en expulsar. Cada mensaje aceptado pone los excesos a cero (<code>referencia/limitador.py:27</code>), así que solo salta con unos 1.500 mensajes por segundo.</li>
+      <li>Hay tres números que ajustar en lugar de uno.</li>
+    </ul>
+  </section>
+</article>
+
+<article data-enfoque="buzon">
+  <header>
+    <p class="etiqueta">Enfoque 3</p>
+    <h2>Buzón por tick</h2>
+    <p>Guarda solo el último mensaje de cada jugador y lo aplica en el siguiente tick. Como mucho se procesan 20 por segundo.</p>
+  </header>
+
+  <dl>
+    <div><dt>Líneas nuevas</dt><dd class="cifra" data-criterio="lineas">12</dd><dd class="nota">Todas en el servidor; además quita 6</dd></div>
+    <div><dt>Pruebas</dt><dd class="cifra" data-criterio="pruebas">Difícil</dd><dd class="nota">Hay que arrancar el servidor y esperar a un tick</dd></div>
+    <div><dt>Memoria por jugador</dt><dd class="cifra" data-criterio="memoria">≤ 130 B</dd><dd class="nota">1 texto de 64 B como máximo y su entrada en el <code>Map</code></dd></div>
+  </dl>
+
+  <figure>
+    <h3>Si llegan 100 mensajes por segundo</h3>
+    <svg viewBox="0 0 200 60" preserveAspectRatio="none" role="img" aria-label="Aplica 2 mensajes cada 100 milisegundos, de forma constante">
+      <path class="recibidos" d="M2 5h16v50h-16zM22 5h16v50h-16zM42 5h16v50h-16zM62 5h16v50h-16zM82 5h16v50h-16zM102 5h16v50h-16zM122 5h16v50h-16zM142 5h16v50h-16zM162 5h16v50h-16zM182 5h16v50h-16z"/>
+      <path class="aceptados" d="M2 45h16v10h-16zM22 45h16v10h-16zM42 45h16v10h-16zM62 45h16v10h-16zM82 45h16v10h-16zM102 45h16v10h-16zM122 45h16v10h-16zM142 45h16v10h-16zM162 45h16v10h-16zM182 45h16v10h-16z"/>
+    </svg>
+    <figcaption>Primer segundo, en tramos de 100 ms. Oscuro: aplicados; claro: sustituidos por uno más nuevo. Se aplican 20, siempre el último.</figcaption>
+  </figure>
+
+  <section class="codigo">
+    <h3>Código mínimo</h3>
+    <p>Junto a la partida, <code>src/servidor.ts:7</code></p>
+<pre>
+<span class="mas">const pendientes = new Map&lt;string, string&gt;(); // último mensaje de cada jugador</span>
+</pre>
+    <p>Recepción, <code>src/servidor.ts:26</code> y <code>src/servidor.ts:32</code></p>
+<pre>
+<span>websocket: {</span>
+<span class="mas">  maxPayloadLength: 64, // el cliente envía 15 bytes como mucho</span>
+<span>  message(ws, msg) {</span>
+<span class="menos">    try {</span>
+<span class="menos">      const { x, y } = JSON.parse(String(msg));</span>
+<span class="menos">      dirigir(partida, ws.data.id, { x: Number(x) || 0, y: Number(y) || 0 });</span>
+<span class="menos">    } catch {</span>
+<span class="menos">      // un mensaje mal formado se ignora: el servidor manda</span>
+<span class="menos">    }</span>
+<span class="mas">    pendientes.set(ws.data.id, String(msg));</span>
+<span>  },</span>
+</pre>
+    <p>Dentro del tick, <code>src/servidor.ts:46</code></p>
+<pre>
+<span>setInterval(() =&gt; {</span>
+<span class="mas">  for (const [id, msg] of pendientes) {</span>
+<span class="mas">    try {</span>
+<span class="mas">      const { x, y } = JSON.parse(msg);</span>
+<span class="mas">      dirigir(partida, id, { x: Number(x) || 0, y: Number(y) || 0 });</span>
+<span class="mas">    } catch {</span>
+<span class="mas">      // un mensaje mal formado se ignora: el servidor manda</span>
+<span class="mas">    }</span>
+<span class="mas">  }</span>
+<span class="mas">  pendientes.clear();</span>
+<span>  avanzar(partida, TICK_MS / 1000);</span>
+</pre>
+  </section>
+
+  <section class="lista pros">
+    <h3>A favor</h3>
+    <ul>
+      <li>No puede perder el mensaje de soltar la tecla, porque el último siempre gana. No hace falta tocar el cliente.</li>
+      <li>El juego se comporta igual que hoy: la dirección solo se usa al avanzar (<code>src/motor.ts:64</code>).</li>
+      <li>No hay números de límite que ajustar.</li>
+    </ul>
+  </section>
+
+  <section class="lista">
+    <h3>En contra</h3>
+    <ul>
+      <li>No detecta ni desconecta a quien abusa: sus mensajes siguen llegando al servidor.</li>
+      <li>Ahorra poco, porque interpretar un mensaje tan corto ya es barato.</li>
+      <li>Mete más trabajo en el tick, donde un error sin capturar tumba el proceso (<code>src/servidor.ts:2</code>).</li>
+    </ul>
+  </section>
+</article>
+
+</section>
+
+<section class="cierre">
+  <p class="etiqueta">Recomendación</p>
+  <h2>La cubeta de fichas</h2>
+  <p>El ticket es de seguridad, así que hacen falta dos cosas: poder cortar a quien abusa y poder comprobar que el corte funciona. La ventana y la cubeta desconectan; el buzón no. Entre esas dos, solo la cubeta se prueba sin arrancar el servidor, y el servidor todavía no tiene pruebas.</p>
+  <p>Cuesta 19 líneas más que la ventana, casi todas en un módulo aparte. La memoria no decide: con el máximo visto en clase, 9 jugadores (<code>datos/semana.md:5</code>), cualquiera de los tres ocupa menos de 2 KB.</p>
+  <p><strong>Cuándo elegiría otro.</strong> Si solo quieres que una avalancha no cambie la dirección más de una vez por tick, y no te importa expulsar, el buzón es más corto y no puede dejar una tecla pegada.</p>
+
+  <h3>La prueba que lo acompañaría</h3>
+<pre>
+<span>test("la cubeta corta la ráfaga y se rellena", () =&gt; {</span>
+<span>  const c = new Cubeta();</span>
+<span>  for (let i = 0; i &lt; 10; i++) expect(c.permitir(100)).toBe(true);</span>
+<span>  expect(c.permitir(100)).toBe(false);</span>
+<span>  expect(c.permitir(100.1)).toBe(true);</span>
+<span>});</span>
+</pre>
+
+  <h3>Antes de implementarlo</h3>
+  <ul>
+    <li><strong>Decide cuándo expulsar.</strong> Con 50 excesos seguidos hacen falta unos 1.500 mensajes por segundo. Con 10 bastarían unos 330. Yo empezaría con 50, como la referencia: por debajo de ese ritmo los mensajes sobrantes ya se descartan.</li>
+    <li><strong>El flag no hace nada todavía.</strong> <code>limite_mensajes</code> existe en <code>config/flags.json:8</code>, pero ningún código lee ese archivo. Estos ejemplos dejan el límite siempre activo.</li>
+    <li><strong>Pregunta por lo ya empezado.</strong> Las notas dan el limitador por hecho al 30 % (<code>datos/semana.md:4</code>), pero no está ni en <code>main</code> ni en la rama <code>podio</code>.</li>
+    <li><strong>El límite es por conexión.</strong> En los tres enfoques, quien abra varias pestañas tiene un límite para cada una, porque cada conexión recibe un id nuevo (<code>src/servidor.ts:16</code>).</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

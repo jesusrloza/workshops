@@ -1,0 +1,156 @@
+{
+  "id": "ResumenValida071",
+  "name": "Resumen por área (validado)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0071-4000-8000-000000000001",
+      "name": "GET /resumen",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "resumen-valida",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "b5c1d3e0-0071-4000-8000-000000000001"
+    },
+    {
+      "id": "c1a5e0b2-0071-4000-8000-000000000002",
+      "name": "¿Área válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.query.area }}",
+              "rightValue": "^[A-Z]{3}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0071-4000-8000-000000000003",
+      "name": "Contar por estado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        -100
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT estado, count(*)::int AS total FROM solicitudes WHERE area = $1 GROUP BY estado ORDER BY estado",
+        "options": {
+          "queryReplacement": "={{ $json.query.area }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CredBaseVilla007",
+          "name": "Base de la dirección"
+        }
+      }
+    },
+    {
+      "id": "c1a5e0b2-0071-4000-8000-000000000004",
+      "name": "Responder conteo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0071-4000-8000-000000000005",
+      "name": "Responder área no válida",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"Área no válida: tres letras mayúsculas, p. ej. ?area=AGU\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    }
+  ],
+  "connections": {
+    "GET /resumen": {
+      "main": [
+        [
+          {
+            "node": "¿Área válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Área válida?": {
+      "main": [
+        [
+          {
+            "node": "Contar por estado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder área no válida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar por estado": {
+      "main": [
+        [
+          {
+            "node": "Responder conteo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

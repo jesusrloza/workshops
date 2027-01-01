@@ -1,0 +1,195 @@
+{
+  "id": "OficioValida0083",
+  "name": "Leer oficio (sin folio, 422)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0083-4000-8000-000000000001",
+      "name": "POST /oficio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "oficio-valida",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "b5c1d3e0-0083-4000-8000-000000000001"
+    },
+    {
+      "id": "c1a5e0b2-0083-4000-8000-000000000002",
+      "name": "Texto del PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "archivo",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0083-4000-8000-000000000003",
+      "name": "Buscar folio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "folio",
+              "name": "folio",
+              "type": "string",
+              "value": "={{ $json.text.match(/OP-\\d{4}-\\d{4}/)?.[0] ?? null }}"
+            },
+            {
+              "id": "paginas",
+              "name": "paginas",
+              "type": "number",
+              "value": "={{ $json.numpages }}"
+            },
+            {
+              "id": "inicio",
+              "name": "inicio",
+              "type": "string",
+              "value": "={{ $json.text.replace(/\\s+/g, ' ').slice(0, 80) }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0083-4000-8000-000000000004",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0083-4000-8000-000000000010",
+      "name": "¿Trae folio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $json.folio }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0083-4000-8000-000000000011",
+      "name": "Responder sin folio",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"El oficio no menciona ningún folio\"\n}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    }
+  ],
+  "connections": {
+    "POST /oficio": {
+      "main": [
+        [
+          {
+            "node": "Texto del PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto del PDF": {
+      "main": [
+        [
+          {
+            "node": "Buscar folio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar folio": {
+      "main": [
+        [
+          {
+            "node": "¿Trae folio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Trae folio?": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sin folio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

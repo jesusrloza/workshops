@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-mortem · Caídas del servidor de Luciérnagas · 10-12-2026</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7;
+    --superficie: #f3f1ed;
+    --texto: #1c1917;
+    --suave: #57534e;
+    --borde: #d6d3cd;
+    --acento: #a21caf;
+    --bien: #15803d;
+    --fallo: #b91c1c;
+    --serif: ui-serif, Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1917;
+      --superficie: #24221f;
+      --texto: #ece9e4;
+      --suave: #a8a29e;
+      --borde: #44403c;
+      --acento: #e879f9;
+      --bien: #4ade80;
+      --fallo: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    a { transition: color .15s ease; }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font: 16px/1.6 var(--sans);
+  }
+  main { max-width: 70ch; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.1rem; margin: .75rem 0 2.5rem; }
+  h2 { font-size: 1.5rem; margin: 4.5rem 0 1.25rem; }
+  h3 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
+  p, ul, ol { margin: 0 0 1.1rem; }
+  li { margin-bottom: .45rem; }
+  a { color: var(--acento); }
+  strong.acento, .acento { color: var(--acento); }
+  code { font-family: var(--mono); font-size: .88em; }
+
+  .etiqueta {
+    font: 600 .72rem/1.4 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--suave);
+  }
+
+  /* Ficha de cabecera */
+  .ficha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    border: 1.5px solid var(--borde);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .ficha > div { padding: 1.1rem 1.25rem; border: 0 solid var(--borde); }
+  .ficha > div + div { border-left-width: 1.5px; }
+  .ficha .valor { font-family: var(--serif); font-size: 1.35rem; margin-top: .3rem; }
+  .ficha .nota { font-size: .85rem; color: var(--suave); margin-top: .2rem; }
+  @media (max-width: 36rem) {
+    .ficha > div + div { border-left-width: 0; border-top-width: 1.5px; }
+  }
+
+  .tldr {
+    margin-top: 2.5rem;
+    padding: 1.4rem 1.5rem;
+    border: 1.5px solid var(--acento);
+    border-radius: 12px;
+  }
+  .tldr p:last-child { margin-bottom: 0; }
+
+  /* Cronología */
+  .crono { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+  .crono li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+    padding: .8rem 0;
+    border-top: 1.5px solid var(--borde);
+    margin: 0;
+  }
+  .crono li:last-child { border-bottom: 1.5px solid var(--borde); }
+  .crono time { font-family: var(--mono); font-size: .88rem; padding-top: .1rem; }
+  .crono .fuente { display: block; margin-top: .2rem; }
+  .crono .caida time { color: var(--fallo); font-weight: 600; }
+  .crono .ok time { color: var(--bien); font-weight: 600; }
+
+  figure { margin: 2rem 0; }
+  figcaption { margin-top: .6rem; font-size: .85rem; color: var(--suave); }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: var(--mono); font-size: 11px; fill: var(--texto); }
+  svg .suave { fill: var(--suave); }
+  svg .linea { stroke: var(--borde); stroke-width: 1.5; }
+
+  /* Código y log */
+  pre {
+    margin: 1rem 0 1.5rem;
+    padding: 1rem 1.15rem;
+    background: var(--superficie);
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    font: .84rem/1.6 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: hidden;
+  }
+  pre .n { color: var(--suave); user-select: none; }
+  pre .err { color: var(--fallo); font-weight: 600; }
+  pre .ok { color: var(--bien); }
+  pre mark { background: none; color: var(--acento); font-weight: 600; }
+  .archivo { display: block; margin: 1.5rem 0 -.6rem; }
+
+  /* Hallazgos */
+  .hallazgo {
+    border: 1.5px solid var(--borde);
+    border-radius: 12px;
+    padding: 1.25rem 1.4rem .4rem;
+    margin: 1.5rem 0;
+  }
+  .hallazgo h3 { margin-top: .4rem; }
+  .estado {
+    display: inline-block;
+    padding: .15rem .55rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font: 600 .7rem/1.4 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .estado.probado { color: var(--bien); }
+  .estado.abierto { color: var(--acento); }
+  .estado.descartado { color: var(--suave); }
+
+  /* Cadena causal */
+  .cadena { list-style: none; padding: 0; margin: 1.5rem 0; counter-reset: paso; }
+  .cadena li {
+    position: relative;
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    padding: .8rem 1rem .8rem 3rem;
+    margin: 0 0 1.1rem;
+    counter-increment: paso;
+  }
+  .cadena li::before {
+    content: counter(paso);
+    position: absolute; left: 1rem; top: .8rem;
+    font: 600 .8rem/1.6 var(--mono);
+    color: var(--suave);
+  }
+  .cadena li + li::after {
+    content: "";
+    position: absolute; left: 1.2rem; top: calc(-1.1rem - 1.5px);
+    height: 1.1rem; border-left: 1.5px solid var(--borde);
+  }
+  .cadena li.desconocido { border-color: var(--acento); border-style: dashed; }
+  .cadena li.fallo { border-color: var(--fallo); }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 1.5rem 0;
+          border: 1.5px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; vertical-align: top; padding: .75rem .9rem; }
+  th { font: 600 .7rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+  tbody td { border-top: 1.5px solid var(--borde); }
+  td.quien, td.cuando { white-space: nowrap; font-size: .92rem; }
+  td.cuando { font-family: var(--mono); font-size: .85rem; }
+
+  .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .cifras > div { border: 1.5px solid var(--borde); border-radius: 12px; padding: 1rem 1.1rem; }
+  .cifras .num { font-family: var(--serif); font-size: 1.7rem; line-height: 1.2; margin-top: .35rem; }
+  .cifras .num.fallo { color: var(--fallo); }
+
+  footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1.5px solid var(--borde); font-size: .88rem; color: var(--suave); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="etiqueta">Post-mortem · Luciérnagas · miércoles 10-12-2026</div>
+  <h1>El servidor se cayó dos veces en clase por una excepción en el tick</h1>
+
+  <div class="ficha">
+    <div>
+      <div class="etiqueta">Severidad</div>
+      <div class="valor acento">SEV-2</div>
+      <div class="nota">Propuesta: el juego entero caído en clase, sin pérdida de datos persistentes.</div>
+    </div>
+    <div>
+      <div class="etiqueta">Duración</div>
+      <div class="valor">3 min 51 s caído</div>
+      <div class="nota">En dos caídas, dentro de una ventana de 48 min (19:41–20:30).</div>
+    </div>
+    <div>
+      <div class="etiqueta">Responsable</div>
+      <div class="valor">Luis</div>
+      <div class="nota">Reinició el servidor y desplegó el parche.</div>
+    </div>
+  </div>
+
+  <section class="tldr" aria-label="Resumen">
+    <div class="etiqueta">TL;DR</div>
+    <p>A las 19:41:38, con 9 personas jugando, <code>avanzar()</code> lanzó
+    <code>TypeError: Cannot read properties of undefined (reading 'x')</code>.
+    El tick de <code>setInterval</code> no captura excepciones, así que el
+    proceso terminó con código 1 y se perdieron los puntos de todos. Volvió a
+    pasar a las 19:55:03. Un parche que salta a los «jugadores sin posición»
+    lo dejó estable desde las 19:58:40.</p>
+    <p><strong class="acento">La causa raíz no está demostrada.</strong>
+    Sabemos por qué el error tumbó el servidor, pero no por qué apareció un
+    <code>undefined</code>. La línea que da el log (<code>motor.ts:61</code>)
+    es un comentario en todas las versiones del repo. El parche que corre en
+    producción tampoco está en git.</p>
+  </section>
+</header>
+
+<section>
+  <h2>Cronología</h2>
+  <p>Las horas salen tal cual de <code>datos/incidente/servidor.log</code>
+  (marcadas en UTC) y del canal <code>#luciernagas</code>. Los dos relojes
+  coinciden entre sí.</p>
+
+  <figure>
+    <svg viewBox="0 0 720 190" role="img" aria-labelledby="svg-t svg-d">
+      <title id="svg-t">Disponibilidad del servidor entre 19:30 y 20:30</title>
+      <desc id="svg-d">Barra verde con dos cortes rojos: uno de 14 segundos a las 19:41:38 y otro de 3 minutos 37 segundos entre las 19:55:03 y las 19:58:40.</desc>
+      <!-- escala: 19:30 → x=40, 20:30 → x=680, 10,667 px por minuto -->
+      <text x="164" y="34" text-anchor="middle">19:41:38 · caída 1</text>
+      <text x="307" y="34" text-anchor="middle">19:55:03 · caída 2</text>
+      <line class="linea" x1="164" y1="42" x2="164" y2="62"/>
+      <line class="linea" x1="307" y1="42" x2="307" y2="62"/>
+
+      <rect x="40" y="62" width="640" height="30" rx="10" style="fill: var(--bien)" opacity=".85"/>
+      <rect x="163" y="62" width="4" height="30" style="fill: var(--fallo)"/>
+      <rect x="307" y="62" width="39" height="30" style="fill: var(--fallo)"/>
+
+      <line class="linea" x1="166" y1="92" x2="166" y2="112"/>
+      <line class="linea" x1="346" y1="92" x2="346" y2="112"/>
+      <text x="166" y="126">19:41:52 reinicio</text>
+      <text x="346" y="126">19:58:40 parche</text>
+      <text x="680" y="126" text-anchor="end">20:30 estable</text>
+
+      <line class="linea" x1="40" y1="148" x2="680" y2="148"/>
+      <text class="suave" x="40" y="170" text-anchor="start">19:30</text>
+      <text class="suave" x="200" y="170" text-anchor="middle">19:45</text>
+      <text class="suave" x="360" y="170" text-anchor="middle">20:00</text>
+      <text class="suave" x="520" y="170" text-anchor="middle">20:15</text>
+      <text class="suave" x="680" y="170" text-anchor="end">20:30</text>
+    </svg>
+    <figcaption>Verde: servidor arriba. Rojo: proceso terminado. La primera
+    caída dura 14 s y en la escala apenas se ve.</figcaption>
+  </figure>
+
+  <ol class="crono">
+    <li><time>19:02:11</time><div>El servidor arranca en <code>:4321</code>.<span class="etiqueta fuente">log</span></div></li>
+    <li><time>19:30:02</time><div>6 jugadores, tick de 50 ms.<span class="etiqueta fuente">log</span></div></li>
+    <li><time>19:41:37</time><div>9 jugadores, el máximo de la semana.<span class="etiqueta fuente">log · semana.md</span></div></li>
+    <li class="caida"><time>19:41:38</time><div><code>TypeError</code> en <code>avanzar (src/motor.ts:61:28)</code>, llamado desde <code>src/servidor.ts:46:3</code>. El proceso termina con código 1.<span class="etiqueta fuente">log</span></div></li>
+    <li class="ok"><time>19:41:52</time><div>Reinicio manual. La partida empieza de cero.<span class="etiqueta fuente">log</span></div></li>
+    <li><time>19:42</time><div>Bea avisa: «se cayó el juego en clase, 9 personas dentro».<span class="etiqueta fuente">canal</span></div></li>
+    <li><time>19:43:10</time><div>4 jugadores conectados.<span class="etiqueta fuente">log</span></div></li>
+    <li><time>19:44</time><div>Luis confirma el reinicio a mano y señala <code>avanzar()</code> en <code>motor.ts:61</code>.<span class="etiqueta fuente">canal</span></div></li>
+    <li><time>19:50</time><div>Ana propone una hipótesis: alguien entra con un nombre de 17 o más caracteres y otro sale en el mismo tick.<span class="etiqueta fuente">canal</span></div></li>
+    <li class="caida"><time>19:55:03</time><div>El mismo <code>TypeError</code> en <code>motor.ts:61:28</code>. El proceso termina con código 1.<span class="etiqueta fuente">log · canal</span></div></li>
+    <li class="ok"><time>19:58:40</time><div>Reinicio con parche: «se ignoran jugadores sin posición».<span class="etiqueta fuente">log · canal</span></div></li>
+    <li class="ok"><time>20:30:00</time><div>7 jugadores, sin errores desde el parche. Ana: «estable. Mañana prueba que lo reproduzca y quitamos el parche».<span class="etiqueta fuente">log · canal</span></div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Causa raíz</h2>
+  <p>La cadena tiene tres eslabones. Dos están probados por el log y el
+  código. El primero, el que haría falta para arreglarlo de verdad, no lo
+  está.</p>
+
+  <ol class="cadena">
+    <li class="desconocido"><strong>Disparador desconocido:</strong> algo
+    hace que <code>avanzar()</code> lea <code>.x</code> de un valor
+    <code>undefined</code>.</li>
+    <li class="fallo">La excepción sale del callback de
+    <code>setInterval</code> y nada la captura.</li>
+    <li class="fallo">Bun termina el proceso. No hay supervisor que lo
+    levante y la partida, que vive solo en memoria, se pierde.</li>
+  </ol>
+
+  <div class="hallazgo">
+    <span class="estado probado">Probado</span>
+    <h3>Una excepción en el tick tumba el proceso</h3>
+    <p>El log muestra el error y, en el segundo siguiente, el fin del
+    proceso:</p>
+<span class="etiqueta archivo">datos/incidente/servidor.log</span>
+<pre><code><span class="n">3 </span>2026-12-10T19:41:37Z info  jugadores=9 tick_ms=50
+<span class="n">4 </span><span class="err">2026-12-10T19:41:38Z error TypeError: Cannot read properties of undefined (reading 'x')</span>
+<span class="n">5 </span>    at avanzar (src/motor.ts:61:28)
+<span class="n">6 </span>    at &lt;anonymous&gt; (<mark>src/servidor.ts:46:3</mark>)
+<span class="n">7 </span><span class="err">2026-12-10T19:41:38Z fatal proceso terminado (código 1)</span></code></pre>
+    <p>El 10-12 corría <code>servidor.ts</code> de <code>d1a881b</code>. La
+    nota que se le añadió el 11-12 (<code>23e5356</code>) desplazó todo una
+    línea. En aquella versión, la línea 46, columna 3, es exactamente la
+    llamada a <code>avanzar</code>, sin <code>try</code> alrededor:</p>
+<span class="etiqueta archivo">src/servidor.ts @ d1a881b</span>
+<pre><code><span class="n">45 </span>setInterval(() =&gt; {
+<span class="n">46 </span>  <mark>avanzar(partida, TICK_MS / 1000);</mark>
+<span class="n">47 </span>  servidor.publish("partida", JSON.stringify(foto(partida)));
+<span class="n">48 </span>}, TICK_MS);</code></pre>
+    <p>Además, la partida se crea una sola vez al arrancar
+    (<code>const partida = crearPartida();</code>) y no se guarda en ningún
+    sitio. Cada reinicio borra los puntos. Es el ticket
+    <strong>#26</strong>, abierto desde antes del incidente.</p>
+  </div>
+
+  <div class="hallazgo">
+    <span class="estado abierto">Sin demostrar</span>
+    <h3>Qué produjo el <code>undefined</code></h3>
+    <p><strong>La evidencia no alcanza para afirmar una causa.</strong> Hay
+    cuatro motivos:</p>
+    <p><strong>1. La línea del log no apunta a código.</strong>
+    <code>src/motor.ts</code> no ha cambiado en <code>main</code> desde
+    <code>3f461b2</code> (7-12). En esa versión, y también en la rama
+    <code>podio</code>, la línea 61 es el comentario de documentación:</p>
+<span class="etiqueta archivo">src/motor.ts @ 3f461b2 (igual hoy)</span>
+<pre><code><span class="n">61 </span><mark>/** Avanza la partida dt segundos: mueve, recoge luces y repone las que faltan. */</mark>
+<span class="n">62 </span>export function avanzar(p: Partida, dt: number): void {
+<span class="n">63 </span>  for (const j of p.jugadores.values()) {
+<span class="n">64 </span>    j.x = dentro(j.x + j.dir.x * VELOCIDAD * dt, ANCHO);
+<span class="n">65 </span>    j.y = dentro(j.y + j.dir.y * VELOCIDAD * dt, ALTO);
+<span class="n">66 </span>    const antes = p.luces.length;
+<span class="n">67 </span>    p.luces = p.luces.filter((l) =&gt; Math.hypot(l.x - j.x, l.y - j.y) &gt; RADIO * 2);
+<span class="n">68 </span>    j.puntos += antes - p.luces.length;
+<span class="n">69 </span>  }
+<span class="n">70 </span>  while (p.luces.length &lt; LUCES) p.luces.push(nuevaLuz(p));
+<span class="n">71 </span>}</code></pre>
+    <p>El marco de <code>servidor.ts</code> sí cuadra con su versión. Por eso
+    lo más probable es que el <code>motor.ts</code> desplegado no fuera el
+    del repo, pero no hay forma de confirmarlo: el servidor no registra qué
+    commit ejecuta.</p>
+
+    <p><strong>2. Con el código del repo no encontramos un camino a
+    <code>undefined.x</code>.</strong> En <code>avanzar</code> se lee
+    <code>.x</code> de <code>j</code>, <code>j.dir</code> y <code>l</code>:</p>
+    <ul>
+      <li><code>j</code> sale de <code>Map.values()</code>, que nunca
+      devuelve huecos.</li>
+      <li><code>j.dir</code> siempre es un objeto: lo crea <code>unir</code>
+      (línea 40) y solo lo reemplaza <code>dirigir</code> (línea 58).</li>
+      <li><code>l</code> sale de <code>p.luces</code>, que solo se llena con
+      <code>nuevaLuz()</code>.</li>
+    </ul>
+
+    <p><strong>3. La hipótesis de Ana no encaja con este código.</strong> El
+    nombre se recorta en <code>unir</code> y no toca la posición:</p>
+<span class="etiqueta archivo">src/motor.ts</span>
+<pre><code><span class="n">37 </span>    nombre: <mark>nombre.trim().slice(0, 16)</mark> || "anónima",
+<span class="n">38 </span>    x: dentro(p.azar() * ANCHO, ANCHO),
+<span class="n">39 </span>    y: dentro(p.azar() * ALTO, ALTO),
+<span class="n">40 </span>    dir: { x: 0, y: 0 },</code></pre>
+    <p>Que alguien salga «en el mismo tick» tampoco basta. El
+    <code>close</code> del WebSocket y el callback de
+    <code>setInterval</code> corren en el mismo hilo, así que un
+    <code>salir()</code> no puede colarse a mitad de un
+    <code>avanzar()</code>. Y aunque pasara, borrar de un <code>Map</code>
+    mientras se recorre con <code>for…of</code> es seguro en JavaScript. La
+    hipótesis sigue abierta solo si el código desplegado era otro.</p>
+
+    <p><strong>4. El parche no está en git y su descripción no casa con el
+    error.</strong> «Cannot read properties of undefined (reading 'x')»
+    significa que el <em>objeto</em> era <code>undefined</code>. Si un
+    jugador existiera pero no tuviera <code>x</code>, el resultado sería
+    <code>NaN</code>, no una excepción. Media hora sin errores con 7 jugadores
+    (20:30) no demuestra que el parche corrija la causa.</p>
+  </div>
+
+  <div class="hallazgo">
+    <span class="estado descartado">Descartado</span>
+    <h3>Más jugadores que colores</h3>
+    <p>La primera caída coincidió con 9 jugadores y hay 8 colores. Pero
+    <code>COLORES[p.jugadores.size % COLORES.length]</code> nunca se sale de
+    la lista, el color no se usa en <code>avanzar</code> y la segunda caída
+    llegó con unos 4 jugadores (último recuento: 19:43:10).</p>
+  </div>
+
+  <p>Para cerrar la causa raíz falta, como mínimo: el diff del parche, el
+  commit exacto que corría, un log de entradas y salidas con nombre, y una
+  prueba que reproduzca el <code>TypeError</code>. Ninguna de esas cosas
+  está en el repo a día 18-12.</p>
+</section>
+
+<section>
+  <h2>Impacto</h2>
+  <div class="cifras">
+    <div><div class="etiqueta">Caídas</div><div class="num fallo">2</div></div>
+    <div><div class="etiqueta">Tiempo caído</div><div class="num">3:51</div></div>
+    <div><div class="etiqueta">Jugadores en la 1.ª</div><div class="num">9</div></div>
+    <div><div class="etiqueta">Datos persistentes</div><div class="num">Ninguno</div></div>
+  </div>
+  <ul>
+    <li><strong>Todos los jugadores conectados se desconectaron dos
+    veces.</strong> En la primera caída eran 9. De la segunda no hay
+    recuento exacto: el log solo registra jugadores de forma periódica.</li>
+    <li><strong>Se perdieron todos los puntos de las partidas en
+    curso.</strong> La partida vive en memoria y cada arranque crea una
+    nueva.</li>
+    <li><strong>Interrupción en clase.</strong> Afectó a una de las 14
+    partidas de la semana. Fuera de las caídas, el tick se mantuvo estable en
+    50 ms (<code>semana.md</code>).</li>
+    <li><strong>Sin daños más allá de la partida.</strong> El juego no guarda
+    nada, así que no hubo pérdida ni exposición de datos.</li>
+    <li><strong>Riesgo abierto.</strong> Producción ejecuta un parche que no
+    está en git, y la causa sigue sin conocerse.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Acciones</h2>
+  <p>Responsables y fechas son una propuesta: hay que confirmarlos en la
+  próxima reunión. Están ordenados por prioridad.</p>
+  <table>
+    <thead><tr><th>Acción</th><th>Responsable</th><th>Fecha</th></tr></thead>
+    <tbody>
+      <tr><td>Subir a git el parche exacto que corre en producción y
+      desplegar solo desde un commit.</td><td class="quien">Luis</td><td class="cuando">2026-12-21</td></tr>
+      <tr><td><strong>#26</strong>: envolver el tick en <code>try/catch</code>,
+      registrar el error con el estado del jugador implicado y seguir con el
+      siguiente tick.</td><td class="quien">Luis</td><td class="cuando">2026-12-22</td></tr>
+      <tr><td>Registrar al arrancar el commit desplegado, y cada entrada y
+      salida de jugador con la longitud del nombre.</td><td class="quien">Luis</td><td class="cuando">2026-12-22</td></tr>
+      <tr><td>Escribir la prueba que reproduce el <code>TypeError</code>
+      (comprometida el 10-12, todavía no está en el repo).</td><td class="quien">Ana</td><td class="cuando">2026-12-23</td></tr>
+      <tr><td>Reinicio automático del proceso si termina, para no depender
+      de alguien atento en el canal.</td><td class="quien">Bea</td><td class="cuando">2026-12-23</td></tr>
+      <tr><td><strong>#23</strong>: pruebas del servidor, empezando por
+      «un tick que lanza no tumba el proceso».</td><td class="quien">Bea</td><td class="cuando">2027-01-08</td></tr>
+      <tr><td>Con la causa probada y corregida, quitar el parche y cerrar
+      este post-mortem.</td><td class="quien">Ana</td><td class="cuando">2027-01-08</td></tr>
+      <tr><td>Decidir entre salas (#14) y estabilidad. Se recomienda
+      estabilidad primero.</td><td class="quien">Bea</td><td class="cuando">2026-12-21</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <div class="etiqueta">Fuentes</div>
+  <p><code>datos/incidente/servidor.log</code>, <code>datos/incidente/chat.md</code>,
+  <code>datos/semana.md</code>, <code>datos/tickets.md</code>,
+  <code>src/servidor.ts</code> (en <code>d1a881b</code> y <code>23e5356</code>) y
+  <code>src/motor.ts</code> (en <code>main</code> y <code>podio</code>).
+  Redactado el 18-12-2026.</p>
+</footer>
+
+</main>
+</body>
+</html>

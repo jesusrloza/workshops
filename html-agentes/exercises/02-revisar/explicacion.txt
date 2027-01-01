@@ -1,0 +1,7 @@
+Escribe la explicación de la rama podio (git diff main...podio) para quienes la van a revisar, como un solo archivo HTML. Explica el motivo, recorre el cambio archivo por archivo con el porqué de cada uno, muestra el comportamiento antes y después y diles exactamente dónde fijarse. No han tocado el cliente en meses.
+
+Marcas para revisarlo con un script:
+- cada archivo del recorrido va en un elemento con data-orden="1", "2"… (el orden en que conviene leerlo) y data-archivo con su ruta;
+- cada punto donde hay que fijarse lleva data-fijate.
+
+Guarda el archivo en salida/explicacion.html.

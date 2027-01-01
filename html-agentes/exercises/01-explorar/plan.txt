@@ -1,0 +1,9 @@
+Lee salida/enfoques.html y haz el plan de implementación del enfoque recomendado para el ticket #16, como un solo archivo HTML. Incluye hitos que se puedan revisar por separado, el flujo de un mensaje desde el navegador hasta avanzar(), el código clave que hay que escribir y una tabla de riesgos. Que se pueda leer en el móvil: se lo paso tal cual a quien implementa.
+
+Marcas para revisarlo con un script:
+- cada hito va en un elemento con data-hito="1", data-hito="2"…;
+- dentro de cada hito, cómo se comprueba que está hecho (una prueba o un comando) va en un elemento con data-verifica;
+- cada fila de la tabla de riesgos lleva data-riesgo;
+- cuando cites código que ya existe, escribe la ruta y la línea dentro de <code>, así: src/servidor.ts:12.
+
+Guarda el archivo en salida/plan.html.

@@ -1,0 +1,2 @@
+- #11 Corregir las multas negativas ya guardadas — bug, multas
+- #12 El día cambia en UTC y no en la hora de la bodega — bug, multas

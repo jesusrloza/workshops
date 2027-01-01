@@ -1,0 +1,12 @@
+# ❌ Imagen DELIBERADAMENTE MALA: el punto de partida del taller. No la copies.
+# Cada problema se arregla en un módulo:
+#   base vieja con CVEs (03) · corre como root, secreto en una capa, todo el contexto copiado (04)
+FROM docker.io/library/python:3.11.4-slim-bookworm
+LABEL org.opencontainers.image.title="sc-app" lab="seguridad-contenedores"
+WORKDIR /app
+# Copia TODO el contexto, .env incluido
+COPY . .
+# Borrar el .env aquí no sirve: sigue en la capa del COPY anterior
+RUN pip install --no-cache-dir -r requirements.txt && rm -f .env
+EXPOSE 5000
+CMD ["gunicorn", "--bind", "[::]:5000", "--workers", "2", "app:app"]

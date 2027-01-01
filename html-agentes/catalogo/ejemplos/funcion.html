@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · cómo se recogen luces y se suman puntos</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --texto: #1f1d1a; --suave: #6b655d; --borde: #d9d4cc; --caja: #f2efea;
+    --acento: #a21caf; --bien: #15803d; --mal: #b91c1c;
+    --serif: ui-serif, Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #191715; --texto: #ece8e3; --suave: #a39c92; --borde: #3a3631; --caja: #221f1c;
+      --acento: #e879f9; --bien: #4ade80; --mal: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--fondo); color: var(--texto); }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 70ch; margin: 0 auto; padding: 64px 24px 96px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.1rem; margin: 0 0 8px; }
+  h2 { font-size: 1.5rem; margin: 72px 0 16px; }
+  p, ul, ol { margin: 0 0 16px; }
+  a { color: var(--acento); }
+  code { font-family: var(--mono); font-size: .9em; }
+  strong { color: var(--acento); }
+  .etiqueta { font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  .sub { color: var(--suave); margin-bottom: 32px; }
+
+  .tldr { border: 1.5px solid var(--acento); border-radius: 14px; padding: 20px 24px; margin: 32px 0; }
+  .tldr ul { padding-left: 20px; margin: 8px 0 0; }
+  .tldr li { margin-bottom: 6px; }
+
+  figure { margin: 24px 0; border: 1.5px solid var(--borde); border-radius: 14px; padding: 16px; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 8px; font-size: .9rem; color: var(--suave); }
+  svg .caja { fill: var(--caja); stroke: var(--borde); stroke-width: 1.5; }
+  svg .caja-acento { fill: var(--caja); stroke: var(--acento); stroke-width: 1.5; }
+  svg .flecha { stroke: var(--suave); stroke-width: 1.5; fill: none; }
+  svg .punta { fill: var(--suave); }
+  svg .t { fill: var(--texto); font: 14px system-ui, sans-serif; }
+  svg .tl { fill: var(--suave); font: 600 10.5px var(--mono); letter-spacing: .06em; }
+  svg .linea { stroke: var(--borde); stroke-width: 1.5; fill: none; }
+  svg .radio { stroke: var(--acento); stroke-width: 1.5; fill: none; stroke-dasharray: 6 5; }
+  svg .jug { fill: var(--caja); stroke: var(--texto); stroke-width: 1.5; }
+  svg .luz-bien { fill: var(--bien); }
+  svg .luz-fuera { fill: var(--suave); }
+
+  details { border: 1.5px solid var(--borde); border-radius: 12px; margin: 12px 0; }
+  details[open] { border-color: var(--acento); }
+  summary { cursor: pointer; padding: 14px 18px; display: flex; gap: 12px; align-items: baseline; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; color: var(--acento); transition: transform .15s; display: inline-block; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  summary .n { font: 600 12px var(--mono); color: var(--acento); }
+  summary .ref { margin-left: auto; font: 12px var(--mono); color: var(--suave); white-space: nowrap; }
+  .cuerpo { padding: 0 18px 16px 44px; }
+
+  pre {
+    margin: 0; padding: 16px 18px; border-radius: 10px; background: var(--caja); border: 1.5px solid var(--borde);
+    font: 13.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden;
+  }
+  .cuerpo pre { margin: 8px 0 12px; }
+  mark { background: none; color: var(--acento); font-weight: 700; }
+
+  .pestanas { border: 1.5px solid var(--borde); border-radius: 14px; padding: 12px; }
+  [role=tablist] { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  [role=tab] {
+    font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--suave);
+    background: none; border: 1.5px solid var(--borde); border-radius: 10px; padding: 8px 12px; cursor: pointer;
+  }
+  [role=tab][aria-selected=true] { color: var(--acento); border-color: var(--acento); }
+  [role=tab]:focus-visible, summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  [role=tabpanel] p { font-size: .9rem; color: var(--suave); margin: 10px 4px 4px; }
+
+  .trampa { border: 1.5px solid var(--borde); border-left: 4px solid var(--mal); border-radius: 12px; padding: 14px 18px; margin: 14px 0; }
+  .trampa h3 { margin: 4px 0 6px; font-size: 1.1rem; }
+  .trampa p:last-child { margin-bottom: 0; }
+  .ok { color: var(--bien); font-weight: 600; }
+  .ko { color: var(--mal); font-weight: 600; }
+
+  dl dt { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; margin-top: 24px; }
+  dl dd { margin: 6px 0 0; }
+
+  .archivos { list-style: none; padding: 0; columns: 2; column-gap: 32px; }
+  .archivos li { font: 13.5px/1.9 var(--mono); }
+  .archivos .clave { color: var(--acento); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { transition: none !important; animation: none !important; }
+  }
+  @media (max-width: 560px) { .archivos { columns: 1; } summary .ref { display: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<p class="etiqueta">Luciérnagas · explicación de una función</p>
+<h1>Recoger luces y sumar puntos</h1>
+<p class="sub">Del teclado al marcador, siguiendo el código tal como está en <code>main</code>.</p>
+
+<section class="tldr" aria-labelledby="tldr">
+  <p class="etiqueta" id="tldr">TL;DR</p>
+  <ul>
+    <li>Todo pasa en el servidor, en <code>avanzar()</code> (<code>src/motor.ts:62</code>), que corre cada <strong>50 ms</strong>. El navegador solo manda una dirección y dibuja lo que le llega.</li>
+    <li>Una luz se recoge cuando el centro de la luciérnaga queda a <strong>24 px o menos</strong> (<code>RADIO * 2</code>) de la luz.</li>
+    <li>Los puntos no se suman de uno en uno: son <strong>cuántas luces desaparecieron</strong> al filtrar la lista (<code>antes - p.luces.length</code>).</li>
+    <li>Al final del tick se reponen luces nuevas al azar hasta volver a <strong>8</strong>.</li>
+    <li>Los puntos viven solo en memoria: se pierden al salir o si el proceso se cae.</li>
+  </ul>
+</section>
+
+<figure>
+  <svg viewBox="0 0 720 290" role="img" aria-labelledby="d1t">
+    <title id="d1t">Flujo: teclado, mensaje al servidor, tick de 50 ms, avanzar, foto publicada y dibujo del marcador</title>
+    <defs>
+      <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="punta" d="M0 0 L10 5 L0 10 z"/>
+      </marker>
+    </defs>
+    <!-- fila 1 -->
+    <rect class="caja" x="20" y="30" width="200" height="76" rx="12"/>
+    <text class="tl" x="38" y="58">NAVEGADOR</text>
+    <text class="t" x="38" y="84">Tecla → ws.send(dir)</text>
+
+    <rect class="caja" x="260" y="30" width="200" height="76" rx="12"/>
+    <text class="tl" x="278" y="58">SERVIDOR · MESSAGE</text>
+    <text class="t" x="278" y="84">dirigir() guarda dir</text>
+
+    <rect class="caja" x="500" y="30" width="200" height="76" rx="12"/>
+    <text class="tl" x="518" y="58">SERVIDOR · CADA 50 MS</text>
+    <text class="t" x="518" y="84">setInterval → tick</text>
+
+    <!-- fila 2 -->
+    <rect class="caja-acento" x="500" y="184" width="200" height="76" rx="12"/>
+    <text class="tl" x="518" y="212">MOTOR · AVANZAR()</text>
+    <text class="t" x="518" y="238">mover, recoger, sumar</text>
+
+    <rect class="caja" x="260" y="184" width="200" height="76" rx="12"/>
+    <text class="tl" x="278" y="212">SERVIDOR · PUBLISH</text>
+    <text class="t" x="278" y="238">foto() a todos</text>
+
+    <rect class="caja" x="20" y="184" width="200" height="76" rx="12"/>
+    <text class="tl" x="38" y="212">NAVEGADOR</text>
+    <text class="t" x="38" y="238">dibujar() + marcador</text>
+
+    <path class="flecha" d="M222 68 H256" marker-end="url(#m)"/>
+    <path class="flecha" d="M462 68 H496" marker-end="url(#m)"/>
+    <path class="flecha" d="M600 108 V180" marker-end="url(#m)"/>
+    <path class="flecha" d="M498 222 H464" marker-end="url(#m)"/>
+    <path class="flecha" d="M258 222 H224" marker-end="url(#m)"/>
+  </svg>
+  <figcaption>La dirección y el tick van a ritmos distintos: el mensaje solo cambia <code>dir</code>; mover y puntuar ocurre en el tick.</figcaption>
+</figure>
+
+<h2>El camino, paso a paso</h2>
+
+<details>
+  <summary><span class="n">01</span><span>Pulsas una tecla</span><span class="ref">public/index.html:53</span></summary>
+  <div class="cuerpo">
+    <p>El cliente guarda las teclas pulsadas en un <code>Set</code> y en cada <code>keydown</code>/<code>keyup</code> manda la dirección como <code>{x, y}</code> con valores −1, 0 o 1 (<code>public/index.html:53-63</code>). No manda posición ni puntos: no puede.</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">02</span><span>El servidor guarda hacia dónde vas</span><span class="ref">src/servidor.ts:32</span></summary>
+  <div class="cuerpo">
+    <p><code>message()</code> parsea el JSON y llama a <code>dirigir()</code> (<code>src/servidor.ts:32-39</code>). Un mensaje mal formado se ignora.</p>
+    <p><code>dirigir()</code> se queda solo con el signo y normaliza, así que en diagonal no se va más rápido (<code>src/motor.ts:53-59</code>). Mandar <code>{x: 999}</code> no acelera.</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">03</span><span>Cada 50 ms, un tick</span><span class="ref">src/servidor.ts:46</span></summary>
+  <div class="cuerpo">
+    <p>Un <code>setInterval</code> llama a <code>avanzar(partida, 0.05)</code> y luego publica la foto (<code>src/servidor.ts:46-49</code>). No hay <code>try</code>: si <code>avanzar()</code> lanza, el proceso entero se cae (ticket #26).</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">04</span><span>Mover y acotar al prado</span><span class="ref">src/motor.ts:64</span></summary>
+  <div class="cuerpo">
+    <p>Para cada jugador, en orden de llegada al <code>Map</code>, se suma <code>dir × VELOCIDAD × dt</code>: 160 × 0,05 = <strong>8 px por tick</strong> (<code>src/motor.ts:63-65</code>). <code>dentro()</code> acota la posición entre <code>RADIO</code> y el borde menos <code>RADIO</code> (<code>src/motor.ts:20-22</code>).</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">05</span><span>Recoger: filtrar por distancia</span><span class="ref">src/motor.ts:67</span></summary>
+  <div class="cuerpo">
+    <p>Se apunta cuántas luces había y se filtra la lista quedándose solo con las que están a <strong>más de 24 px</strong> del jugador (<code>src/motor.ts:66-67</code>). Las demás se han recogido. A distancia exactamente 24, se recoge.</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">06</span><span>Sumar: la diferencia de longitudes</span><span class="ref">src/motor.ts:68</span></summary>
+  <div class="cuerpo">
+    <p><code>j.puntos += antes - p.luces.length</code> (<code>src/motor.ts:68</code>). Cada luz vale 1; si en un tick tocas tres, sumas tres. No hay otros valores: las luces doradas (#22) están apagadas en <code>config/flags.json</code> y no existen en el motor.</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">07</span><span>Reponer hasta 8 luces</span><span class="ref">src/motor.ts:70</span></summary>
+  <div class="cuerpo">
+    <p>Tras mover a <em>todos</em>, se crean luces nuevas hasta volver a <code>LUCES = 8</code> (<code>src/motor.ts:70</code>). <code>nuevaLuz()</code> les da un <code>id</code> creciente y una posición al azar dentro del prado (<code>src/motor.ts:24-26</code>).</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">08</span><span>Publicar la foto</span><span class="ref">src/motor.ts:74</span></summary>
+  <div class="cuerpo">
+    <p><code>foto()</code> devuelve jugadores (con sus <code>puntos</code>) y luces (<code>src/motor.ts:74-76</code>); el servidor la manda a todo el tema <code>"partida"</code> (<code>src/servidor.ts:48</code>).</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">09</span><span>Dibujar y ordenar el marcador</span><span class="ref">public/index.html:36</span></summary>
+  <div class="cuerpo">
+    <p><code>dibujar()</code> pinta luces y jugadores y rehace el marcador ordenado por puntos, de mayor a menor (<code>public/index.html:36-51</code>). El cliente no calcula nada: muestra lo que llega.</p>
+  </div>
+</details>
+
+<figure>
+  <svg viewBox="0 0 720 270" role="img" aria-labelledby="d2t">
+    <title id="d2t">Radio de recogida: el círculo de la luciérnaga mide 12 px y la recogida llega a 24 px desde su centro</title>
+    <circle class="radio" cx="190" cy="135" r="104"/>
+    <circle class="jug" cx="190" cy="135" r="52"/>
+    <line class="linea" x1="190" y1="135" x2="242" y2="135"/>
+    <circle class="luz-bien" cx="272" cy="92" r="7"/>
+    <circle class="luz-fuera" cx="318" cy="210" r="7"/>
+
+    <text class="tl" x="400" y="52">ESCALA ×4.3</text>
+    <line class="linea" x1="400" y1="84" x2="440" y2="84"/>
+    <text class="t" x="452" y="89">RADIO = 12 px (lo que ves)</text>
+    <line class="radio" x1="400" y1="124" x2="440" y2="124"/>
+    <text class="t" x="452" y="129">RADIO × 2 = 24 px (recoge)</text>
+    <circle class="luz-bien" cx="420" cy="164" r="7"/>
+    <text class="t" x="452" y="169">luz dentro: se recoge, +1</text>
+    <circle class="luz-fuera" cx="420" cy="204" r="7"/>
+    <text class="t" x="452" y="209">luz fuera: sigue ahí</text>
+  </svg>
+  <figcaption>La recogida llega 12 px más allá del círculo dibujado: se «come» la luz antes de tocarla visualmente.</figcaption>
+</figure>
+
+<h2>Los fragmentos</h2>
+
+<div class="pestanas">
+  <div role="tablist" aria-label="Fragmentos de código">
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="true">avanzar</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">luces</button>
+    <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">tick</button>
+    <button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">cliente</button>
+    <button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1">prueba</button>
+  </div>
+
+  <div role="tabpanel" id="p1" aria-labelledby="t1">
+<pre><span class="etiqueta">src/motor.ts:61-71</span>
+/** Avanza la partida dt segundos: mueve, recoge luces y repone las que faltan. */
+export function avanzar(p: Partida, dt: number): void {
+  for (const j of p.jugadores.values()) {
+    j.x = dentro(j.x + j.dir.x * VELOCIDAD * dt, ANCHO);
+    j.y = dentro(j.y + j.dir.y * VELOCIDAD * dt, ALTO);
+    <mark>const antes = p.luces.length;</mark>
+    <mark>p.luces = p.luces.filter((l) =&gt; Math.hypot(l.x - j.x, l.y - j.y) &gt; RADIO * 2);</mark>
+    <mark>j.puntos += antes - p.luces.length;</mark>
+  }
+  while (p.luces.length &lt; LUCES) p.luces.push(nuevaLuz(p));
+}</pre>
+    <p>Las tres líneas marcadas son todo el sistema de puntos.</p>
+  </div>
+
+  <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+<pre><span class="etiqueta">src/motor.ts:4-6 · 20-26</span>
+export const RADIO = 12; // radio de una luciérnaga, en píxeles
+export const VELOCIDAD = 160; // píxeles por segundo
+export const LUCES = 8; // luces que hay siempre en el prado
+
+function dentro(v: number, max: number): number {
+  return Math.min(Math.max(v, RADIO), max - RADIO);
+}
+
+function nuevaLuz(p: Partida): Luz {
+  return { id: p.siguienteLuz++, x: dentro(p.azar() * ANCHO, ANCHO), y: dentro(p.azar() * ALTO, ALTO) };
+}</pre>
+    <p>La luz nueva no evita a los jugadores: puede nacer encima de uno.</p>
+  </div>
+
+  <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+<pre><span class="etiqueta">src/servidor.ts:6 · 46-49</span>
+const TICK_MS = 50;
+
+setInterval(() =&gt; {
+  avanzar(partida, TICK_MS / 1000);
+  servidor.publish("partida", JSON.stringify(foto(partida)));
+}, TICK_MS);</pre>
+    <p>Sin <code>try</code>/<code>catch</code>: una excepción aquí termina el proceso.</p>
+  </div>
+
+  <div role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+<pre><span class="etiqueta">public/index.html:43-50</span>
+for (const j of jugadores) {
+  ctx.shadowBlur = 28; ctx.shadowColor = j.color; ctx.fillStyle = j.color;
+  ctx.beginPath(); ctx.arc(j.x, j.y, <mark>12</mark>, 0, Math.PI * 2); ctx.fill();
+  ...
+}
+marcador.innerHTML = jugadores.toSorted((a, b) =&gt; b.puntos - a.puntos)
+  .map((j) =&gt; `&lt;li&gt;${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li&gt;`).join("");</pre>
+    <p>El <code>12</code> está escrito a mano: no lee <code>RADIO</code> del motor.</p>
+  </div>
+
+  <div role="tabpanel" id="p5" aria-labelledby="t5" hidden>
+<pre><span class="etiqueta">tests/motor.test.ts:43-51</span>
+test("recoger una luz suma un punto y se repone", () =&gt; {
+  const p = crearPartida(semilla(5));
+  const j = unir(p, "a", "Ana");
+  p.luces[0] = { id: 999, x: j.x, y: j.y };
+  avanzar(p, 0);
+  expect(j.puntos).toBe(1);
+  expect(p.luces).toHaveLength(LUCES);
+  expect(p.luces.some((l) =&gt; l.id === 999)).toBe(false);
+});</pre>
+    <p>Única prueba de puntos: una luz encima, un jugador. No cubre empates ni el borde de 24 px.</p>
+  </div>
+</div>
+
+<h2>Trampas</h2>
+
+<div class="trampa">
+  <p class="etiqueta">Equidad</p>
+  <h3>Si dos llegan a la vez, gana el que entró antes</h3>
+  <p>El bucle recorre el <code>Map</code> en orden de inserción y el primero ya quita la luz de la lista. Con dos jugadores a menos de 24 px de la misma luz en el mismo tick, el punto es <span class="ko">siempre</span> para el más antiguo, no para el más cercano.</p>
+</div>
+
+<div class="trampa">
+  <p class="etiqueta">Reposición</p>
+  <h3>Una luz nueva puede nacer encima de alguien</h3>
+  <p><code>nuevaLuz()</code> no comprueba distancia a los jugadores. Si nace a menos de 24 px de uno, se la lleva en el siguiente tick sin moverse. Con pocas luces y muchos jugadores pasa más.</p>
+</div>
+
+<div class="trampa">
+  <p class="etiqueta">Distancia</p>
+  <h3>Se recoge a 24 px, no al tocar el dibujo</h3>
+  <p>La regla usa <code>RADIO * 2</code> aunque la luz es un punto. Parece que la luciérnaga «aspira» luces a distancia. Y el cliente dibuja con un <code>12</code> fijo (<code>public/index.html:45</code>): si cambias <code>RADIO</code>, la pantalla y la regla se desincronizan.</p>
+</div>
+
+<div class="trampa">
+  <p class="etiqueta">Saltos</p>
+  <h3>Solo se mira el punto final del movimiento</h3>
+  <p>A 8 px por tick no hay problema (<span class="ok">8 &lt; 24</span>). Pero si un tick llega con un <code>dt</code> grande, la luciérnaga puede pasar por encima de una luz sin recogerla, porque no se comprueba el trayecto. Hoy el servidor siempre pasa <code>dt = 0,05</code>, aunque el <code>setInterval</code> se retrase.</p>
+</div>
+
+<div class="trampa">
+  <p class="etiqueta">Persistencia</p>
+  <h3>Los puntos se pierden al salir o al caerse</h3>
+  <p><code>salir()</code> borra al jugador con sus puntos (#18). Y como no hay <code>try</code> en el tick, una excepción en <code>avanzar()</code> tumba el proceso y reinicia todos los marcadores: lo que pasó el 10-12-2026 (<code>datos/incidente/</code>).</p>
+</div>
+
+<div class="trampa">
+  <p class="etiqueta">Incidente</p>
+  <h3>El log no apunta a la línea actual, y el parche no está en el repo</h3>
+  <p>La traza dice <code>motor.ts:61:28</code>, pero hoy la línea 61 es el comentario y <code>avanzar</code> empieza en la 62: el log es de otra versión. El chat habla de un parche («si un jugador no tiene posición, se salta») que no aparece en <code>main</code>. Tampoco hay una prueba que reproduzca el fallo; la hipótesis de los nombres de 17+ caracteres está sin confirmar (<code>unir()</code> ya recorta a 16).</p>
+</div>
+
+<h2>Preguntas frecuentes</h2>
+
+<dl>
+  <dt>¿Puede un cliente trampear los puntos?</dt>
+  <dd>No directamente. El cliente solo manda una dirección; <code>dirigir()</code> se queda con el signo y normaliza. Posición y puntos los calcula el servidor. Lo que sí puede hacer es mandar muchos mensajes por segundo: el limitador (#16, <code>referencia/limitador.py</code>) aún no está conectado.</dd>
+
+  <dt>¿Se puede sumar más de un punto en un tick?</dt>
+  <dd>Sí. Se suman todas las luces que queden a 24 px o menos tras moverse. La prueba solo cubre el caso de una.</dd>
+
+  <dt>¿Siempre hay 8 luces?</dt>
+  <dd>Al final de cada tick, sí, y en cada foto que llega al navegador. Durante el bucle puede haber menos: los jugadores que van después ven la lista ya recortada.</dd>
+
+  <dt>¿Dónde se ordena el marcador?</dt>
+  <dd>En el navegador, con <code>toSorted</code> por puntos descendentes (<code>public/index.html:49</code>). Con empate mantiene el orden en que llegan, que es el de entrada al <code>Map</code>. El marcador no marca quién eres (#15).</dd>
+
+  <dt>¿Cómo pruebo un cambio en la puntuación?</dt>
+  <dd>Con <code>bun test</code>. Usa <code>crearPartida(semilla(n))</code> para que las luces salgan siempre igual, coloca luces a mano en <code>p.luces</code> y llama a <code>avanzar(p, 0)</code> para puntuar sin mover, como en <code>tests/motor.test.ts:43-51</code>.</dd>
+</dl>
+
+<h2>Archivos que leí</h2>
+<ul class="archivos">
+  <li class="clave">src/motor.ts</li>
+  <li class="clave">src/servidor.ts</li>
+  <li class="clave">public/index.html</li>
+  <li class="clave">tests/motor.test.ts</li>
+  <li>README.md</li>
+  <li>package.json</li>
+  <li>config/flags.json</li>
+  <li>datos/tickets.md</li>
+  <li>datos/semana.md</li>
+  <li>datos/incidente/chat.md</li>
+  <li>datos/incidente/servidor.log</li>
+  <li>referencia/limitador.py</li>
+  <li>prompts/bienvenida.txt</li>
+  <li>prompts/ejemplos.json</li>
+</ul>
+<p class="sub">En color, los cuatro que contienen el camino. Los demás aportan contexto (tickets, incidente, flags) y no tocan la puntuación.</p>
+
+</main>
+<script>
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  function elegir(t) {
+    for (const o of tabs) {
+      const si = o === t;
+      o.setAttribute('aria-selected', si);
+      o.tabIndex = si ? 0 : -1;
+      document.getElementById(o.getAttribute('aria-controls')).hidden = !si;
+    }
+    t.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => elegir(t));
+    t.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) elegir(tabs[(i + d + tabs.length) % tabs.length]);
+    });
+  });
+</script>
+</body>
+</html>

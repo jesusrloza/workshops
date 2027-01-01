@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · cuatro pantallas de resultados</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --tinta: #1c1917; --suave: #6b6560; --linea: #d9d4cd; --caja: #f2efeb;
+    --acento: #a21caf; --acento-fondo: #fae8ff; --bien: #15803d; --gris: #a8a29e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --tinta: #ece8e3; --suave: #a8a29e; --linea: #3d3935; --caja: #24211e;
+      --acento: #e879f9; --acento-fondo: #3b1440; --bien: #4ade80; --gris: #6b6560;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2.2rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.7rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+  p, li { max-width: 70ch; }
+  .etiqueta { font: 600 .72rem/1.4 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  .tu { color: var(--acento); font-weight: 600; }
+  section.dir { margin-top: 5rem; padding-top: 3rem; border-top: 1.5px solid var(--linea); }
+  .pantalla { border: 1.5px solid var(--linea); border-radius: 14px; padding: 2rem 1.75rem; margin: 1.5rem 0; }
+  .pantalla > .etiqueta:first-child { display: block; margin-bottom: 1.25rem; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { fill: var(--tinta); font-family: system-ui, sans-serif; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; background: var(--caja); border: 1.5px solid var(--linea); border-radius: 10px; padding: 1rem 1.25rem; font: .85rem/1.6 ui-monospace, Menlo, monospace; }
+  .datos { display: flex; gap: .5rem; flex-wrap: wrap; margin: .75rem 0; }
+  .pill { font: 600 .72rem/1 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; border: 1.5px solid var(--linea); border-radius: 10px; padding: .45rem .6rem; }
+  .pill.ok { color: var(--bien); border-color: currentColor; }
+  .pill.nuevo { color: var(--suave); border-style: dashed; }
+
+  /* A · podio */
+  .resto { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: .25rem; }
+  .resto li { display: flex; justify-content: space-between; border-top: 1.5px solid var(--linea); padding: .5rem 0; max-width: none; }
+
+  /* B · tarjeta */
+  .grande { font: 500 5rem/1 ui-serif, Georgia, serif; color: var(--acento); }
+  .puesto { font: 500 1.6rem/1.3 ui-serif, Georgia, serif; margin: .5rem 0 1.5rem; }
+  .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .cifras div { border: 1.5px solid var(--linea); border-radius: 10px; padding: .9rem 1rem; }
+  .cifras b { display: block; font: 500 1.6rem/1.2 ui-serif, Georgia, serif; }
+  .barras { display: grid; grid-template-columns: 6rem 1fr 2.5rem; gap: .5rem .75rem; align-items: center; }
+  .barras span:nth-child(3n) { text-align: right; font-family: ui-monospace, Menlo, monospace; }
+  .barra { height: 10px; border-radius: 10px; background: var(--gris); }
+  .barra.tu { background: var(--acento); }
+
+  /* D · mapa */
+  .leyenda { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .4rem; vertical-align: middle; }
+
+  /* chips */
+  .chips { margin-top: 2rem; display: grid; gap: .9rem; }
+  .fila { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .fila > span { flex: 1 1 14rem; }
+  .fila.total > span { font-weight: 600; }
+  .chip { font: inherit; font-size: .9rem; color: var(--tinta); background: none; border: 1.5px solid var(--linea); border-radius: 999px; padding: .3rem .9rem; cursor: pointer; }
+  .chip:hover { border-color: var(--suave); }
+  .chip:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .chip[data-v="si"][aria-pressed="true"] { background: var(--acento-fondo); border-color: var(--acento); color: var(--acento); }
+  .chip[data-v="no"][aria-pressed="true"] { background: var(--caja); border-color: var(--suave); text-decoration: line-through; }
+
+  textarea { width: 100%; min-height: 6rem; font: inherit; color: inherit; background: var(--fondo); border: 1.5px solid var(--linea); border-radius: 10px; padding: .75rem 1rem; }
+  .boton { font: inherit; font-weight: 600; color: var(--fondo); background: var(--acento); border: 1.5px solid var(--acento); border-radius: 10px; padding: .55rem 1.2rem; cursor: pointer; }
+  #estado { margin-left: .75rem; color: var(--bien); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .chip { transition: background-color .15s, border-color .15s; }
+    .trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dibujar 1.6s ease-out forwards; }
+    @keyframes dibujar { to { stroke-dashoffset: 0; } }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="etiqueta">Luciérnagas · ticket #24</p>
+  <h1>Cuatro pantallas de resultados</h1>
+  <p>Las cuatro usan la misma partida inventada: tres minutos, cinco jugadores y tú eres <span class="tu">Brizna</span>. Debajo de cada una marca qué te quedas y qué descartas; al final se arma un texto para copiarme.</p>
+  <p>Hoy el motor solo sabe nombre y puntos de cada jugador, y la partida no termina nunca. Cada dirección indica qué datos ya existen y cuáles habría que empezar a registrar.</p>
+
+  <!-- A -->
+  <section class="dir" id="A">
+    <p class="etiqueta">Dirección A</p>
+    <h2>El podio</h2>
+    <p>Ceremonia: los tres primeros en escalones y el resto en una lista. Lo que se celebra es quién ganó.</p>
+    <div class="pantalla">
+      <span class="etiqueta">Fin de la partida · 3:00</span>
+      <svg viewBox="0 0 600 300" role="img" aria-label="Podio: Nube primera con 31, Candil segundo con 24, Brizna tercera con 19">
+        <g fill="none" stroke="var(--linea)" stroke-width="1.5">
+          <rect x="60" y="170" width="160" height="100" rx="10"/>
+          <rect x="220" y="130" width="160" height="140" rx="10"/>
+        </g>
+        <rect x="380" y="200" width="160" height="70" rx="10" fill="var(--acento-fondo)" stroke="var(--acento)" stroke-width="1.5"/>
+        <g text-anchor="middle">
+          <text x="140" y="132" font-family="ui-serif, Georgia, serif" font-size="18">Candil</text>
+          <text x="140" y="156" font-size="14" fill="var(--suave)" style="fill:var(--suave)">24 luces</text>
+          <text x="300" y="92" font-family="ui-serif, Georgia, serif" font-size="18">Nube</text>
+          <text x="300" y="116" font-size="14" style="fill:var(--suave)">31 luces</text>
+          <text x="460" y="162" font-family="ui-serif, Georgia, serif" font-size="18" style="fill:var(--acento)">Brizna · tú</text>
+          <text x="460" y="186" font-size="14" style="fill:var(--acento)">19 luces</text>
+          <text x="140" y="228" font-family="ui-serif, Georgia, serif" font-size="30" style="fill:var(--suave)">2</text>
+          <text x="300" y="208" font-family="ui-serif, Georgia, serif" font-size="36">1</text>
+          <text x="460" y="246" font-family="ui-serif, Georgia, serif" font-size="26" style="fill:var(--acento)">3</text>
+        </g>
+      </svg>
+      <ol class="resto" start="4">
+        <li><span>4 · Pávilo</span><span>12</span></li>
+        <li><span>5 · anónima</span><span>7</span></li>
+      </ol>
+    </div>
+    <div class="datos"><span class="pill ok">Datos: ya existen</span><span class="pill nuevo">Falta: fin de partida</span></div>
+    <pre>// Basta con ordenar lo que ya manda foto() cuando el reloj llegue a cero.
+const podio = foto(p).jugadores.toSorted((a, b) =&gt; b.puntos - a.puntos);</pre>
+  </section>
+
+  <!-- B -->
+  <section class="dir" id="B">
+    <p class="etiqueta">Dirección B</p>
+    <h2>Tu partida</h2>
+    <p>Personal: la pantalla te habla a ti. Tu número en grande, tu puesto y cuánto te faltó; los demás quedan en segundo plano.</p>
+    <div class="pantalla">
+      <span class="etiqueta">Brizna · tu resultado</span>
+      <div class="grande">19</div>
+      <p class="puesto">luces · 3.º de 5</p>
+      <p>Te faltaron <b>6 luces</b> para alcanzar a Candil. Recogiste una de cada cinco luces del prado.</p>
+      <div class="cifras">
+        <div><span class="etiqueta">Mejor racha</span><b>4 en 20 s</b></div>
+        <div><span class="etiqueta">Ritmo</span><b>6,3 / min</b></div>
+        <div><span class="etiqueta">Distancia</span><b>3,1 km de prado</b></div>
+      </div>
+      <div class="barras" aria-label="Puntos de todos">
+        <span>Nube</span><div class="barra" style="width:100%"></div><span>31</span>
+        <span>Candil</span><div class="barra" style="width:77%"></div><span>24</span>
+        <span class="tu">Brizna</span><div class="barra tu" style="width:61%"></div><span class="tu">19</span>
+        <span>Pávilo</span><div class="barra" style="width:39%"></div><span>12</span>
+        <span>anónima</span><div class="barra" style="width:23%"></div><span>7</span>
+      </div>
+    </div>
+    <div class="datos"><span class="pill ok">Puesto y diferencia: ya existen</span><span class="pill nuevo">Falta: racha y distancia</span></div>
+    <pre>// Racha y distancia piden guardar algo por jugador en avanzar():
+type Jugador = { /* … */ recorrido: number; ultimas: number[] /* t de cada luz */ };</pre>
+  </section>
+
+  <!-- C -->
+  <section class="dir" id="C">
+    <p class="etiqueta">Dirección C</p>
+    <h2>La carrera</h2>
+    <p>Narrativa: cómo se movió el marcador minuto a minuto. Se ve quién remontó y cuándo, no solo el final.</p>
+    <div class="pantalla">
+      <span class="etiqueta">Puntos acumulados · 3 minutos</span>
+      <svg id="carrera" viewBox="0 0 640 320" role="img" aria-label="Gráfica de puntos acumulados: Candil va primero hasta el minuto 1:30, cuando Nube lo adelanta y gana con 31"></svg>
+      <p>Candil abrió fuerte, pero Nube lo pasó a la mitad y ya no lo soltó. Tú subiste de forma constante y te quedaste a 5 del segundo puesto.</p>
+    </div>
+    <div class="datos"><span class="pill nuevo">Falta: historial de puntos</span></div>
+    <pre>// Cada 30 s (600 avances) el servidor guarda una foto del marcador:
+historial.push({ t: segundos, puntos: Object.fromEntries([...p.jugadores].map(([id, j]) =&gt; [id, j.puntos])) });</pre>
+  </section>
+
+  <!-- D -->
+  <section class="dir" id="D">
+    <p class="etiqueta">Dirección D</p>
+    <h2>El mapa del prado</h2>
+    <p>Espacial: dónde recogió cada quien. El prado se queda quieto y aparecen las huellas de la partida; tú en color, los demás en gris.</p>
+    <div class="pantalla">
+      <span class="etiqueta">Dónde cayó cada luz</span>
+      <svg id="mapa" viewBox="0 0 640 400" role="img" aria-label="Mapa del prado con 93 luces recogidas; las tuyas se agrupan arriba a la izquierda"></svg>
+      <div class="leyenda">
+        <span><i style="background:var(--acento)"></i>Tus 19 luces</span>
+        <span><i style="background:var(--gris)"></i>Las 74 de los demás</span>
+      </div>
+      <p>Te quedaste casi siempre en la esquina de arriba a la izquierda. El centro lo dominaron Nube y Candil.</p>
+    </div>
+    <div class="datos"><span class="pill nuevo">Falta: posición de cada recogida</span></div>
+    <pre>// En avanzar(), al quitar una luz, anotar quién la tomó y dónde:
+recogidas.push({ id: j.id, x: l.x, y: l.y, t: segundos });</pre>
+  </section>
+
+  <!-- respuesta -->
+  <section class="dir" id="respuesta">
+    <p class="etiqueta">Tu respuesta</p>
+    <h2>Lo que me llevo</h2>
+    <p>Se arma solo con lo que marques. Puedes añadir una nota y copiarlo.</p>
+    <label class="etiqueta" for="nota">Nota libre</label>
+    <textarea id="nota" placeholder="Por ejemplo: el podio, pero con la frase de la carrera debajo"></textarea>
+    <pre id="salida" aria-live="polite"></pre>
+    <button class="boton" id="copiar" type="button">Copiar respuesta</button><span id="estado" role="status"></span>
+  </section>
+</main>
+
+<script>
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (padre, tag, attrs, texto) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (texto) n.textContent = texto;
+    return padre.appendChild(n);
+  };
+
+  // C · la carrera (puntos acumulados cada 30 s)
+  const carrera = [
+    ["Nube", [0, 4, 9, 15, 20, 26, 31]],
+    ["Candil", [0, 6, 11, 14, 18, 21, 24]],
+    ["Brizna", [0, 3, 5, 9, 14, 17, 19], true],
+    ["Pávilo", [0, 2, 4, 6, 8, 10, 12]],
+    ["anónima", [0, 1, 2, 3, 5, 6, 7]],
+  ];
+  {
+    const svg = document.getElementById("carrera");
+    const X = (i) => 50 + i * (470 / 6), Y = (v) => 270 - v * (240 / 35);
+    for (const v of [0, 10, 20, 30]) {
+      el(svg, "line", { x1: 50, x2: 520, y1: Y(v), y2: Y(v), stroke: "var(--linea)", "stroke-width": 1 });
+      el(svg, "text", { x: 40, y: Y(v) + 4, "text-anchor": "end", "font-size": 12, style: "fill:var(--suave)" }, v);
+    }
+    ["0:00", "1:00", "2:00", "3:00"].forEach((t, k) =>
+      el(svg, "text", { x: X(k * 2), y: 294, "text-anchor": "middle", "font-size": 12, style: "fill:var(--suave)" }, t));
+    el(svg, "line", { x1: X(3), x2: X(3), y1: 32, y2: 270, stroke: "var(--suave)", "stroke-width": 1, "stroke-dasharray": "3 4" });
+    el(svg, "text", { x: X(3), y: 20, "text-anchor": "middle", "font-size": 12, style: "fill:var(--suave)" }, "1:30 · Nube pasa a Candil");
+    for (const [nombre, pts, tu] of [...carrera].reverse()) { // tú al final para quedar encima
+      el(svg, "polyline", {
+        class: "trazo", pathLength: 1, fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round",
+        points: pts.map((v, i) => `${X(i)},${Y(v)}`).join(" "),
+        stroke: tu ? "var(--acento)" : "var(--gris)", "stroke-width": tu ? 3 : 2,
+      });
+      el(svg, "text", { x: 532, y: Y(pts[6]) + 5, "font-size": 13, style: tu ? "fill:var(--acento);font-weight:600" : "" },
+        `${nombre} ${pts[6]}`);
+    }
+  }
+
+  // D · el mapa (posiciones inventadas con semilla fija, igual que semilla() del motor)
+  {
+    let s = 7;
+    const azar = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const svg = document.getElementById("mapa");
+    el(svg, "rect", { x: 1, y: 1, width: 638, height: 398, rx: 12, fill: "none", stroke: "var(--linea)", "stroke-width": 1.5 });
+    const punto = (cx, cy, dx, dy) => [
+      Math.min(Math.max(cx + (azar() - .5) * dx, 16), 624),
+      Math.min(Math.max(cy + (azar() - .5) * dy, 16), 384),
+    ];
+    for (let i = 0; i < 74; i++) {
+      const [x, y] = i < 44 ? punto(340, 210, 380, 260) : punto(320, 200, 620, 380);
+      el(svg, "circle", { cx: x, cy: y, r: 4, fill: "var(--gris)" });
+    }
+    for (let i = 0; i < 19; i++) {
+      const [x, y] = punto(150, 110, 240, 170);
+      el(svg, "circle", { cx: x, cy: y, r: 5.5, fill: "var(--acento)" });
+    }
+  }
+
+  // chips: cada dirección tiene un veredicto general y tres piezas
+  const piezas = {
+    A: ["Los escalones del podio", "La lista del 4.º en adelante", "Puntos como «luces» bajo el nombre"],
+    B: ["Tu número en grande", "La frase «te faltaron N luces»", "Las cifras extra (racha, ritmo, distancia)", "Las barras de todos"],
+    C: ["La gráfica de líneas", "La marca del adelantamiento", "El párrafo que cuenta la partida"],
+    D: ["El mapa con tus huellas", "Los demás en gris", "La frase sobre tu zona"],
+  };
+  const titulos = { A: "El podio", B: "Tu partida", C: "La carrera", D: "El mapa del prado" };
+  const estado = {};
+  for (const d in piezas) {
+    const caja = document.createElement("div");
+    caja.className = "chips";
+    caja.innerHTML = `<p class="etiqueta">Tu reacción</p>`;
+    for (const [i, nombre] of [["total", "Esta dirección en conjunto"], ...piezas[d].map((p, i) => [i, p])]) {
+      const fila = document.createElement("div");
+      fila.className = "fila" + (i === "total" ? " total" : "");
+      fila.innerHTML = `<span>${nombre}</span>`;
+      for (const [v, txt] of [["si", "me lo quedo"], ["no", "lo descarto"]]) {
+        const b = document.createElement("button");
+        Object.assign(b, { type: "button", className: "chip", textContent: txt });
+        b.dataset.v = v;
+        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-label", `${nombre}: ${txt}`);
+        b.onclick = () => {
+          const clave = `${d}.${i}`;
+          estado[clave] = estado[clave] === v ? undefined : v; // segundo clic desmarca
+          for (const o of fila.querySelectorAll(".chip")) o.setAttribute("aria-pressed", String(o.dataset.v === estado[clave]));
+          armar();
+        };
+        fila.appendChild(b);
+      }
+      caja.appendChild(fila);
+    }
+    document.getElementById(d).appendChild(caja);
+  }
+
+  const salida = document.getElementById("salida"), nota = document.getElementById("nota");
+  function armar() {
+    const lineas = ["Pantalla de resultados de Luciérnagas: mis reacciones", ""];
+    for (const d in piezas) {
+      const total = estado[`${d}.total`];
+      const marcadas = piezas[d].map((p, i) => [p, estado[`${d}.${i}`]]).filter(([, v]) => v);
+      if (!total && !marcadas.length) continue;
+      lineas.push(`${d} · ${titulos[d]}: ${total === "si" ? "me la quedo" : total === "no" ? "la descarto" : "sin veredicto general"}`);
+      for (const [p, v] of marcadas) lineas.push(`  ${v === "si" ? "+ me quedo" : "− descarto"}: ${p}`);
+      lineas.push("");
+    }
+    if (lineas.length === 2) lineas.push("(todavía no has marcado nada)", "");
+    if (nota.value.trim()) lineas.push("Nota: " + nota.value.trim());
+    salida.textContent = lineas.join("\n").trim();
+  }
+  nota.oninput = armar;
+  armar();
+
+  document.getElementById("copiar").onclick = async () => {
+    const aviso = document.getElementById("estado");
+    try { await navigator.clipboard.writeText(salida.textContent); aviso.textContent = "Copiado"; }
+    catch { getSelection().selectAllChildren(salida); aviso.textContent = "Seleccionado: copia con Ctrl+C"; }
+  };
+</script>
+</body>
+</html>

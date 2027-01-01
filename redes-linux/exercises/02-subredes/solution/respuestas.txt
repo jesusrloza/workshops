@@ -1,0 +1,10 @@
+red_a = 192.168.10.64
+broadcast_a = 192.168.10.127
+equipos_26 = 62
+mascara_20 = 255.255.240.0
+prefijo_248 = 29
+misma_red = no
+privada = 172.20.5.1
+tercera = 10.20.0.128/26
+prefijo_500 = 23
+tipo_169 = link-local

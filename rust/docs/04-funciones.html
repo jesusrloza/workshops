@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funciones y control de flujo · Fundamentos de Rust</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--accent:light-dark(#b7410e,#fb923c);--accent-soft:light-dark(#fdebe1,#3a2114);--accent-text:light-dark(#9a3412,#fdba74);--code-prompt:light-dark(#fb923c,#fb923c);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-anvil " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/></svg></span> Fundamentos de Rust</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="01-instalacion.html" data-slug="01-instalacion"><span class="nav-num">01</span><span class="nav-title">Instalación</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-hola-cargo.html" data-slug="02-hola-cargo"><span class="nav-num">02</span><span class="nav-title">Hola, Cargo</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">El lenguaje</p><ul><li><a href="03-variables-tipos.html" data-slug="03-variables-tipos"><span class="nav-num">03</span><span class="nav-title">Variables y tipos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-funciones.html" aria-current="page" data-slug="04-funciones"><span class="nav-num">04</span><span class="nav-title">Funciones y control de flujo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-ownership.html" data-slug="05-ownership"><span class="nav-num">05</span><span class="nav-title">Ownership y borrowing</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-structs-enums.html" data-slug="06-structs-enums"><span class="nav-num">06</span><span class="nav-title">Structs, enums y `match`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-errores.html" data-slug="07-errores"><span class="nav-num">07</span><span class="nav-title">Errores: `Option` y `Result`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-colecciones.html" data-slug="08-colecciones"><span class="nav-num">08</span><span class="nav-title">Colecciones e iteradores</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-traits.html" data-slug="09-traits"><span class="nav-num">09</span><span class="nav-title">Traits y genéricos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="10-modulos.html" data-slug="10-modulos"><span class="nav-num">10</span><span class="nav-title">Módulos, crates y pruebas</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">La migración</p><ul><li><a href="11-migracion.html" data-slug="11-migracion"><span class="nav-num">11</span><span class="nav-title">La migración</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="12-reto-final.html" data-slug="12-reto-final"><span class="nav-num">12</span><span class="nav-title">Reto final</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Troubleshooting</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress" data-slug="04-funciones" data-steps="10"><div class="bar"><span></span></div><small></small></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-route " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg></span> 04 · Funciones y control de flujo</h1>
+<aside class="callout goal"><svg class="icon i-target c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><p><strong>Objetivo:</strong> escribir funciones con parámetros y valor de retorno, entender por qué en Rust casi todo es una <strong>expresión</strong> (y qué cambia un <code>;</code>), decidir con <code>if</code> y <code>match</code>, y recorrer datos con <code>for</code>, <code>while</code> y <code>loop</code>, para clasificar y sumar las peticiones de un log.</p></aside>
+<p><strong>Tiempo:</strong> 40 min · <strong>Conceptos:</strong> <code>fn</code>, parámetros con tipo, <code>-&gt;</code>, expresión frente a sentencia, <code>if</code> como expresión, <code>match</code> con rangos y <code>_</code>, exhaustividad, <code>for … in</code>, desestructurar en el <code>for</code>, <code>while</code>, <code>loop</code> con <code>break valor</code>, <code>format!</code>, alinear con <code>{:&gt;12}</code></p>
+<p>En el 03 trabajaste con las piezas sueltas de una línea de log. Ahora las procesas: una función que clasifica un estado HTTP, otra que muestra bytes en un formato legible y un bucle que recorre varias peticiones, cuenta los errores y suma los bytes. Es el esqueleto del resumen que hace <code>logstats</code>.</p>
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/04-funciones/check.sh --pre</span></span></code></pre></div>
+<h2 id="pasos">Pasos</h2>
+<h3 id="paso-1-crea-el-proyecto" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:1"><span>Paso 1 — Crea el proyecto</span></label></h3>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo new lab/funciones</span></span>
+<span class="out">    Creating binary (application) `funciones` package</span>
+<span class="out">note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/funciones</span></span></code></pre></div>
+<p>Como en el 03, en cada paso <strong>reemplazas</strong> <code>src/main.rs</code> por el código que se muestra y ejecutas <code>cargo run</code>. Cada versión está en <a href="../exercises/04-funciones/solution"><code>solution/</code></a> como <code>pasoN.rs</code>.</p>
+<h3 id="paso-2-tu-primera-función" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:2"><span>Paso 2 — Tu primera función</span></label></h3>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn kib(bytes: u64) -&gt; f64 {
+    bytes as f64 / 1024.0
+}
+
+fn main() {
+    println!(&quot;1536 bytes = {} KiB&quot;, kib(1536));
+    println!(&quot;5120 bytes = {} KiB&quot;, kib(5120));
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s</span>
+<span class="out">     Running `target/debug/funciones`</span>
+<span class="out">1536 bytes = 1.5 KiB</span>
+<span class="out">5120 bytes = 5 KiB</span></code></pre></div>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c"><span class="part" data-n="1">fn</span> <span class="part" data-n="2">kib</span><span class="part" data-n="3">(bytes: u64)</span> <span class="part" data-n="4">-&gt; f64</span> {</span></span></code></pre></div><ol class="parts"><li data-n="1"><code>fn</code> declara una función. Puede ir antes o después de <code>main</code>: el orden en el archivo no importa</li><li data-n="2"><code>kib</code> su nombre, en <code>snake_case</code> como las variables</li><li data-n="3"><code>(bytes: u64)</code> cada parámetro lleva <strong>siempre</strong> su tipo; en las funciones Rust no lo deduce</li><li data-n="4"><code>-&gt; f64</code> el tipo de lo que devuelve. Si no hay flecha, la función no devuelve nada (en realidad devuelve <code>()</code>, la tupla vacía)</li></ol></figure>
+<p>Fíjate en que el cuerpo no tiene <code>return</code>: <strong>la última expresión de un bloque, sin <code>;</code>, es su valor</strong>, y el valor del cuerpo es lo que devuelve la función. <code>return</code> existe, pero se usa para salir <strong>antes</strong> de llegar al final (lo viste en el reto 5 del 03).</p>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> es <code>function kib(bytes: number): number { return bytes / 1024; }</code> y <code>def kib(bytes: int) -&gt; float: return bytes / 1024</code>. Tres diferencias: los tipos de los parámetros son obligatorios (en TS se pueden omitir y en Python solo son anotaciones que nadie comprueba al ejecutar), el compilador <strong>sí</strong> verifica el tipo de retorno, y no hace falta <code>return</code> al final.</p></aside>
+<h3 id="paso-3-un-de-más" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:3"><span>Paso 3 — Un <code>;</code> de más</span></label></h3>
+<p>Añade un <code>;</code> al final de la línea del cálculo:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn kib(bytes: u64) -&gt; f64 {
+    bytes as f64 / 1024.0;
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">error[E0308]: mismatched types</span>
+<span class="out"> --&gt; src/main.rs:1:23</span>
+<span class="out">  |</span>
+<span class="out">1 | fn kib(bytes: u64) -&gt; f64 {</span>
+<span class="out">  |    ---                ^^^ expected `f64`, found `()`</span>
+<span class="out">  |    |</span>
+<span class="out">  |    implicitly returns `()` as its body has no tail or `return` expression</span>
+<span class="out">2 |     bytes as f64 / 1024.0;</span>
+<span class="out">  |                          - help: remove this semicolon to return this value</span>
+<span class="out"></span>
+<span class="out">For more information about this error, try `rustc --explain E0308`.</span>
+<span class="out">error: could not compile `funciones` (bin &quot;funciones&quot;) due to 1 previous error</span></code></pre></div>
+<p>El <code>;</code> convierte la expresión en una <strong>sentencia</strong>: calcula el valor y lo tira. El bloque se queda sin valor final, así que devuelve <code>()</code>, y la firma prometía un <code>f64</code>. El <code>help:</code> señala justo el carácter que sobra.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Qué es</th><th>Tiene valor</th><th>Ejemplos</th></tr></thead><tbody><tr><td><strong>Expresión</strong></td><td>algo que produce un valor</td><td>sí</td><td><code>1024.0</code>, <code>bytes / 2</code>, <code>kib(5)</code>, un bloque <code>{ … }</code>, <code>if</code>, <code>match</code></td></tr><tr><td><strong>Sentencia</strong></td><td>una acción</td><td>no</td><td><code>let x = 5;</code>, cualquier expresión seguida de <code>;</code></td></tr></tbody></table></div>
+<p>Quita el <code>;</code> antes de seguir.</p>
+<h3 id="paso-4-if-también-devuelve-un-valor" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:4"><span>Paso 4 — <code>if</code> también devuelve un valor</span></label></h3>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn es_error(estado: u16) -&gt; bool {
+    estado &gt;= 400
+}
+
+fn main() {
+    let estado = 404;
+    let etiqueta = if es_error(estado) { &quot;ERROR&quot; } else { &quot;ok&quot; };
+    println!(&quot;{estado}: {etiqueta}&quot;);
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s</span>
+<span class="out">     Running `target/debug/funciones`</span>
+<span class="out">404: ERROR</span></code></pre></div>
+<p>Como <code>if</code> es una expresión, su resultado se guarda directamente en una variable. Las dos ramas deben dar valores del <strong>mismo tipo</strong>, y la condición tiene que ser un <code>bool</code>: <code>if 1 { … }</code> no compila, porque Rust no tiene valores «verdaderos» ni «falsos» como <code>1</code>, <code>&quot;&quot;</code> o <code>[]</code>.</p>
+<p>Tampoco hizo falta escribir el tipo de <code>estado</code>: el compilador lo deduce (<code>u16</code>) porque lo pasas a <code>es_error</code>, que pide un <code>u16</code>.</p>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> es el operador ternario <code>es_error(e) ? &quot;ERROR&quot; : &quot;ok&quot;</code> y el <code>&quot;ERROR&quot; if es_error(e) else &quot;ok&quot;</code> de Python. En Rust no hace falta un operador aparte: el <code>if</code> normal ya sirve.</p></aside>
+<h3 id="paso-5-match-el-switch-que-no-olvida-casos" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:5"><span>Paso 5 — <code>match</code>: el <code>switch</code> que no olvida casos</span></label></h3>
+<p>Clasifica el estado por su centena:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn clase(estado: u16) -&gt; &amp;&#x27;static str {
+    match estado {
+        100..=199 =&gt; &quot;informativa&quot;,
+        200..=299 =&gt; &quot;éxito&quot;,
+        300..=399 =&gt; &quot;redirección&quot;,
+        400..=499 =&gt; &quot;error del cliente&quot;,
+        500..=599 =&gt; &quot;error del servidor&quot;,
+    }
+}
+
+fn main() {
+    println!(&quot;200 → {}&quot;, clase(200));
+    println!(&quot;404 → {}&quot;, clase(404));
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">error[E0004]: non-exhaustive patterns: `0_u16..=99_u16` and `600_u16..=u16::MAX` not covered</span>
+<span class="out"> --&gt; src/main.rs:2:11</span>
+<span class="out">  |</span>
+<span class="out">2 |     match estado {</span>
+<span class="out">  |           ^^^^^^ patterns `0_u16..=99_u16` and `600_u16..=u16::MAX` not covered</span>
+<span class="out">  |</span>
+<span class="out">  = note: the matched value is of type `u16`</span>
+<span class="out">help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern, a match arm with multiple or-patterns as shown, or multiple match arms</span>
+<span class="out">  |</span>
+<span class="out">7 ~         500..=599 =&gt; &quot;error del servidor&quot;,</span>
+<span class="out">8 ~         0_u16..=99_u16 | 600_u16..=u16::MAX =&gt; todo!(),</span>
+<span class="out">  |</span>
+<span class="out"></span>
+<span class="out">For more information about this error, try `rustc --explain E0004`.</span>
+<span class="out">error: could not compile `funciones` (bin &quot;funciones&quot;) due to 1 previous error</span></code></pre></div>
+<p><code>match</code> es <strong>exhaustivo</strong>: el compilador comprueba que cubres todos los valores posibles. Un <code>u16</code> va de 0 a 65 535, y nadie dijo qué hacer con 42 o con 999. El error dice exactamente qué rangos faltan.</p>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c"><span class="part" data-n="1">200..=299</span> <span class="part" data-n="2">=&gt;</span> <span class="part" data-n="3">&quot;éxito&quot;</span><span class="part" data-n="4">,</span></span></span></code></pre></div><ol class="parts"><li data-n="1"><code>200..=299</code> un patrón: el rango de 200 a 299, <strong>incluido</strong> el 299 (<code>..=</code>)</li><li data-n="2"><code>=&gt;</code> separa el patrón de lo que se devuelve si coincide</li><li data-n="3"><code>&quot;éxito&quot;</code> el valor de este brazo; todos los brazos deben dar el mismo tipo</li><li data-n="4"><code>,</code> separa los brazos; en el último es opcional</li></ol></figure>
+<p>El tipo de retorno <code>&amp;&#x27;static str</code> significa «un texto que vive durante todo el programa», como los literales entre comillas. El <code>&amp;</code> y el <code>&#x27;static</code> se explican en el 05; por ahora basta con saber que una función que devuelve un literal fijo lleva ese tipo.</p>
+<h3 id="paso-6-el-brazo" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:6"><span>Paso 6 — El brazo <code>_</code></span></label></h3>
+<p>Añade un brazo final que recoja todo lo demás, y prueba con un estado que no existe:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn clase(estado: u16) -&gt; &amp;&#x27;static str {
+    match estado {
+        100..=199 =&gt; &quot;informativa&quot;,
+        200..=299 =&gt; &quot;éxito&quot;,
+        300..=399 =&gt; &quot;redirección&quot;,
+        400..=499 =&gt; &quot;error del cliente&quot;,
+        500..=599 =&gt; &quot;error del servidor&quot;,
+        _ =&gt; &quot;desconocida&quot;,
+    }
+}
+
+fn main() {
+    println!(&quot;200 → {}&quot;, clase(200));
+    println!(&quot;404 → {}&quot;, clase(404));
+    println!(&quot;999 → {}&quot;, clase(999));
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s</span>
+<span class="out">     Running `target/debug/funciones`</span>
+<span class="out">200 → éxito</span>
+<span class="out">404 → error del cliente</span>
+<span class="out">999 → desconocida</span></code></pre></div>
+<p><code>_</code> coincide con cualquier valor. Los brazos se prueban <strong>en orden</strong> y gana el primero que coincide, así que <code>_</code> va al final. Un <code>match</code> también acepta valores sueltos (<code>404 =&gt;</code>), varios a la vez (<code>301 | 302 =&gt;</code>) y textos (<code>&quot;GET&quot; =&gt;</code>).</p>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> se parece al <code>switch</code> de TS, pero sin <code>break</code> (nunca «cae» al siguiente caso) y sin <code>default</code> opcional: si falta un caso, no compila. Python 3.10 tiene <code>match</code>/<code>case</code>, que tampoco avisa si se te olvida uno. En el 06 verás para qué sirve de verdad esa exhaustividad: con tus propios tipos.</p></aside>
+<h3 id="paso-7-for-recorrer-las-peticiones" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:7"><span>Paso 7 — <code>for</code>: recorrer las peticiones</span></label></h3>
+<p>Un log son muchas peticiones. Recorre unas cuantas, cada una como una tupla <code>(estado, bytes)</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn es_error(estado: u16) -&gt; bool {
+    estado &gt;= 400
+}
+
+fn main() {
+    let peticiones: [(u16, u64); 5] = [(200, 5120), (301, 128), (200, 2048), (404, 512), (500, 0)];
+    let mut total = 0;
+    let mut errores = 0;
+    for (estado, bytes) in peticiones {
+        total += bytes;
+        if es_error(estado) {
+            errores += 1;
+        }
+    }
+    println!(&quot;peticiones: {}&quot;, peticiones.len());
+    println!(&quot;bytes:      {total}&quot;);
+    println!(&quot;errores:    {errores}&quot;);
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s</span>
+<span class="out">     Running `target/debug/funciones`</span>
+<span class="out">peticiones: 5</span>
+<span class="out">bytes:      7808</span>
+<span class="out">errores:    2</span></code></pre></div>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c"><span class="part" data-n="1">for</span> <span class="part" data-n="2">(estado, bytes)</span> <span class="part" data-n="3">in peticiones</span> {</span></span></code></pre></div><ol class="parts"><li data-n="1"><code>for</code> repite el bloque una vez por cada elemento</li><li data-n="2"><code>(estado, bytes)</code> un patrón: desestructura cada tupla en dos variables, como el <code>let (a, b) =</code> del 03</li><li data-n="3"><code>in peticiones</code> lo que se recorre: un array, un rango (<code>0..10</code>) o, más adelante, un <code>Vec</code> o un iterador</li></ol></figure>
+<p><code>if</code> sin <code>else</code> sirve como sentencia normal. Los acumuladores llevan <button type="button" class="term" popovertarget="gl-1"><code>mut</code></button><span class="gloss" id="gl-1" popover><strong>Inmutable</strong> Una variable que no se puede cambiar: así son por defecto en Rust. Para poder cambiarla se declara con <code>let mut</code>. Ver <a href="03-variables-tipos.html">03, paso 2</a>. <a href="glosario.html#inmutable">Glosario →</a></span> porque cambian en cada vuelta.</p>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> es el <code>for (const [estado, bytes] of peticiones)</code> de TS y el <code>for estado, bytes in peticiones:</code> de Python. Para contar se usa un rango: <code>for i in 0..5</code> es <code>range(5)</code>, y <code>for i in 1..=5</code> incluye el 5. No existe el <code>for (let i = 0; i &lt; n; i++)</code> de C y TS.</p></aside>
+<h3 id="paso-8-while-y-format-bytes-legibles" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:8"><span>Paso 8 — <code>while</code> y <code>format!</code>: bytes legibles</span></label></h3>
+<p><code>7808</code> bytes se leen mal. Divide entre 1024 mientras el número sea grande y quede una unidad mayor:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn legible(bytes: u64) -&gt; String {
+    let unidades = [&quot;B&quot;, &quot;KiB&quot;, &quot;MiB&quot;, &quot;GiB&quot;];
+    let mut valor = bytes as f64;
+    let mut i = 0;
+    while valor &gt;= 1024.0 &amp;&amp; i &lt; unidades.len() - 1 {
+        valor /= 1024.0;
+        i += 1;
+    }
+    format!(&quot;{valor:.1} {}&quot;, unidades[i])
+}
+
+fn main() {
+    for bytes in [512, 5120, 3_500_000, 95_000_000_000] {
+        println!(&quot;{bytes:&gt;12} → {}&quot;, legible(bytes));
+    }
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s</span>
+<span class="out">     Running `target/debug/funciones`</span>
+<span class="out">         512 → 512.0 B</span>
+<span class="out">        5120 → 5.0 KiB</span>
+<span class="out">     3500000 → 3.3 MiB</span>
+<span class="out"> 95000000000 → 88.5 GiB</span></code></pre></div>
+<ul><li><code>while condición { … }</code> repite mientras la condición sea <code>true</code>. <code>&amp;&amp;</code> es el «y» lógico (en Python, <code>and</code>).</li><li><code>format!</code> funciona igual que <code>println!</code>, pero en lugar de imprimir <strong>devuelve</strong> un <button type="button" class="term" popovertarget="gl-2"><code>String</code></button><span class="gloss" id="gl-2" popover><strong>String</strong> Un texto UTF-8 propio, guardado en el <em>heap</em>, que puede crecer. Ver <a href="03-variables-tipos.html">03, paso 8</a>. <a href="glosario.html#string">Glosario →</a></span>. Por eso es la última expresión de la función, sin <code>;</code>.</li><li><code>{bytes:&gt;12}</code> alinea a la derecha en 12 columnas; <code>{:&lt;20}</code>, a la izquierda. Es la misma mini-sintaxis que el <code>f&quot;{n:&gt;8}&quot;</code> de Python, que usa <code>logstats.py</code> para alinear su top de rutas.</li><li>La condición <code>i &lt; unidades.len() - 1</code> evita salirse del array: con un número gigantesco se queda en <code>GiB</code> en lugar de provocar un <span class="nw"><button type="button" class="term" popovertarget="gl-3">pánico</button><span class="gloss" id="gl-3" popover><strong>Pánico</strong> La parada inmediata del programa ante un error de lógica: un índice fuera de rango, un desbordamiento en <code>dev</code>, un <code>unwrap()</code> sobre un error. No es una excepción que se captura: indica un fallo del programa. Ver <a href="03-variables-tipos.html">03, paso 9</a>. <a href="glosario.html#pánico">Glosario →</a></span>.</span></li></ul>
+<h3 id="paso-9-loop-y-break-con-valor" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:9"><span>Paso 9 — <code>loop</code> y <code>break</code> con valor</span></label></h3>
+<p><code>loop</code> repite <strong>para siempre</strong>, hasta que un <code>break</code> lo detiene. Y como casi todo en Rust, puede devolver un valor: el que lleve el <code>break</code>. Busca la posición del primer error:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn es_error(estado: u16) -&gt; bool {
+    estado &gt;= 400
+}
+
+fn main() {
+    let estados: [u16; 5] = [200, 301, 200, 404, 500];
+    let mut i = 0;
+    let primero = loop {
+        if i == estados.len() {
+            break None;
+        }
+        if es_error(estados[i]) {
+            break Some(i);
+        }
+        i += 1;
+    };
+    println!(&quot;primer error: {primero:?}&quot;);
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s</span>
+<span class="out">     Running `target/debug/funciones`</span>
+<span class="out">primer error: Some(3)</span></code></pre></div>
+<p>El resultado es un <button type="button" class="term" popovertarget="gl-4"><code>Option</code></button><span class="gloss" id="gl-4" popover><strong>Option</strong> El tipo que representa un valor que puede faltar: <code>Some(valor)</code> o <code>None</code>. Sustituye a <code>null</code> y <code>undefined</code>, y el compilador obliga a tratar los dos casos. Ver <a href="03-variables-tipos.html">03, paso 10</a>. <a href="glosario.html#option">Glosario →</a></span>, como el <code>get()</code> del 03: <code>Some(3)</code> si hay un error (en la posición 3) y <code>None</code> si no hay ninguno. La primera comprobación evita leer fuera del array.</p>
+<div class="table-wrap"><table><thead><tr><th>Bucle</th><th>Cuándo</th></tr></thead><tbody><tr><td><code>for x in …</code></td><td>recorrer algo: es el más común y el más seguro (no hay índices que se salgan)</td></tr><tr><td><code>while cond</code></td><td>repetir mientras se cumpla una condición</td></tr><tr><td><code>loop</code></td><td>repetir hasta un <code>break</code>, sobre todo si el <code>break</code> debe devolver un valor (reintentos, búsquedas)</td></tr></tbody></table></div>
+<aside class="callout tip"><svg class="icon i-lightbulb c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><p>En el 08 verás que esta búsqueda cabe en una línea: <code>estados.iter().position(|&amp;e| es_error(e))</code>. Antes conviene saber escribirla a mano.</p></aside>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> <code>loop</code> es <code>while (true)</code> y <code>while True:</code>, pero ninguno de los dos puede devolver un valor con <code>break</code>. Python tiene el <code>for … else</code>, que se usa poco; en Rust no hace falta.</p></aside>
+<h3 id="paso-10-junta-todo" class="step"><label><input type="checkbox" class="step-check" data-key="04-funciones:10"><span>Paso 10 — Junta todo</span></label></h3>
+<p>Las tres funciones y el bucle, en un resumen como el de <code>logstats</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn es_error(estado: u16) -&gt; bool {
+    estado &gt;= 400
+}
+
+fn clase(estado: u16) -&gt; &amp;&#x27;static str {
+    match estado {
+        100..=199 =&gt; &quot;informativa&quot;,
+        200..=299 =&gt; &quot;éxito&quot;,
+        300..=399 =&gt; &quot;redirección&quot;,
+        400..=499 =&gt; &quot;error del cliente&quot;,
+        500..=599 =&gt; &quot;error del servidor&quot;,
+        _ =&gt; &quot;desconocida&quot;,
+    }
+}
+
+fn legible(bytes: u64) -&gt; String {
+    let unidades = [&quot;B&quot;, &quot;KiB&quot;, &quot;MiB&quot;, &quot;GiB&quot;];
+    let mut valor = bytes as f64;
+    let mut i = 0;
+    while valor &gt;= 1024.0 &amp;&amp; i &lt; unidades.len() - 1 {
+        valor /= 1024.0;
+        i += 1;
+    }
+    format!(&quot;{valor:.1} {}&quot;, unidades[i])
+}
+
+fn main() {
+    let peticiones: [(u16, u64); 5] = [(200, 5120), (301, 128), (200, 2048), (404, 512), (500, 0)];
+    let mut total = 0;
+    let mut errores = 0;
+    for (estado, bytes) in peticiones {
+        total += bytes;
+        if es_error(estado) {
+            errores += 1;
+        }
+        println!(&quot;{estado}  {:&lt;20} {:&gt;9}&quot;, clase(estado), legible(bytes));
+    }
+    println!(&quot;peticiones: {}&quot;, peticiones.len());
+    println!(&quot;bytes:      {}&quot;, legible(total));
+    println!(&quot;errores:    {errores}&quot;);
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling funciones v0.1.0 (/home/ana/rust/lab/funciones)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s</span>
+<span class="out">     Running `target/debug/funciones`</span>
+<span class="out">200  éxito                  5.0 KiB</span>
+<span class="out">301  redirección            128.0 B</span>
+<span class="out">200  éxito                  2.0 KiB</span>
+<span class="out">404  error del cliente      512.0 B</span>
+<span class="out">500  error del servidor       0.0 B</span>
+<span class="out">peticiones: 5</span>
+<span class="out">bytes:      7.6 KiB</span>
+<span class="out">errores:    2</span></code></pre></div>
+<p>Las columnas quedan alineadas aunque <code>éxito</code> y <code>redirección</code> lleven acentos: el relleno de <code>{:&lt;20}</code> cuenta <strong>caracteres</strong>, no bytes.</p>
+<h2 id="verifica">Verifica</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/04-funciones/check.sh</span></span></code></pre></div>
+<h2 id="retos">Retos</h2>
+<p><em>Dificultad: ⭐ aplica lo que acabas de ver · ⭐⭐ necesitas una opción nueva (búscala con <code>--help</code>) · ⭐⭐⭐ combina varias piezas o investiga.</em></p>
+<p>Como en el 03, los retos son funciones con tests: cambia cada <code>todo!()</code> por tu código hasta que <code>cargo test</code> pase.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cp -r exercises/04-funciones/retos lab/retos-04</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/retos-04</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo test 2&gt;&amp;1 | grep -E &#x27;^test |test result&#x27;</span></span>
+<span class="out">test tests::reto4_digitos ... FAILED</span>
+<span class="out">test tests::reto2_es_lectura ... FAILED</span>
+<span class="out">test tests::reto3_contar_errores ... FAILED</span>
+<span class="out">test tests::reto1_etiqueta ... FAILED</span>
+<span class="out">test tests::reto5_por_clase ... FAILED</span>
+<span class="out">test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span></code></pre></div>
+<p>Abre <code>lab/retos-04/src/lib.rs</code>:</p>
+<ol><li>⭐ <code>etiqueta</code>: <code>&quot;ERROR&quot;</code> si el estado es 400 o más; si no, <code>&quot;ok&quot;</code>.</li><li>⭐ <code>es_lectura</code>: ¿el método solo lee? <code>GET</code> y <code>HEAD</code>, sí; cualquier otro, no.</li><li>⭐⭐ <code>contar_errores</code>: cuántos estados de error hay en una lista.</li><li>⭐⭐ <code>digitos</code>: cuántas cifras tiene un número (0 → 1, 5120 → 4), para alinear columnas.</li><li>⭐⭐⭐ <code>por_clase</code>: cuántos éxitos (2xx), errores del cliente (4xx) y del servidor (5xx) hay, en una tupla.</li></ol>
+<details>
+<summary>Pistas</summary>
+<ul><li><strong>1.</strong> Paso 4: un <code>if</code> que devuelve valor, sin <code>return</code>.</li><li><strong>2.</strong> Un <code>match</code> sobre el texto, con <code>&quot;GET&quot; | &quot;HEAD&quot;</code> en un brazo y <code>_</code> en otro.</li><li><strong>3.</strong> Un contador <code>mut</code>, un <code>for &amp;estado in estados</code> y un <code>if</code>. La función devuelve el contador, sin <code>;</code>.</li><li><strong>4.</strong> Divide entre 10 con un <code>while</code> hasta que el número tenga una sola cifra. Los parámetros son inmutables: haz una copia con <code>let mut n = n;</code> (<em><button type="button" class="term" popovertarget="gl-5">shadowing</button><span class="gloss" id="gl-5" popover><strong>Shadowing</strong> Declarar una variable nueva con el nombre de otra anterior, que queda tapada. Permite transformar un valor (de texto a número) sin inventar nombres. Ver <a href="03-variables-tipos.html">03, paso 4</a>. <a href="glosario.html#shadowing">Glosario →</a></span></em>, 03).</li><li><strong>5.</strong> Tres contadores (<code>let (mut a, mut b, mut c) = (0, 0, 0);</code>), un <code>for</code> y un <code>match</code> con rangos. Los brazos pueden ser sentencias: <code>200..=299 =&gt; a += 1,</code>. El brazo que no hace nada es <code>_ =&gt; {}</code>.</li></ul>
+</details>
+<p>Soluciones en <a href="../exercises/04-funciones/solution/README.md"><code>solution/</code></a>.</p>
+<h2 id="limpieza">Limpieza</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">rm -rf lab/funciones lab/retos-04</span></span></code></pre></div>
+<p>O consérvalos y borra solo lo compilado con <code>cargo clean</code> dentro de cada uno.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#antes-de-empezar">Antes de empezar</a></li><li><a href="#pasos">Pasos</a></li><li><a href="#verifica">Verifica</a></li><li><a href="#retos">Retos</a></li><li><a href="#limpieza">Limpieza</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="03-variables-tipos.html"><small>← Anterior</small>Variables y tipos</a><a class="next" href="05-ownership.html"><small>Siguiente →</small>Ownership y borrowing</a></nav>
+    <p class="src">Fuente: <code>exercises/04-funciones/README.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="rust";window.LAB_STEPS={"00-conceptos": 0, "01-instalacion": 6, "02-hola-cargo": 9, "03-variables-tipos": 10, "04-funciones": 10, "05-ownership": 11, "06-structs-enums": 7, "07-errores": 7, "08-colecciones": 7, "09-traits": 8, "10-modulos": 8, "11-migracion": 6, "12-reto-final": 5, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

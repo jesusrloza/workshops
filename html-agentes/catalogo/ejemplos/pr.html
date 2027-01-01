@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión · rama podio contra main</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --superficie: #ffffff; --texto: #2a2622; --tenue: #6b645c;
+    --borde: #e3ddd4; --acento: #a21caf; --acento-suave: #fbeffd;
+    --bien: #15803d; --bien-suave: #ecf7ef; --fallo: #b91c1c; --fallo-suave: #fdeeee;
+    --mas: #f3efe8; --menos: #f7f4f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1b1917; --superficie: #232120; --texto: #ece7e1; --tenue: #a69e94;
+      --borde: #3a3632; --acento: #e879f9; --acento-suave: #3a1d3e;
+      --bien: #4ade80; --bien-suave: #183324; --fallo: #f87171; --fallo-suave: #3d1d1d;
+      --mas: #2b2825; --menos: #201e1c;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 72px 24px 120px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.2rem; margin: 8px 0 20px; }
+  h2 { font-size: 1.5rem; margin: 88px 0 20px; }
+  h3 { font-size: 1.1rem; margin: 40px 0 12px; }
+  p, li { max-width: 70ch; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+  .etiqueta { font: 600 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--tenue); }
+  a { color: var(--acento); }
+
+  .tarjeta { background: var(--superficie); border: 1.5px solid var(--borde); border-radius: 14px; padding: 24px 28px; }
+  .veredicto { border-color: var(--acento); }
+  .veredicto strong { color: var(--acento); }
+  .cifras { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 20px; }
+  .cifras div { display: grid; gap: 2px; }
+  .cifras b { font: 600 1.4rem/1.2 ui-serif, Georgia, serif; }
+
+  .chip { display: inline-block; padding: 2px 10px; border: 1.5px solid currentColor; border-radius: 10px; font: 600 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+  .chip.seguro { color: var(--bien); background: var(--bien-suave); }
+  .chip.mirar { color: var(--acento); background: var(--acento-suave); }
+  .chip.atencion { color: var(--fallo); background: var(--fallo-suave); }
+  .chip.bloquea { color: var(--fallo); background: var(--fallo-suave); }
+  .chip.detalle { color: var(--acento); background: var(--acento-suave); }
+  .chip.bien { color: var(--bien); background: var(--bien-suave); }
+
+  .mapa { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-width: none; }
+  .mapa li { max-width: none; display: grid; grid-template-columns: minmax(170px, 230px) 1fr auto; gap: 8px 20px; align-items: baseline; padding: 16px 20px; border: 1.5px solid var(--borde); border-radius: 12px; background: var(--superficie); }
+  .mapa a { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92rem; text-decoration: none; }
+  .mapa span.porque { color: var(--tenue); font-size: .95rem; }
+  @media (max-width: 680px) { .mapa li { grid-template-columns: 1fr; } }
+
+  figure { margin: 24px 0 0; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { margin-top: 10px; }
+  .caja { fill: var(--superficie); stroke: var(--borde); stroke-width: 1.5; }
+  .caja.foco { stroke: var(--acento); }
+  .svg-t { fill: var(--texto); font: 600 15px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .svg-s { fill: var(--tenue); font: 13px system-ui, sans-serif; }
+  .flecha { stroke: var(--tenue); stroke-width: 1.5; fill: none; }
+  .punta { fill: var(--tenue); }
+
+  .archivo { margin-top: 48px; border: 1.5px solid var(--borde); border-radius: 14px; overflow: hidden; background: var(--superficie); }
+  .archivo > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1.5px solid var(--borde); }
+  .archivo > header code { font-weight: 600; font-size: .95rem; }
+  .hunk { padding: 8px 20px; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--tenue); background: var(--fondo); border-bottom: 1.5px solid var(--borde); }
+  .diff { font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .l { display: grid; grid-template-columns: 3.2em 3.2em 1.4em 1fr; }
+  .l > span { padding: 1px 0; }
+  .n { color: var(--tenue); text-align: right; padding-right: .7em !important; user-select: none; opacity: .75; }
+  .s { color: var(--tenue); text-align: center; user-select: none; }
+  .c { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 16px !important; }
+  .l.mas { background: var(--mas); }
+  .l.mas .s { color: var(--texto); font-weight: 700; }
+  .l.menos { background: var(--menos); }
+  .l.menos .c { color: var(--tenue); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  .nota { margin: 10px 20px 14px calc(6.4em + 1.4em); padding: 14px 18px; border: 1.5px solid var(--borde); border-left-width: 4px; border-radius: 10px; background: var(--fondo); font: 15px/1.6 system-ui, sans-serif; max-width: 70ch; }
+  .nota.bloquea { border-left-color: var(--fallo); }
+  .nota.detalle { border-left-color: var(--acento); }
+  .nota.bien { border-left-color: var(--bien); }
+  .nota p { margin: 6px 0 0; }
+  .nota .cab { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  @media (max-width: 680px) { .nota { margin-left: 12px; margin-right: 12px; } .l { grid-template-columns: 2.6em 2.6em 1.2em 1fr; } }
+
+  ol.pasos { padding-left: 1.4em; display: grid; gap: 14px; }
+  ol.pasos li::marker { font-family: ui-serif, Georgia, serif; color: var(--acento); font-weight: 600; }
+  .pie { margin-top: 72px; color: var(--tenue); font-size: .92rem; }
+</style>
+</head>
+<body>
+<main>
+
+<p class="etiqueta">Revisión · <code>git diff main...podio</code> · 1 commit (957d043)</p>
+<h1>Podio: los 3 mejores en el motor y medallas en el marcador</h1>
+
+<div class="tarjeta veredicto">
+  <p class="etiqueta">Veredicto</p>
+  <p><strong>Cambios pedidos antes de fusionar.</strong> El cálculo en el motor está
+  bien hecho y probado, pero el cliente reemplaza el marcador completo por solo
+  el podio: quien no está entre los 3 primeros deja de ver sus puntos y su
+  nombre. Eso empeora el ticket #15 («El marcador no dice quién eres») para
+  casi todos los jugadores.</p>
+  <div class="cifras">
+    <div><span class="etiqueta">Archivos</span><b>3</b></div>
+    <div><span class="etiqueta">Líneas</span><b>+20 / −5</b></div>
+    <div><span class="etiqueta">Bloquea</span><b>1</b></div>
+    <div><span class="etiqueta">Detalles</span><b>5</b></div>
+  </div>
+</div>
+
+<h2>Qué hace</h2>
+<p>Añade <code>podio(p)</code> en <code>src/motor.ts</code>: ordena a los jugadores
+por puntos y se queda con los 3 primeros. En empate gana quien entró antes,
+porque <code>Array.prototype.sort</code> es estable y el <code>Map</code> conserva
+el orden de entrada. <code>foto(p)</code> ahora manda también
+<code>podio</code> como lista de ids en cada tick.</p>
+<p>En <code>public/index.html</code> el marcador deja de ordenar en el cliente: pinta
+solo los ids del podio, con 🥇🥈🥉 y «(tú)» si eres uno de ellos. Una prueba nueva
+cubre el orden, el desempate y que <code>foto</code> lleve el podio.</p>
+
+<figure>
+  <svg viewBox="0 0 900 170" role="img" aria-labelledby="flujo-t">
+    <title id="flujo-t">Flujo: podio() en el motor alimenta foto(), que el servidor publica por WebSocket y el cliente pinta en el marcador.</title>
+    <defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+    <rect class="caja foco" x="10" y="30" width="250" height="110" rx="12"/>
+    <text class="svg-t" x="135" y="74" text-anchor="middle">motor.ts</text>
+    <text class="svg-s" x="135" y="100" text-anchor="middle">podio() → foto().podio</text>
+    <rect class="caja" x="325" y="30" width="250" height="110" rx="12"/>
+    <text class="svg-t" x="450" y="74" text-anchor="middle">servidor.ts</text>
+    <text class="svg-s" x="450" y="100" text-anchor="middle">publish cada 50 ms</text>
+    <rect class="caja foco" x="640" y="30" width="250" height="110" rx="12"/>
+    <text class="svg-t" x="765" y="74" text-anchor="middle">index.html</text>
+    <text class="svg-s" x="765" y="100" text-anchor="middle">solo 3 filas con medalla</text>
+    <path class="flecha" d="M262 85H321" marker-end="url(#p)"/>
+    <path class="flecha" d="M577 85H636" marker-end="url(#p)"/>
+  </svg>
+  <figcaption class="etiqueta">Borde de acento = archivo que cambia en esta rama</figcaption>
+</figure>
+
+<h2>Mapa de riesgo</h2>
+<ul class="mapa">
+  <li><a href="#f-index">public/index.html</a><span class="porque">Quita del marcador a todos menos los 3 primeros; regresión visible.</span><span class="chip atencion">necesita atención</span></li>
+  <li><a href="#f-motor">src/motor.ts</a><span class="porque">Función pura y correcta; un comentario quedó huérfano.</span><span class="chip mirar">vale la pena mirar</span></li>
+  <li><a href="#f-test">tests/motor.test.ts</a><span class="porque">Prueba clara del orden y del desempate.</span><span class="chip seguro">seguro</span></li>
+</ul>
+
+<h2>El diff, con notas</h2>
+
+<!-- ───────── public/index.html ───────── -->
+<section class="archivo" id="f-index">
+  <header><code>public/index.html</code><span class="chip atencion">necesita atención</span></header>
+  <div class="hunk">@@ -33,7 +33,8 @@</div>
+  <div class="diff">
+    <div class="l"><span class="n">33</span><span class="n">33</span><span class="s"> </span><span class="c">    dibujar(m);</span></div>
+    <div class="l"><span class="n">34</span><span class="n">34</span><span class="s"> </span><span class="c">  };</span></div>
+    <div class="l"><span class="n">35</span><span class="n">35</span><span class="s"> </span><span class="c"></span></div>
+    <div class="l menos"><span class="n">36</span><span class="n"></span><span class="s">−</span><span class="c">  function dibujar({ jugadores, luces }) {</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">36</span><span class="s">+</span><span class="c">  const MEDALLAS = ["🥇", "🥈", "🥉"];</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">37</span><span class="s">+</span><span class="c">  function dibujar({ jugadores, luces, podio = [] }) {</span></div>
+    <aside class="nota bien"><div class="cab"><span class="chip bien">bien</span><span class="etiqueta">línea 37</span></div>
+      <p><code>podio = []</code> evita que un cliente nuevo falle contra un servidor
+      viejo durante un despliegue.</p></aside>
+    <div class="l"><span class="n">37</span><span class="n">38</span><span class="s"> </span><span class="c">    ctx.clearRect(0, 0, 800, 500);</span></div>
+    <div class="l"><span class="n">38</span><span class="n">39</span><span class="s"> </span><span class="c">    const t = performance.now() / 300;</span></div>
+    <div class="l"><span class="n">39</span><span class="n">40</span><span class="s"> </span><span class="c">    for (const l of luces) {</span></div>
+  </div>
+  <div class="hunk">@@ -46,8 +47,9 @@</div>
+  <div class="diff">
+    <div class="l"><span class="n">46</span><span class="n">47</span><span class="s"> </span><span class="c">      ctx.shadowBlur = 0; ctx.fillStyle = "#e5e7eb"; ctx.font = (j.id === yo ? "bold " : "") + "12px system-ui"; ctx.textAlign = "center";</span></div>
+    <div class="l"><span class="n">47</span><span class="n">48</span><span class="s"> </span><span class="c">      ctx.fillText(j.nombre, j.x, j.y - 18);</span></div>
+    <div class="l"><span class="n">48</span><span class="n">49</span><span class="s"> </span><span class="c">    }</span></div>
+    <div class="l menos"><span class="n">49</span><span class="n"></span><span class="s">−</span><span class="c">    marcador.innerHTML = jugadores.toSorted((a, b) =&gt; b.puntos - a.puntos)</span></div>
+    <div class="l menos"><span class="n">50</span><span class="n"></span><span class="s">−</span><span class="c">      .map((j) =&gt; `&lt;li&gt;${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li&gt;`).join("");</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">50</span><span class="s">+</span><span class="c">    const porId = new Map(jugadores.map((j) =&gt; [j.id, j]));</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">51</span><span class="s">+</span><span class="c">    marcador.innerHTML = podio.map((id, i) =&gt; porId.get(id)).filter(Boolean)</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">52</span><span class="s">+</span><span class="c">      .map((j, i) =&gt; `&lt;li&gt;${MEDALLAS[i]} ${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}${j.id === yo ? " (tú)" : ""}&lt;/li&gt;`).join("");</span></div>
+    <aside class="nota bloquea"><div class="cab"><span class="chip bloquea">bloquea</span><span class="etiqueta">líneas 51–52</span></div>
+      <p><strong>El marcador deja de mostrar a todos menos a 3.</strong> Antes listaba a
+      cada jugador con sus puntos; ahora solo el podio. Con 9 jugadores (el
+      máximo de la semana), 6 no ven ni su nombre ni sus puntos, y «(tú)» solo
+      aparece si vas ganando: el ticket #15 sigue abierto para la mayoría.</p>
+      <p>Arreglo pequeño: mantener la lista completa ordenada y poner la medalla
+      donde el id esté en <code>podio</code>:
+      <code>MEDALLAS[podio.indexOf(j.id)] ?? ""</code>. Así el orden lo sigue
+      decidiendo el servidor solo para el podio y nadie desaparece.</p></aside>
+    <aside class="nota detalle"><div class="cab"><span class="chip detalle">detalle</span><span class="etiqueta">línea 51</span></div>
+      <p>El <code>i</code> de <code>podio.map((id, i) =&gt; …)</code> no se usa. El
+      índice que vale es el de la línea 52, después del <code>filter</code>.</p></aside>
+    <aside class="nota detalle"><div class="cab"><span class="chip detalle">detalle</span><span class="etiqueta">líneas 51–52 · con el CSS</span></div>
+      <p>El marcador es un <code>&lt;ol&gt;</code> con <code>columns: 2</code>: se
+      verá «1. 🥇», «2. 🥈» (numeración doble) y 3 filas repartidas en 2 columnas.
+      Además ese <code>aria-live="polite"</code> se reescribe 20 veces por
+      segundo y ahora un lector de pantalla también lee las medallas. Lo de
+      <code>aria-live</code> ya venía de antes; vale la pena reescribir solo
+      cuando el texto cambie.</p></aside>
+    <div class="l"><span class="n">51</span><span class="n">53</span><span class="s"> </span><span class="c">  }</span></div>
+    <div class="l"><span class="n">52</span><span class="n">54</span><span class="s"> </span><span class="c"></span></div>
+    <div class="l"><span class="n">53</span><span class="n">55</span><span class="s"> </span><span class="c">  const teclas = new Set();</span></div>
+  </div>
+</section>
+
+<!-- ───────── src/motor.ts ───────── -->
+<section class="archivo" id="f-motor">
+  <header><code>src/motor.ts</code><span class="chip mirar">vale la pena mirar</span></header>
+  <div class="hunk">@@ -71,6 +71,11 @@ export function avanzar(p: Partida, dt: number): void {</div>
+  <div class="diff">
+    <div class="l"><span class="n">71</span><span class="n">71</span><span class="s"> </span><span class="c">}</span></div>
+    <div class="l"><span class="n">72</span><span class="n">72</span><span class="s"> </span><span class="c"></span></div>
+    <div class="l"><span class="n">73</span><span class="n">73</span><span class="s"> </span><span class="c">/** Lo que se envía a los navegadores en cada avance. */</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">74</span><span class="s">+</span><span class="c">/** Los 3 con más puntos; en empate, quien entró antes (sort es estable). */</span></div>
+    <aside class="nota detalle"><div class="cab"><span class="chip detalle">detalle</span><span class="etiqueta">líneas 73–74</span></div>
+      <p>La función nueva se insertó entre <code>foto</code> y su comentario: ahora
+      hay dos JSDoc seguidos sobre <code>podio</code> y <code>foto</code> se queda
+      sin el suyo. Basta con mover la línea 73 justo encima de la 79.</p></aside>
+    <div class="l mas"><span class="n"></span><span class="n">75</span><span class="s">+</span><span class="c">export function podio(p: Partida): Jugador[] {</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">76</span><span class="s">+</span><span class="c">  return [...p.jugadores.values()].sort((a, b) =&gt; b.puntos - a.puntos).slice(0, 3);</span></div>
+    <aside class="nota bien"><div class="cab"><span class="chip bien">bien</span><span class="etiqueta">línea 76</span></div>
+      <p>Pura, sin red ni reloj, como el resto del motor. Ordenar a ≤ 9 jugadores
+      20 veces por segundo no cuesta nada, y copiar con <code>[...]</code> evita
+      mutar el <code>Map</code>.</p></aside>
+    <aside class="nota detalle"><div class="cab"><span class="chip detalle">detalle</span><span class="etiqueta">línea 76 · decisión de producto</span></div>
+      <p>Jugadores con 0 puntos también suben al podio: al empezar, los 3 primeros
+      en entrar ya tienen oro, plata y bronce. Si no se quiere, un
+      <code>.filter((j) =&gt; j.puntos &gt; 0)</code> antes del <code>sort</code>.</p></aside>
+    <div class="l mas"><span class="n"></span><span class="n">77</span><span class="s">+</span><span class="c">}</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">78</span><span class="s">+</span><span class="c"></span></div>
+    <div class="l"><span class="n">74</span><span class="n">79</span><span class="s"> </span><span class="c">export function foto(p: Partida) {</span></div>
+    <div class="l menos"><span class="n">75</span><span class="n"></span><span class="s">−</span><span class="c">  return { jugadores: [...p.jugadores.values()], luces: p.luces };</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">80</span><span class="s">+</span><span class="c">  return { jugadores: [...p.jugadores.values()], luces: p.luces, podio: podio(p).map((j) =&gt; j.id) };</span></div>
+    <aside class="nota detalle"><div class="cab"><span class="chip detalle">detalle</span><span class="etiqueta">línea 80 · config/flags.json</span></div>
+      <p><code>flags.json</code> tiene <code>"podio": { "activo": true }</code> y
+      <code>resultados_al_final</code> depende de él, pero nada en
+      <code>src/</code> lee ese archivo: el podio sale siempre. Conviene decir
+      en el PR que la flag es solo documental o conectarla aquí.</p></aside>
+    <div class="l"><span class="n">76</span><span class="n">81</span><span class="s"> </span><span class="c">}</span></div>
+  </div>
+</section>
+
+<!-- ───────── tests/motor.test.ts ───────── -->
+<section class="archivo" id="f-test">
+  <header><code>tests/motor.test.ts</code><span class="chip seguro">seguro</span></header>
+  <div class="hunk">@@ -1,5 +1,5 @@</div>
+  <div class="diff">
+    <div class="l"><span class="n">1</span><span class="n">1</span><span class="s"> </span><span class="c">import { describe, expect, test } from "bun:test";</span></div>
+    <div class="l menos"><span class="n">2</span><span class="n"></span><span class="s">−</span><span class="c">import { ALTO, ANCHO, LUCES, RADIO, VELOCIDAD, avanzar, crearPartida, dirigir, salir, semilla, unir } from "../src/motor";</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">2</span><span class="s">+</span><span class="c">import { ALTO, ANCHO, LUCES, RADIO, VELOCIDAD, avanzar, crearPartida, dirigir, foto, podio, salir, semilla, unir } from "../src/motor";</span></div>
+    <div class="l"><span class="n">3</span><span class="n">3</span><span class="s"> </span><span class="c"></span></div>
+    <div class="l"><span class="n">4</span><span class="n">4</span><span class="s"> </span><span class="c">describe("motor", () =&gt; {</span></div>
+    <div class="l"><span class="n">5</span><span class="n">5</span><span class="s"> </span><span class="c">  test("una partida nueva tiene sus luces dentro del prado", () =&gt; {</span></div>
+  </div>
+  <div class="hunk">@@ -49,4 +49,12 @@</div>
+  <div class="diff">
+    <div class="l"><span class="n">49</span><span class="n">49</span><span class="s"> </span><span class="c">    expect(p.luces).toHaveLength(LUCES);</span></div>
+    <div class="l"><span class="n">50</span><span class="n">50</span><span class="s"> </span><span class="c">    expect(p.luces.some((l) =&gt; l.id === 999)).toBe(false);</span></div>
+    <div class="l"><span class="n">51</span><span class="n">51</span><span class="s"> </span><span class="c">  });</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">52</span><span class="s">+</span><span class="c"></span></div>
+    <div class="l mas"><span class="n"></span><span class="n">53</span><span class="s">+</span><span class="c">  test("el podio son los 3 con más puntos y en empate gana quien entró antes", () =&gt; {</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">54</span><span class="s">+</span><span class="c">    const p = crearPartida(semilla(1));</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">55</span><span class="s">+</span><span class="c">    const [a, b, c, d] = ["a", "b", "c", "d"].map((id) =&gt; unir(p, id, id));</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">56</span><span class="s">+</span><span class="c">    a.puntos = 2; b.puntos = 5; c.puntos = 2; d.puntos = 1;</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">57</span><span class="s">+</span><span class="c">    expect(podio(p).map((j) =&gt; j.id)).toEqual(["b", "a", "c"]);</span></div>
+    <div class="l mas"><span class="n"></span><span class="n">58</span><span class="s">+</span><span class="c">    expect(foto(p).podio).toEqual(["b", "a", "c"]);</span></div>
+    <aside class="nota bien"><div class="cab"><span class="chip bien">bien</span><span class="etiqueta">líneas 55–58</span></div>
+      <p>El empate a/c y el cuarto jugador que queda fuera prueban justo lo que
+      promete el comentario de <code>podio</code>.</p></aside>
+    <aside class="nota detalle"><div class="cab"><span class="chip detalle">detalle</span><span class="etiqueta">línea 58</span></div>
+      <p>Falta el caso con menos de 3 jugadores (lo normal al abrir una partida):
+      una línea con <code>expect(podio(crearPartida())).toEqual([])</code> lo
+      cubre.</p></aside>
+    <div class="l mas"><span class="n"></span><span class="n">59</span><span class="s">+</span><span class="c">  });</span></div>
+    <div class="l"><span class="n">52</span><span class="n">60</span><span class="s"> </span><span class="c">});</span></div>
+  </div>
+</section>
+
+<h2>Siguientes pasos</h2>
+<ol class="pasos">
+  <li><strong>Antes de fusionar:</strong> devolver la lista completa al marcador y
+  poner la medalla solo a los ids de <code>podio</code>; mantener «(tú)» para
+  todos. Con eso el #15 queda resuelto de verdad.</li>
+  <li>Mover el comentario «Lo que se envía a los navegadores…» encima de
+  <code>foto</code> y quitar el <code>i</code> sin usar.</li>
+  <li>Decidir si 0 puntos merece medalla y quitar la numeración doble
+  (<code>list-style: none</code> o un <code>&lt;ul&gt;</code>).</li>
+  <li>Aclarar el papel de <code>config/flags.json</code>: o se lee en el servidor
+  o se anota que es solo una lista de intenciones.</li>
+  <li>Correr <code>bun test</code> en la rama: esta revisión no lo ejecutó.</li>
+</ol>
+
+<p class="pie etiqueta">Revisado el 18 de diciembre de 2026 · leídos también src/servidor.ts, datos/tickets.md, datos/semana.md y config/flags.json</p>
+
+</main>
+</body>
+</html>

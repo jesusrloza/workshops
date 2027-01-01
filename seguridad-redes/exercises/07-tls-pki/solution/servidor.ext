@@ -1,0 +1,5 @@
+# Extensiones del certificado de servidor de srv (ejercicio 07). Uso: openssl x509 -req … -extfile servidor.ext
+subjectAltName = DNS:www.oficina.lab, DNS:srv.oficina.lab
+extendedKeyUsage = serverAuth
+keyUsage = critical, digitalSignature
+basicConstraints = critical, CA:FALSE

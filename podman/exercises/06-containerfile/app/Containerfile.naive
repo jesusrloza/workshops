@@ -1,0 +1,6 @@
+# ❌ Versión "ingenua": funciona, pero es grande, lenta de reconstruir y corre como root.
+FROM docker.io/library/python:3.13-alpine
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+CMD ["gunicorn", "-b", "0.0.0.0:5000", "app:app"]

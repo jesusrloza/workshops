@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de Bodega</title>
+<style>
+:root { color-scheme: light dark;
+  --fondo: light-dark(#f4f1ea, #17150f); --papel: light-dark(#fff, #242018); --tinta: light-dark(#231f16, #f3eddd);
+  --suave: light-dark(#645c4b, #b8ae97); --raya: light-dark(#d8d0be, #443d2e);
+  --tu: light-dark(#6d28d9, #c4b5fd); --tu-f: light-dark(#ede9fe, #2e2450);
+  --agente: light-dark(#92400e, #fbbf24); --rojo: light-dark(#b91c1c, #fca5a5); --verde: light-dark(#166534, #86efac); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px clamp(16px, 3vw, 40px); background: var(--fondo); color: var(--tinta); font: 16px/1.45 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 36px; align-items: end; margin-bottom: 24px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.1; flex: 1 1 240px; }
+.dato { color: var(--suave); } .dato b { display: block; color: var(--tinta); font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.puestos { display: flex; gap: 5px; margin-top: 6px; } .puestos i { width: 26px; height: 12px; border: 2px solid var(--agente); border-radius: 3px; } .puestos i.lleno { background: var(--agente); }
+main { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start; }
+section { border-top: 4px solid var(--raya); padding-top: 10px; min-width: 0; }
+section.linea { border-color: var(--agente); } section.detenida { border-color: var(--rojo); } section.firma { border-color: var(--tu); } section.hecha { border-color: var(--verde); }
+h2 { margin: 0 0 10px; font-size: 17px; display: flex; justify-content: space-between; } h2 span { color: var(--suave); font-weight: 400; }
+article { background: var(--papel); border: 1px solid var(--raya); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+.firma article { background: var(--tu-f); border-color: var(--tu); }
+h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.3; } h3 b { color: var(--suave); }
+code { font: 13px/1.4 ui-monospace, monospace; } p { margin: 6px 0 0; font-size: 14.5px; } .suave, .vacio { color: var(--suave); } .vacio { font-size: 14.5px; margin: 0; }
+.rojo { color: var(--rojo); } .verde { color: var(--verde); }
+ol { list-style: none; display: grid; grid-template-columns: 1.5fr .8fr 1fr; gap: 4px; margin: 10px 0 0; padding: 0; font-size: 13px; color: var(--suave); }
+ol li { border-top: 4px solid var(--raya); padding-top: 3px; } ol li.ya { border-color: var(--agente); } ol li.es { border-color: var(--agente); color: var(--tinta); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { ol li.es { animation: late 1.4s ease-in-out infinite alternate; } @keyframes late { to { border-color: color-mix(in srgb, var(--agente) 45%, var(--raya)); } } }
+#aviso { color: var(--rojo); margin: 0 0 14px; } #aviso:empty { display: none; }
+@media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+</style>
+<header>
+  <h1>Tablero de Bodega</h1>
+  <div class="dato">en proceso <b id="cupo"></b><div class="puestos" id="puestos" aria-hidden="true"></div></div>
+  <div class="dato">esperan tu firma <b id="firmas"></b></div>
+  <div class="dato">gastado <b id="gasto"></b></div>
+</header>
+<p id="aviso" role="status"></p>
+<main id="columnas"></main>
+<script>
+const COLUMNAS = [["cola", "En la cola", "Nada esperando"], ["linea", "En la línea", "La línea está libre"], ["detenida", "Detenida", "Ninguna"],
+  ["firma", "Espera tu firma", "Nada que firmar"], ["hecha", "En main", "Todavía nada"]];
+const PASOS = [["implementa", "implementa"], ["check", "check"], ["revisor", "revisor"]];
+// Todo entra como texto (textContent): los títulos y motivos los escribió un agente.
+const el = (tag, cls, ...hijos) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...hijos); return e; };
+const tiempo = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
+
+function tarjeta(t, ahora) {
+  const a = el("article", "", el("h3", "", el("b", "", `#${t.ticket} `), t.titulo));
+  a.dataset.ticket = t.ticket;
+  if (t.estado === "cola") {
+    a.append(el("p", "suave", t.motivo || "Lista para entrar"));
+    return a;
+  }
+  a.append(el("code", "suave", t.rama));
+  if (t.estado === "linea") {
+    const i = PASOS.findIndex(([p]) => p === t.paso);
+    a.append(el("ol", "", ...PASOS.map(([, n], k) => el("li", k === i ? "es" : k < i ? "ya" : "", n))));
+  }
+  if (t.motivo) a.append(el("p", "rojo", t.motivo));
+  const datos = [tiempo((t.fin ?? ahora) - t.inicio), t.costo ? `${t.costo.toFixed(2)} USD` : "", t.rondas ? `${t.rondas} ${t.rondas === 1 ? "ronda" : "rondas"}` : ""];
+  a.append(el("p", "suave", datos.filter(Boolean).join(" · ")));
+  if (t.estado !== "hecha" && (t.mas || t.menos)) a.append(el("p", "suave", `+${t.mas} −${t.menos} líneas`));
+  if (t.verde !== null) a.append(el("p", t.verde ? "verde" : "rojo", t.verde ? "✓ check en verde" : "✗ check en rojo"));
+  if (t.riesgo) a.append(el("p", "", `Riesgo ${t.riesgo}`));
+  if (t.estado === "firma") a.append(el("p", "", el("code", "", `bun scripts/cola.ts firmar ${t.ticket}`)));
+  return a;
+}
+
+async function pintar() {
+  const aviso = document.getElementById("aviso");
+  try {
+    const r = await fetch("/api/tablero"), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    const de = (e) => d.tareas.filter((t) => t.estado === e);
+    const enProceso = ["linea", "detenida", "firma"].flatMap(de).length;
+    document.getElementById("cupo").textContent = `${enProceso} de ${d.cupo}`;
+    document.getElementById("puestos").replaceChildren(...Array.from({ length: d.cupo }, (_, i) => el("i", i < enProceso ? "lleno" : "")));
+    document.getElementById("firmas").textContent = de("firma").length;
+    document.getElementById("gasto").textContent = `${d.tareas.reduce((s, t) => s + t.costo, 0).toFixed(2)} USD`;
+    document.getElementById("columnas").replaceChildren(...COLUMNAS.map(([e, n, vacio]) => {
+      const ts = de(e);
+      return el("section", e, el("h2", "", n, el("span", "", String(ts.length))), ...(ts.length ? ts.map((t) => tarjeta(t, d.ahora)) : [el("p", "vacio", vacio)]));
+    }));
+    aviso.textContent = "";
+  } catch (e) { aviso.textContent = `Sin datos nuevos: ${e.message}. Lo que ves puede estar viejo.`; }
+  setTimeout(pintar, 2000);
+}
+pintar();
+</script>
+</html>

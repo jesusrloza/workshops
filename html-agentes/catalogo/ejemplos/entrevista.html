@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrevista: salas en Luciérnagas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf9f7; --fg: #1c1917; --muted: #57534e; --line: #d6d3d1; --soft: #f1efec;
+    --accent: #a21caf; --ok: #15803d; --bad: #b91c1c;
+    --serif: ui-serif, Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --soft: #292524;
+      --accent: #e879f9; --ok: #4ade80; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 70ch; margin: 0 auto; padding: 56px 24px 96px; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 30px; margin: 8px 0 12px; }
+  h2 { font-size: 24px; margin: 8px 0 16px; }
+  h2:focus { outline: none; }
+  p { margin: 0 0 16px; }
+  .etiqueta { font: 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .acento { color: var(--accent); }
+  .intro { color: var(--muted); margin-bottom: 40px; }
+  .barra { height: 6px; border: 1.5px solid var(--line); border-radius: 10px; margin: 12px 0 40px; overflow: hidden; }
+  .barra > div { height: 100%; background: var(--accent); width: 0; }
+  .contexto { color: var(--muted); }
+  code, pre { font-family: var(--mono); font-size: 14px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; background: var(--soft); border: 1.5px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 24px; }
+  figure { margin: 0 0 24px; }
+  svg { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 8px; }
+  fieldset { border: 0; padding: 0; margin: 24px 0; display: grid; gap: 12px; }
+  legend { padding: 0; margin-bottom: 12px; }
+  .opcion { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .opcion:has(input:checked) { border-color: var(--accent); }
+  .opcion:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .opcion input { margin: 5px 0 0; accent-color: var(--accent); }
+  .opcion strong { font-weight: 600; }
+  .opcion .cons { grid-column: 2; color: var(--muted); }
+  .opcion .cons::before { content: "→ "; }
+  .tag { margin-left: 8px; color: var(--accent); }
+  label.nota { display: block; margin: 8px 0 8px; }
+  textarea { width: 100%; font: inherit; color: inherit; background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; resize: vertical; }
+  textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #resumen-texto { font: 14px/1.6 var(--mono); min-height: 420px; }
+  nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; align-items: center; }
+  button { font: 15px/1 system-ui, sans-serif; color: var(--fg); background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 18px; cursor: pointer; }
+  button.principal { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .4; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .empuje { margin-left: auto; }
+  .estado { margin: 12px 0 0; min-height: 1.6em; }
+  .estado.bien { color: var(--ok); }
+  .estado.fallo { color: var(--bad); }
+  @media (prefers-reduced-motion: no-preference) {
+    .barra > div { transition: width .25s ease; }
+    #pregunta.entra { animation: entra .2s ease; }
+    @keyframes entra { from { opacity: 0; transform: translateY(4px); } }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="etiqueta">Luciérnagas · issue #14</p>
+  <h1>Añadir salas: lo que sigue ambiguo</h1>
+  <p class="intro">Una pregunta a la vez, de las que cambian la arquitectura a las de detalle. Cada opción dice qué implica. Si no lo tienes claro, elige «Decide tú». Al final verás un resumen para copiarme. Las respuestas se guardan en este navegador.</p>
+
+  <p class="etiqueta" id="progreso" aria-live="polite"></p>
+  <div class="barra" aria-hidden="true"><div id="relleno"></div></div>
+
+  <section id="pregunta"></section>
+
+  <section id="resumen" hidden>
+    <p class="etiqueta">Resumen</p>
+    <h2 tabindex="-1" id="resumen-titulo">Tus respuestas</h2>
+    <p class="contexto">Cópialo y pégamelo tal cual. Lo que dejaste sin responder aparece marcado.</p>
+    <label class="etiqueta" for="resumen-texto">Texto para copiar</label>
+    <textarea id="resumen-texto" readonly></textarea>
+    <nav>
+      <button type="button" id="volver">Volver a las preguntas</button>
+      <button type="button" class="principal empuje" id="copiar">Copiar resumen</button>
+    </nav>
+    <p class="estado" id="estado" role="status"></p>
+  </section>
+</main>
+
+<script>
+const DIAGRAMA = `<figure>
+<svg viewBox="0 0 640 210" role="img" aria-labelledby="dt">
+  <title id="dt">Hoy: un proceso con una sola partida. Con salas: el mismo proceso con un mapa de salas que un único tick recorre.</title>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="11" fill="currentColor" opacity=".7">
+    <text x="20" y="22">HOY</text>
+    <text x="360" y="22">CON SALAS (OPCIÓN A)</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45">
+    <rect x="20" y="36" width="260" height="154" rx="12"/>
+    <rect x="360" y="36" width="260" height="154" rx="12"/>
+    <rect x="44" y="82" width="212" height="44" rx="10"/>
+    <rect x="384" y="82" width="100" height="44" rx="10"/>
+    <rect x="496" y="82" width="100" height="44" rx="10"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="13" fill="currentColor">
+    <text x="40" y="62">proceso Bun</text>
+    <text x="150" y="109" text-anchor="middle">partida (una)</text>
+    <text x="40" y="166">setInterval 50 ms</text>
+    <text x="380" y="62">proceso Bun</text>
+    <text x="434" y="109" text-anchor="middle">sala abc</text>
+    <text x="546" y="109" text-anchor="middle">sala xyz</text>
+    <text x="380" y="166">un tick recorre todas</text>
+  </g>
+  <g style="stroke: var(--accent)" stroke-width="1.5" fill="none">
+    <path d="M292 113 H344"/><path d="M336 107 L344 113 L336 119"/>
+  </g>
+</svg>
+<figcaption class="etiqueta">El motor ya es puro: crearPartida() se puede llamar una vez por sala</figcaption>
+</figure>`;
+
+const CODIGO = `<pre><code>// una conexión, una sala: la sala va en la URL del WebSocket
+ws://host/ws?nombre=Ana&amp;sala=abc
+
+// cambiar de sala por el mismo socket: un tipo de mensaje nuevo
+{"unirse":"xyz"}   // convive con la dirección {"x":1,"y":0}</code></pre>`;
+
+const P = [
+  { g: "Arquitectura", t: "¿Cuántas salas a la vez esperas en el peor caso?",
+    c: "En <code>datos/semana.md</code>: 14 partidas en clase y como máximo 9 jugadores a la vez. Un tick de 50 ms con 9 jugadores no cuesta nada; esta cifra decide si basta un solo proceso.",
+    o: [["Unas pocas (hasta 10): un grupo de clase repartido", "Un proceso y un bucle bastan; ni workers ni balanceo.", 1],
+        ["Decenas (10 a 100): varias clases a la vez", "Sigue cabiendo en un proceso, pero hay que medir el tick (#21) y poner tope de salas."],
+        ["Cientos, o abierto a internet", "Hay que repartir salas entre procesos o máquinas y enrutar por sala: es otro proyecto."]] },
+  { g: "Arquitectura", t: "¿Dónde vive cada sala y quién la hace avanzar?",
+    c: "Hoy hay una sola <code>partida</code> global (<code>src/servidor.ts:7</code>) y un único <code>setInterval</code> (<code>src/servidor.ts:46</code>).",
+    x: DIAGRAMA,
+    o: [["Un Map de salas y un solo setInterval que las recorre", "El cambio más pequeño; todas avanzan a la vez; un tick lento retrasa a todas.", 1],
+        ["Un setInterval por sala", "Se arranca y se para con la sala; si una sala no se borra, su temporizador queda vivo."],
+        ["Un Worker por sala", "Aísla fallos y CPU de verdad; mensajes entre hilos, más código y pruebas más difíciles."]] },
+  { g: "Arquitectura", t: "Si el servidor se reinicia, ¿qué pasa con las salas?",
+    c: "El miércoles se reinició dos veces a mano con gente dentro (<code>datos/incidente/servidor.log</code>). Hoy se pierde todo.",
+    o: [["Se pierden; cada cual vuelve a entrar", "Todo en memoria, como hoy. Ninguna dependencia nueva.", 1],
+        ["Se recrean vacías, con los mismos códigos", "Guardar la lista de salas en disco; los enlaces compartidos siguen valiendo."],
+        ["Se conservan salas y puntos", "Guardar estado cada poco y reconectar (#18): toca motor, servidor y cliente."]] },
+  { g: "Arquitectura", t: "¿Cómo elige un jugador su sala?",
+    c: "El cliente lee <code>nombre</code> de la URL y abre <code>/ws?nombre=…</code> directamente (<code>public/index.html</code>). No hay pantalla previa.",
+    o: [["Por la URL: /?sala=abc&nombre=Ana", "Sin pantallas nuevas; compartir sala es compartir un enlace.", 1],
+        ["En una portada con la lista de salas", "Pantalla nueva en el cliente y GET /salas; todas las salas son visibles para todos."],
+        ["Emparejamiento automático: se llena hasta N y se abre otra", "Nadie elige; no se puede jugar con amigos concretos."]] },
+  { g: "Arquitectura", t: "¿Se puede cambiar de sala sin recargar la página?",
+    c: "Hoy cada conexión se suscribe a un único tema, <code>\"partida\"</code> (<code>src/servidor.ts:29</code>).",
+    x: CODIGO,
+    o: [["No: una conexión, una sala", "La sala va en ws.data al hacer el upgrade y el tema pub/sub es el id de sala. El protocolo no cambia.", 1],
+        ["Sí: mensaje {unirse} por el mismo socket", "Tipo de mensaje nuevo que distinguir de {x,y}; salir del tema anterior y del motor de la sala vieja."]] },
+  { g: "Arquitectura", t: "¿Quién crea una sala?",
+    c: "Depende de la anterior: si la sala va en la URL, lo natural es que se cree sola.",
+    o: [["Se crea sola al entrar con un código nuevo", "Cero interfaz; una errata («abc» por «abd») crea otra sala.", 1],
+        ["La crea un anfitrión y recibe un código", "POST /salas y códigos no adivinables; hay que saber quién es el anfitrión."],
+        ["Fijas en la configuración (sala-1 … sala-5)", "Lo más fácil de operar; sin salas privadas y con un número fijo."]] },
+  { g: "Arquitectura", t: "¿La partida de una sala termina?",
+    c: "Hoy el prado es infinito. Los flags <code>podio</code> (activo) y <code>resultados_al_final</code> (#24) apuntan a partidas con final.",
+    o: [["No, como hoy: entra y sale quien quiera", "Una sala es un prado sin estados. Podio y resultados van aparte.", 1],
+        ["Sí, por tiempo (p. ej. 3 min) y empieza otra", "Estados esperando, jugando y terminada; reloj por sala en el motor; encaja con #24."],
+        ["Sí, la empieza y la termina el anfitrión", "Rol de anfitrión y mensajes de control; tiene sentido en clase."]] },
+  { g: "Arquitectura", t: "Si avanzar() lanza en una sala, ¿qué les pasa a las demás?",
+    c: "El incidente tumbó el proceso con 9 personas dentro (el log señala <code>avanzar()</code> en <code>src/motor.ts</code>, #26). Con salas, una sala rota tiraría a todas.",
+    o: [["Se cierra solo esa sala y se avisa a sus jugadores", "try/catch por sala dentro del tick; el cliente necesita mostrar el aviso.", 1],
+        ["Se salta el tick de esa sala y se registra", "La sala sigue, pero puede fallar igual cada 50 ms y llenar el log."],
+        ["Se cae todo, como hoy", "Nada que hacer ahora; el daño crece con cada sala."]] },
+  { g: "Plan", t: "¿Salas antes de fin de mes, o primero estabilidad?",
+    c: "Es la decisión pendiente de <code>datos/semana.md</code>. Ojo: el parche del miércoles («si un jugador no tiene posición, se salta») no está en <code>src/motor.ts</code>, y el fallo no tiene prueba que lo reproduzca.",
+    o: [["Primero #26 y #23, después salas", "Salas se construye sobre pruebas del servidor; se entrega más tarde."],
+        ["Salas ya, con el aislamiento de la pregunta anterior como arreglo de #26", "Un cambio resuelve las dos cosas; sigue faltando la prueba que reproduzca el fallo.", 1],
+        ["Salas ya y estabilidad después", "Lo más rápido; más gente expuesta a la misma caída."]] },
+  { g: "Despliegue", t: "Con el flag salas apagado, ¿qué ocurre?",
+    c: "En <code>config/flags.json</code> el flag está en <code>false</code>, pero hoy ningún archivo de <code>src/</code> lee ese archivo.",
+    o: [["Todos van a una sala por defecto («prado»)", "Un solo camino de código; el flag solo oculta la elección de sala.", 1],
+        ["Se ejecuta el código de hoy, intacto", "Dos caminos que mantener y probar hasta quitar el flag."],
+        ["Sin flag: salas siempre", "Lo más simple; para volver atrás hay que desplegar."]] },
+  { g: "Producto", t: "¿Cuántos jugadores caben en una sala?",
+    c: "Hay 8 colores y se asignan por <code>jugadores.size % 8</code> (<code>src/motor.ts:42</code>): con 9 se repiten, y si alguien sale pueden repetirse antes.",
+    o: [["Máximo 8, uno por color", "Hay que decidir qué ve la 9.ª persona: un error o que la manden a otra sala.", 1],
+        ["Sin límite, con colores repetidos", "Nada que cambiar; el marcador sigue siendo ambiguo (#15)."],
+        ["Configurable al crear la sala", "Un campo más y su validación."]] },
+  { g: "Producto", t: "¿Cuándo desaparece una sala vacía?",
+    c: "Si las salas se crean solas, nadie las borra a mano.",
+    o: [["En cuanto sale el último", "Sin temporizadores; recargar la página estando solo pierde la sala y los puntos."],
+        ["Tras un rato vacía (p. ej. 60 s)", "Un temporizador por sala; da margen a recargas y a la reconexión (#18).", 1],
+        ["Nunca, hasta reiniciar", "Fuga de memoria si cualquiera puede crear salas."]] },
+  { g: "Seguridad", t: "¿Hay tope de salas y reglas para su código?",
+    c: "Si cualquiera las crea por URL, un bucle de peticiones crea miles. El limitador (<code>referencia/limitador.py</code>, #16) es por jugador, no por sala.",
+    o: [["Tope global (p. ej. 50) y código [a-z0-9], de 1 a 12", "Se valida al hacer el upgrade; la sala 51 recibe un error.", 1],
+        ["Sin límites por ahora: solo se usa en clase", "Ningún código; inaceptable si se abre a internet."],
+        ["Reutilizar la cubeta del limitador para crear salas", "Depende de portar limitador.py a TypeScript primero."]] },
+  { g: "Alcance", t: "El flag espectadores está activo, pero requiere salas, que está apagado. ¿Qué hago?",
+    c: "Ver <code>config/flags.json</code>. Hoy no pasa nada porque nadie lo lee, pero la dependencia está rota.",
+    o: [["Fuera de alcance: lo pongo en false", "Arregla la incoherencia; espectadores (#19) se planea después.", 1],
+        ["Entra en este trabajo", "Conexiones que reciben la foto sin unirse; cambia el protocolo y el marcador."],
+        ["Dejarlo así", "Cuando algo lea flags.json, la dependencia rota dará errores difíciles de entender."]] },
+  { g: "Producto", t: "¿Los nombres deben ser únicos dentro de una sala?",
+    c: "<code>unir()</code> acepta nombres repetidos; uno vacío pasa a «anónima» (<code>src/motor.ts:37</code>, #20).",
+    o: [["Sí, con sufijo: Ana, Ana 2", "Cambio pequeño en unir(); cada sala tiene sus propios nombres.", 1],
+        ["Sí, y se rechaza la entrada", "Un error al entrar y una forma de elegir otro nombre en el cliente."],
+        ["No importa", "Nada que hacer; el marcador sigue siendo confuso (#15)."]] },
+  { g: "Operación", t: "¿Qué debe devolver /salud con salas?",
+    c: "Hoy devuelve <code>{ ok, jugadores }</code> de la partida única (<code>src/servidor.ts:20</code>).",
+    o: [["Totales: número de salas y de jugadores", "Una línea; basta para saber si está vivo.", 1],
+        ["Detalle por sala, con jugadores y tiempo del tick", "Ayuda con #21; expone los códigos de sala si son privados."],
+        ["Lo mismo que hoy (suma de jugadores)", "Nada que cambiar."]] },
+  { g: "Calidad", t: "¿Qué pruebas exiges para dar salas por terminado?",
+    c: "Hoy solo hay pruebas del motor (<code>tests/motor.test.ts</code>); las del servidor son #23.",
+    o: [["Motor: dos partidas no comparten estado", "Barato; el servidor queda sin probar."],
+        ["Servidor: dos clientes en salas distintas no se ven", "Abre #23: arrancar Bun.serve en el puerto 0 dentro de la prueba."],
+        ["Las dos, más «una sala que lanza no tumba a otra»", "Cubre también #26; es la opción más cara.", 1]] },
+];
+const DECIDE = ["Decide tú", "Tomo la opción sugerida y te lo señalo en el plan."];
+
+const CLAVE = "luciernagas-entrevista-salas";
+let estado = { i: 0, r: {} };
+try { Object.assign(estado, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch {}
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch {} };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+function pintar(enfocar) {
+  const fin = estado.i >= P.length;
+  $("pregunta").hidden = fin;
+  $("resumen").hidden = !fin;
+  const hechas = Object.values(estado.r).filter((r) => r.o != null).length;
+  $("relleno").style.width = (fin ? 100 : (estado.i / P.length) * 100) + "%";
+  $("progreso").textContent = fin ? `Resumen · ${hechas} de ${P.length} respondidas` : `Pregunta ${estado.i + 1} de ${P.length}`;
+  if (fin) { $("resumen-texto").value = resumen(); if (enfocar) $("resumen-titulo").focus(); return; }
+
+  const q = P[estado.i], r = estado.r[estado.i] || {};
+  const opciones = [...q.o, DECIDE];
+  const s = $("pregunta");
+  s.innerHTML = `
+    <p class="etiqueta acento">${q.g}</p>
+    <h2 tabindex="-1" id="titulo">${q.t}</h2>
+    <p class="contexto">${q.c}</p>
+    ${q.x || ""}
+    <fieldset>
+      <legend class="etiqueta">Elige una</legend>
+      ${opciones.map((o, k) => `
+        <label class="opcion">
+          <input type="radio" name="op" value="${k}" ${r.o === k ? "checked" : ""}>
+          <strong>${esc(o[0])}${o[2] ? '<span class="etiqueta tag">sugerida</span>' : ""}</strong>
+          <span class="cons">${esc(o[1])}</span>
+        </label>`).join("")}
+    </fieldset>
+    <label class="nota etiqueta" for="nota">Nota o matiz (opcional)</label>
+    <textarea id="nota" rows="2"></textarea>
+    <nav>
+      <button type="button" id="atras" ${estado.i === 0 ? "disabled" : ""}>Anterior</button>
+      <button type="button" id="ver">Ver resumen</button>
+      <button type="button" class="principal empuje" id="sig">${estado.i === P.length - 1 ? "Terminar" : "Siguiente"}</button>
+    </nav>`;
+  $("nota").value = r.n || "";
+  s.classList.remove("entra"); void s.offsetWidth; s.classList.add("entra");
+  s.querySelectorAll("input[name=op]").forEach((el) => el.addEventListener("change", () => anotar({ o: Number(el.value) })));
+  $("nota").addEventListener("input", (e) => anotar({ n: e.target.value }));
+  $("atras").onclick = () => ir(estado.i - 1);
+  $("sig").onclick = () => ir(estado.i + 1);
+  $("ver").onclick = () => ir(P.length);
+  if (enfocar) $("titulo").focus();
+}
+
+function anotar(cambio) { estado.r[estado.i] = { ...estado.r[estado.i], ...cambio }; guardar(); }
+function ir(i) { estado.i = Math.max(0, Math.min(P.length, i)); guardar(); pintar(true); window.scrollTo(0, 0); }
+
+const plano = (html) => html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<");
+function resumen() {
+  const lineas = ["Entrevista: salas en Luciérnagas (#14). Mis respuestas:", ""];
+  P.forEach((q, i) => {
+    const r = estado.r[i] || {};
+    const o = r.o == null ? null : [...q.o, DECIDE][r.o];
+    lineas.push(`${i + 1}. [${q.g}] ${plano(q.t)}`);
+    lineas.push(o ? `   Respuesta: ${o[0]}` : "   Respuesta: (sin responder)");
+    if (o) lineas.push(`   Implica: ${o[1]}`);
+    if (r.n && r.n.trim()) lineas.push(`   Nota: ${r.n.trim().replace(/\s*\n\s*/g, " ")}`);
+    lineas.push("");
+  });
+  return lineas.join("\n").trimEnd();
+}
+
+$("volver").onclick = () => ir(0);
+$("copiar").onclick = async () => {
+  const e = $("estado");
+  try {
+    await navigator.clipboard.writeText($("resumen-texto").value);
+    e.className = "estado bien"; e.textContent = "Copiado. Pégamelo en la conversación.";
+  } catch {
+    $("resumen-texto").select();
+    e.className = "estado fallo"; e.textContent = "No pude copiar. El texto ya está seleccionado: usa Ctrl+C o Cmd+C.";
+  }
+};
+
+pintar(false);
+</script>
+</body>
+</html>

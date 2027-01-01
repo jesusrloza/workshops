@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo · HTML efectivo con agentes</title>
+<style>
+  /* El diseño común va en una capa: lo de esta página gana cuando coinciden. Los colores son los de [theme] del taller. */
+  @import url("../docs/assets/style.css") layer(comun);
+  :root {
+    --paper: var(--surface); --franja: var(--surface-2); --ink: var(--text); --ink-2: var(--text);
+    --line: var(--border); --line-2: var(--border); --accent-ink: var(--accent-text); --sans: var(--font);
+  }
+  * { box-sizing: border-box; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 32px 48px 64px; }
+  .wrap > * { max-width: 1120px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  code { font: .88em var(--mono); background: var(--franja); padding: 1px 5px; border-radius: 4px; }
+
+  /* ── cabecera ── */
+  .cab { padding: 0 0 48px; border-bottom: 1.5px solid var(--line); }
+  .fuente { font-size: 14.5px; max-width: 72ch; margin: 14px 0 0; }
+  .var { color: var(--accent-ink); background: var(--accent-soft); border-radius: 4px; padding: 0 4px; font: .9em var(--mono); }
+
+  /* ── filtros ── */
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; align-items: center; }
+  .chip { font: 14.5px/1 var(--sans); padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line);
+          background: var(--paper); color: var(--ink-2); cursor: pointer; }
+  .chip:hover { border-color: var(--muted); }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+  .chip .n { font: 12px var(--mono); color: var(--muted); margin-left: 6px; }
+  #q { font: 16px var(--sans); padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line);
+       background: var(--paper); color: var(--ink); width: 230px; }
+
+  /* ── familias ── */
+  section.fam { margin-top: 72px; display: grid; grid-template-columns: 50px 1fr; }
+  .fam .idx { font: 600 13px var(--mono); color: var(--accent-ink); padding-top: 12px; }
+  .fam-head { display: flex; align-items: center; gap: 14px; }
+  .fam h2 { font: 700 1.45rem/1.2 var(--sans); margin: 0; letter-spacing: -.01em; }
+  .fam .count { font: 12px var(--mono); color: var(--muted); background: var(--franja); padding: 4px 9px; border-radius: 999px; }
+  .fam p.sec { color: var(--ink-2); max-width: 68ch; margin: 12px 0 26px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+  .card { background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden;
+          display: flex; flex-direction: column; text-align: left; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+  .card:hover { border-color: var(--muted); }
+  .thumb { background: var(--franja); border-bottom: 1.5px solid var(--line-2); height: 132px; display: grid; place-items: center; }
+  .thumb svg { width: 150px; height: 100px; }
+  .card .body { padding: 20px 22px 16px; display: flex; flex-direction: column; flex: 1; }
+  .card h3 { font: 700 1.12rem/1.3 var(--sans); margin: 0 0 8px; }
+  .card .para { font-size: 14.5px; color: var(--ink-2); margin: 0 0 18px; }
+  .card .pie { margin-top: auto; border-top: 1px solid var(--line-2); padding-top: 12px; display: flex; align-items: center; gap: 8px;
+               font: 12px var(--mono); color: var(--muted); }
+  .card .pie .ver { margin-left: auto; color: var(--accent-ink); }
+  .tag { font: 12px/1 var(--mono); padding: 4px 8px; border-radius: 999px; background: var(--franja); color: var(--muted); }
+  .tag.borrador { background: var(--accent-soft); color: var(--accent-ink); }
+  .vacio { color: var(--muted); padding: 60px 0; }
+
+  /* ── ficha (dialog) ── */
+  dialog { border: 1.5px solid var(--line); border-radius: 16px; padding: 0; width: min(760px, 94vw); max-height: 90vh;
+           background: var(--bg); color: var(--ink); }
+  dialog::backdrop { background: rgb(20 16 22 / .55); }
+  .ficha-thumb { background: var(--franja); display: grid; place-items: center; height: 150px; border-bottom: 1.5px solid var(--line-2); }
+  .ficha-thumb svg { width: 180px; height: 120px; }
+  .ficha { padding: 28px 36px 32px; }
+  .ficha .eyebrow { margin-bottom: 10px; }
+  .ficha h2 { font: 700 1.8rem/1.15 var(--sans); margin: 0 0 10px; letter-spacing: -.01em; }
+  .ficha .para { font-size: 17.5px; color: var(--ink-2); margin: 0 0 24px; }
+  .prompt { background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 18px 22px 20px; }
+  .prompt-head { display: flex; align-items: center; margin-bottom: 12px; }
+  .prompt-head span { font: 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+  .copy { margin-left: auto; font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px;
+          border-radius: 8px; border: 1.5px solid var(--line); background: var(--franja); color: var(--ink); cursor: pointer; }
+  .estilo { margin-top: 30px; max-width: 820px; }
+  .prompt.estilo p { font: 16px/1.6 var(--sans); font-style: normal; color: var(--ink-2); }
+  .estilo small { display: block; margin-top: 10px; color: var(--muted); font-size: 14.5px; }
+  .prompt-head .copy + .copy { margin-left: 8px; }
+  .copy:hover { border-color: var(--accent); }
+  .copy.ok { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  .prompt p { margin: 0; padding-left: 18px; border-left: 2px solid var(--line); font: italic 17.5px/1.6 var(--sans); }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; margin-top: 28px; }
+  .cols h4 { font: 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .cols ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 16px; }
+  .cols li { margin-bottom: 4px; }
+  .cols p { margin: 0; color: var(--ink-2); font-size: 16px; }
+  .ficha-pie { display: flex; gap: 18px; align-items: center; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line-2); font-size: 14.5px; }
+  .cerrar { margin-left: auto; font: 14.5px var(--sans); padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line);
+            background: var(--paper); color: var(--ink); cursor: pointer; }
+
+  footer { margin-top: 96px; padding-top: 20px; border-top: 1.5px solid var(--line); color: var(--muted); font-size: 14.5px; }
+
+  /* Miniaturas: un solo lenguaje para todas (trazo 1.5, sin sombras); el acento marca «lo importante» */
+  .thumb-svg .p  { fill: var(--paper); stroke: var(--muted); stroke-width: 1.5; }
+  .thumb-svg .s  { fill: var(--line); stroke: none; }
+  .thumb-svg .a  { fill: var(--accent); stroke: none; }
+  .thumb-svg .as { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .thumb-svg .l  { stroke: var(--line); stroke-width: 3; stroke-linecap: round; fill: none; }
+  .thumb-svg .la { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; fill: none; }
+  .thumb-svg .k  { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .thumb-svg .ka { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+  .thumb-svg .ok { fill: var(--ok); }
+  .thumb-svg text { font: 9px var(--mono); fill: var(--muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card, .chip, .copy { transition: border-color .15s, background .15s, color .15s; }
+    dialog[open] { animation: entra .18s cubic-bezier(.16, 1, .3, 1); }
+    @keyframes entra { from { transform: translateY(8px); } }
+  }
+  @media (max-width: 900px) { .wrap { padding: 20px 16px 48px; } }
+  @media (max-width: 640px) {
+    section.fam { grid-template-columns: 1fr; } .fam .idx { padding: 0; }
+    .cols { grid-template-columns: 1fr; } .ficha { padding: 22px 20px 24px; } #q { width: 100%; }
+  }
+</style>
+<style>:root{--accent:light-dark(#a21caf,#e879f9);--accent-soft:light-dark(#fae8ff,#3b1a40);--accent-text:light-dark(#86198f,#f0abfc);--code-prompt:light-dark(#e879f9,#e879f9);--goal:light-dark(#a21caf,#e879f9);--goal-bg:light-dark(#fdf4ff,#2a1230);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../docs/index.html"><span><svg class="icon i-shapes " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></span> HTML efectivo con agentes</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="wrap">
+<header class="cab">
+  <section class="hero">
+  <p class="eyebrow">HTML efectivo con agentes · catálogo</p>
+  <h1>Pide una página, <em>no un muro de texto.</em></h1>
+  <p class="lead">Treinta y un tipos de pedido que un agente resuelve mejor en un solo archivo HTML que en markdown. Abre una tarjeta para ver de qué piezas está hecho, cuándo <b>no</b> usarlo y el prompt listo para copiar: lo que va <span class="var">[entre corchetes]</span> lo cambias por tu caso.</p>
+  <p class="fuente">Basado en <a href="https://thariqs.github.io/html-effectiveness/">«The unreasonable effectiveness of HTML»</a> (Thariq, Apache 2.0): patrones adaptados y traducidos; miniaturas y prompts propios. Todos los prompts se probaron con un agente sobre Luciérnagas (el juego de la serie de agentes): cada ficha enlaza a nuestro resultado, hecho con el bloque de estilo.</p>
+  </section>
+  <div class="prompt estilo">
+    <div class="prompt-head"><span>El bloque de estilo</span><button class="copy" type="button" data-estilo>Copiar</button></div>
+    <p id="estilo"></p>
+    <small>Pégalo al final de cualquier prompt (o usa «Copiar con estilo» en cada ficha). Sin él, cada pedido improvisa su propio aspecto. Mejor aún: cambia los valores por los tokens de tu proyecto (ficha «Sistema de diseño vivo»).</small>
+  </div>
+  <nav class="controls" aria-label="Filtrar el catálogo">
+    <span id="chips" role="group" aria-label="Familias" style="display:contents"></span>
+    <input id="q" type="search" placeholder="Buscar: diff, plan, quiz…" aria-label="Buscar en el catálogo">
+  </nav>
+</header>
+
+<main id="catalogo"></main>
+<p class="vacio" id="vacio" hidden>Nada coincide con la búsqueda.</p>
+
+<footer>Funciona sin red: ábrelo directo en el navegador. Fuente de los patrones: <a href="https://github.com/thariqs/html-effectiveness">thariqs/html-effectiveness</a>.</footer>
+</div>
+
+<dialog id="ficha" aria-labelledby="ficha-titulo"></dialog>
+
+<script>
+// Familias en el orden del curso. sec = cuándo recurrir a ella.
+const FAM = [
+  ["explorar",   "Explorar y planear",   "Cuando todavía no sabes qué quieres. Pide varias direcciones lado a lado para señalar una, en vez de leer tres muros de texto seguidos; y cuando eliges, convierte la elección en un plan que se pueda leer."],
+  ["revisar",    "Revisar y entender código", "Los diffs y los grafos de llamadas son espaciales: en HTML caben las notas al margen, la severidad y el mapa de riesgo junto al código."],
+  ["disenar",    "Diseñar",              "El diseño vive en el navegador: los tokens y los componentes se ven reales, se copian y vuelven al prompt siguiente."],
+  ["prototipar", "Prototipar",           "Lo que hay que sentir (una animación, un arrastre) no se explica: se prueba. Un archivo desechable antes de tocar el código real."],
+  ["diagramas",  "Diagramas e ilustraciones", "Cajas y flechas que se pueden ajustar, con detalle al hacer clic y figuras SVG que se descargan sueltas."],
+  ["presentar",  "Presentar",            "Una presentación corta en un archivo, sin herramienta de diapositivas."],
+  ["investigar", "Investigar y aprender", "Para entender algo nuevo: resumen arriba, pasos plegables, pestañas, glosario y una simulación con la que jugar."],
+  ["reportar",   "Reportar",             "Lo que se repite cada semana o tras un incidente: estructura fija, color con significado y una gráfica pequeña."],
+  ["editores",   "Editores desechables", "Una interfaz hecha a medida para una sola tarea, que siempre termina con un botón que devuelve el resultado como texto al agente."],
+  ["antes",      "Lo que no sabes: antes", "Antes de escribir código es cuando más barato sale descubrir lo que no sabes que no sabes."],
+  ["durante",    "Lo que no sabes: durante", "Lo que el agente descubre a mitad del trabajo, por escrito en vez de perdido en el historial."],
+  ["despues",    "Lo que no sabes: después", "Después de construir, lo que falta es convencer a otros y comprobar que tú mismo lo entendiste."],
+];
+
+// Miniaturas propias, viewBox 120×80.
+const T = {
+  enfoques: '<rect class="p" x="6" y="10" width="32" height="60" rx="5"/><rect class="p" x="44" y="10" width="32" height="60" rx="5"/><rect class="as" x="82" y="10" width="32" height="60" rx="5"/><path class="l" d="M12 24h20M12 33h14M50 24h20M50 33h14"/><path class="la" d="M88 24h20M88 33h14"/><path class="ka" d="M92 54l5 5 9-10"/>',
+  direcciones: '<rect class="p" x="6" y="8" width="51" height="30" rx="4"/><rect class="s" x="63" y="8" width="51" height="30" rx="4"/><rect class="s" x="6" y="43" width="51" height="30" rx="4"/><rect class="as" x="63" y="43" width="51" height="30" rx="4"/><circle class="a" cx="18" cy="23" r="5"/><path class="l" d="M28 20h20M28 27h12M74 18h28M74 26h18M16 55h30M16 62h16"/><path class="la" d="M73 55h30M73 62h16"/>',
+  plan: '<path class="k" d="M10 14v56"/><circle class="a" cx="10" cy="18" r="4"/><circle class="p" cx="10" cy="36" r="4"/><circle class="p" cx="10" cy="54" r="4"/><rect class="as" x="22" y="10" width="44" height="16" rx="4"/><rect class="p" x="22" y="30" width="44" height="12" rx="4"/><rect class="p" x="22" y="48" width="44" height="12" rx="4"/><rect class="p" x="74" y="10" width="40" height="60" rx="4"/><path class="l" d="M80 22h28M80 32h20"/><path class="la" d="M80 46h12"/><path class="l" d="M96 46h12M80 56h28"/>',
+  pr: '<rect class="p" x="6" y="8" width="108" height="64" rx="5"/><path class="k" d="M18 8v64"/><path class="l" d="M24 18h40"/><rect class="s" x="24" y="26" width="56" height="6" rx="2"/><rect class="as" x="24" y="36" width="56" height="6" rx="2"/><path class="l" d="M24 50h46M24 60h34"/><rect class="a" x="88" y="34" width="20" height="10" rx="3"/><circle class="ok" cx="98" cy="58" r="4"/>',
+  prwriteup: '<rect class="p" x="6" y="8" width="108" height="16" rx="4"/><path class="la" d="M14 16h40"/><rect class="s" x="6" y="30" width="51" height="24" rx="4"/><rect class="as" x="63" y="30" width="51" height="24" rx="4"/><text x="12" y="46">antes</text><text x="69" y="46" style="fill:var(--accent-ink)">después</text><path class="l" d="M10 64h40M10 72h60"/><circle class="a" cx="104" cy="66" r="5"/>',
+  mapa: '<rect class="p" x="6" y="30" width="22" height="18" rx="4"/><rect class="as" x="40" y="30" width="22" height="18" rx="4"/><rect class="p" x="74" y="10" width="22" height="18" rx="4"/><rect class="p" x="74" y="52" width="22" height="18" rx="4"/><path class="k" d="M28 39h12"/><path class="ka" d="M62 39l12-20M62 39l12 22"/><path class="la" d="M96 61h18"/>',
+  disenosis: '<circle class="a" cx="16" cy="18" r="8"/><circle class="as" cx="36" cy="18" r="8"/><circle class="s" cx="56" cy="18" r="8"/><circle class="p" cx="76" cy="18" r="8"/><path class="k" d="M8 38h50"/><text x="8" y="52" style="font:600 13px ui-serif, Georgia, serif;fill:var(--ink)">Aa</text><text x="32" y="52">Aa</text><rect class="s" x="8" y="60" width="4" height="10"/><rect class="s" x="16" y="58" width="8" height="12"/><rect class="s" x="28" y="54" width="14" height="16"/><rect class="a" x="72" y="46" width="40" height="12" rx="4"/><rect class="p" x="72" y="62" width="40" height="10" rx="4"/>',
+  variantes: '<rect class="p" x="6" y="8" width="32" height="28" rx="5"/><rect class="s" x="44" y="8" width="32" height="28" rx="5"/><rect class="as" x="82" y="8" width="32" height="28" rx="5"/><rect class="p" x="6" y="44" width="32" height="28" rx="5"/><rect class="p" x="44" y="44" width="32" height="28" rx="5"/><rect class="a" x="44" y="44" width="4" height="28" rx="2"/><rect class="p" x="82" y="44" width="32" height="28" rx="5" style="stroke-dasharray:3 3"/>',
+  animacion: '<path class="k" d="M10 66C40 66 40 14 110 14"/><path class="ka" d="M10 66C24 66 26 2 60 10S100 14 110 14" style="stroke-dasharray:4 3"/><circle class="a" cx="60" cy="10" r="4"/><rect class="p" x="10" y="72" width="100" height="4" rx="2"/><rect class="a" x="10" y="72" width="56" height="4" rx="2"/><circle class="p" cx="66" cy="74" r="4"/>',
+  flujo: '<rect class="p" x="6" y="18" width="30" height="44" rx="4"/><rect class="as" x="46" y="18" width="30" height="44" rx="4"/><rect class="p" x="86" y="18" width="30" height="44" rx="4"/><path class="ka" d="M36 40h10M76 40h10"/><path class="l" d="M12 28h18M52 28h18M92 28h18"/><circle class="a" cx="61" cy="50" r="5"/>',
+  figuras: '<rect class="p" x="6" y="8" width="108" height="46" rx="5"/><rect class="s" x="14" y="20" width="14" height="22" rx="3"/><rect class="s" x="32" y="20" width="14" height="22" rx="3"/><rect class="as" x="74" y="18" width="30" height="26" rx="4"/><path class="ka" d="M46 31h28"/><rect class="p" x="40" y="62" width="40" height="12" rx="4"/><path class="ka" d="M60 64v7M56 68l4 4 4-4"/>',
+  diagrama: '<rect class="p" x="8" y="6" width="34" height="12" rx="4"/><path class="k" d="M25 18v8"/><path class="p" d="M25 26l11 9-11 9-11-9z"/><path class="k" d="M25 44v8M36 35h8"/><rect class="as" x="8" y="52" width="34" height="12" rx="4"/><rect class="p" x="44" y="29" width="20" height="12" rx="4" style="stroke:var(--accent)"/><rect class="p" x="72" y="6" width="42" height="68" rx="5"/><path class="la" d="M78 16h24"/><path class="l" d="M78 26h30M78 34h22M78 46h30"/>',
+  deck: '<rect class="s" x="16" y="16" width="92" height="56" rx="5"/><rect class="p" x="10" y="10" width="92" height="56" rx="5"/><path class="la" d="M20 24h40"/><path class="l" d="M20 36h64M20 46h50"/><text x="80" y="60">2 / 6</text><path class="ka" d="M110 34l6 6-6 6"/>',
+  funcion: '<rect class="as" x="6" y="8" width="108" height="14" rx="4"/><path class="la" d="M12 15h50"/><rect class="p" x="6" y="28" width="108" height="12" rx="4"/><path class="k" d="M12 32l4 2-4 2"/><rect class="p" x="6" y="44" width="108" height="26" rx="4"/><path class="k" d="M11 48l2 4 2-4"/><path class="l" d="M22 34h40M22 50h50M22 60h70"/>',
+  concepto: '<circle class="k" cx="42" cy="40" r="28"/><circle class="a" cx="42" cy="12" r="5"/><circle class="a" cx="70" cy="40" r="5"/><circle class="p" cx="42" cy="68" r="5"/><circle class="a" cx="14" cy="40" r="5"/><path class="ka" d="M42 12A28 28 0 0 1 70 40"/><circle class="s" cx="60" cy="18" r="2.5"/><circle class="s" cx="64" cy="58" r="2.5"/><circle class="s" cx="20" cy="22" r="2.5"/><rect class="p" x="84" y="22" width="30" height="10" rx="3"/><rect class="as" x="84" y="36" width="30" height="10" rx="3"/><rect class="p" x="84" y="50" width="30" height="10" rx="3"/>',
+  estado: '<rect class="p" x="6" y="8" width="32" height="20" rx="4"/><rect class="p" x="44" y="8" width="32" height="20" rx="4"/><rect class="as" x="82" y="8" width="32" height="20" rx="4"/><path class="la" d="M12 20h14"/><path class="l" d="M50 20h14M88 20h14"/><rect class="s" x="10" y="56" width="10" height="16"/><rect class="s" x="24" y="48" width="10" height="24"/><rect class="a" x="38" y="38" width="10" height="34"/><rect class="s" x="52" y="52" width="10" height="20"/><path class="l" d="M74 42h40M74 52h34M74 62h40"/>',
+  incidente: '<path class="k" d="M22 8v66"/><circle class="p" cx="22" cy="16" r="4"/><circle class="a" cx="22" cy="32" r="5"/><circle class="p" cx="22" cy="48" r="4"/><circle class="ok" cx="22" cy="64" r="4"/><text x="4" y="19">14:02</text><path class="l" d="M34 16h40"/><path class="la" d="M34 32h56"/><path class="l" d="M34 48h48M34 64h30"/>',
+  triage: '<rect class="s" x="6" y="8" width="24" height="64" rx="4"/><rect class="s" x="34" y="8" width="24" height="64" rx="4"/><rect class="s" x="62" y="8" width="24" height="64" rx="4"/><rect class="s" x="90" y="8" width="24" height="64" rx="4"/><rect class="p" x="9" y="14" width="18" height="10" rx="2"/><rect class="p" x="9" y="28" width="18" height="10" rx="2"/><rect class="p" x="37" y="14" width="18" height="10" rx="2"/><rect class="as" x="44" y="34" width="18" height="10" rx="2"/><rect class="p" x="65" y="14" width="18" height="10" rx="2"/><rect class="p" x="93" y="14" width="18" height="10" rx="2"/>',
+  flags: '<rect class="a" x="8" y="12" width="20" height="10" rx="5"/><circle class="p" cx="23" cy="17" r="3.5"/><path class="l" d="M36 17h40"/><rect class="s" x="8" y="30" width="20" height="10" rx="5"/><circle class="p" cx="13" cy="35" r="3.5"/><path class="l" d="M36 35h30"/><rect class="a" x="8" y="48" width="20" height="10" rx="5"/><circle class="p" cx="23" cy="53" r="3.5"/><path class="la" d="M36 53h34"/><path class="ka" d="M96 44l8 14H88z"/><rect class="p" x="80" y="64" width="34" height="10" rx="3"/>',
+  tuner: '<rect class="p" x="6" y="8" width="50" height="64" rx="5"/><path class="l" d="M12 18h30M12 28h20"/><rect class="as" x="34" y="24" width="16" height="8" rx="2"/><path class="l" d="M12 40h36M12 50h24"/><rect class="p" x="64" y="8" width="50" height="18" rx="4"/><rect class="p" x="64" y="31" width="50" height="18" rx="4"/><rect class="p" x="64" y="54" width="50" height="18" rx="4"/><path class="la" d="M70 17h18M70 40h18M70 63h18"/>',
+  ciegos: '<circle class="s" cx="40" cy="40" r="30"/><circle class="p" cx="40" cy="40" r="18"/><circle class="a" cx="68" cy="20" r="5"/><circle class="a" cx="72" cy="54" r="5"/><circle class="a" cx="14" cy="64" r="5"/><path class="l" d="M86 20h26M86 34h20M86 48h26M86 62h16"/>',
+  vocabulario: '<rect class="p" x="6" y="8" width="56" height="64" rx="5"/><path d="M6 72L62 8V72z" style="fill:var(--accent-soft)"/><rect class="p" x="70" y="10" width="44" height="4" rx="2"/><circle class="a" cx="92" cy="12" r="4"/><rect class="p" x="70" y="28" width="44" height="4" rx="2"/><circle class="a" cx="80" cy="30" r="4"/><path class="l" d="M70 50h40M70 60h30M70 70h36"/>',
+  cuatro: '<rect class="p" x="6" y="8" width="51" height="30" rx="4"/><rect class="a" x="10" y="12" width="43" height="5" rx="1"/><path class="l" d="M10 24h40M10 31h40"/><rect class="p" x="63" y="8" width="51" height="30" rx="4"/><text x="68" y="28" style="font:600 12px ui-serif, Georgia, serif;fill:var(--ink)">Aa</text><rect class="p" x="6" y="43" width="51" height="30" rx="4"/><circle class="as" cx="20" cy="58" r="8"/><circle class="as" cx="40" cy="58" r="8"/><rect class="p" x="63" y="43" width="51" height="30" rx="12"/><path class="la" d="M72 58h32"/>',
+  maqueta: '<rect class="p" x="6" y="8" width="108" height="64" rx="5"/><rect class="s" x="12" y="14" width="96" height="40" rx="3"/><rect class="p" x="36" y="58" width="48" height="10" rx="5"/><circle class="a" cx="46" cy="63" r="2.5"/><circle class="p" cx="56" cy="63" r="2.5"/><circle class="p" cx="66" cy="63" r="2.5"/><path class="ka" d="M60 34l10 12-4 1 3 6-3 1-3-6-3 3z" style="fill:var(--paper)"/>',
+  lluvia: '<path class="k" d="M8 70h104"/><circle class="a" cx="14" cy="60" r="5"/><circle class="a" cx="28" cy="54" r="5"/><circle class="p" cx="42" cy="48" r="5"/><circle class="as" cx="56" cy="42" r="5"/><circle class="p" cx="70" cy="36" r="5"/><circle class="p" cx="84" cy="28" r="5"/><circle class="p" cx="98" cy="20" r="5"/><circle class="p" cx="110" cy="12" r="5"/><path class="ka" d="M11 60l2 2 4-4M25 54l2 2 4-4"/>',
+  entrevista: '<rect class="as" x="6" y="8" width="70" height="18" rx="6"/><path class="la" d="M14 17h44"/><rect class="p" x="44" y="32" width="70" height="16" rx="6"/><path class="l" d="M52 40h40"/><rect class="p" x="6" y="54" width="70" height="18" rx="6"/><path class="l" d="M14 63h30"/><text x="96" y="70">1/7</text>',
+  referencia: '<rect class="p" x="6" y="10" width="40" height="60" rx="4"/><rect class="p" x="74" y="10" width="40" height="60" rx="4"/><path class="l" d="M12 22h26M12 36h20M12 50h26"/><path class="l" d="M80 22h26M80 36h20"/><path class="la" d="M80 50h26"/><path class="ka" d="M46 22h28M46 36h28"/><path class="ka" d="M46 50h28" style="stroke-dasharray:3 3"/><circle class="a" cx="60" cy="50" r="4"/>',
+  ajustable: '<rect class="as" x="6" y="6" width="80" height="22" rx="4"/><path class="la" d="M12 17h40"/><rect class="p" x="6" y="32" width="80" height="18" rx="4"/><path class="l" d="M12 41h30"/><rect class="s" x="6" y="54" width="80" height="20" rx="4"/><path class="ka" d="M102 10v58M96 16l6-6 6 6M96 62l6 6 6-6"/><text x="92" y="38">mover</text>',
+  notas: '<rect class="p" x="6" y="8" width="108" height="64" rx="5"/><path class="l" d="M14 18h80"/><rect class="as" x="14" y="26" width="92" height="12" rx="3"/><path class="la" d="M18 32h50"/><path class="l" d="M14 46h80M14 56h60"/><circle class="a" cx="100" cy="64" r="4"/>',
+  buyin: '<rect class="p" x="6" y="8" width="108" height="34" rx="5"/><path class="p" d="M52 17l16 8-16 8z" style="fill:var(--accent);stroke:none"/><path class="la" d="M8 50h50"/><path class="l" d="M8 60h100M8 70h70"/><circle class="ok" cx="98" cy="50" r="4"/><circle class="ok" cx="108" cy="50" r="4"/>',
+  quiz: '<path class="l" d="M8 12h70M8 20h50"/><rect class="p" x="6" y="30" width="108" height="12" rx="4"/><rect class="as" x="6" y="46" width="108" height="12" rx="4"/><rect class="p" x="6" y="62" width="108" height="12" rx="4"/><path class="ka" d="M100 48l4 4 7-7"/><circle class="k" cx="14" cy="36" r="3"/><circle class="a" cx="14" cy="52" r="3"/><circle class="k" cx="14" cy="68" r="3"/>',
+};
+
+// Fichas. orig = archivo del ejemplo original; probado = el prompt ya se probó con un agente.
+const F = [
+  { f:"explorar", t:"enfoques", n:"Tres enfoques lado a lado", probado:true, ej:"ejemplos/enfoques.html", orig:"01-exploration-code-approaches.html",
+    para:"Comparar varias formas de resolver el mismo problema, con pros, contras y cifras en columnas, y una recomendación.",
+    no:"hay una sola forma razonable, o la decisión ya está tomada.",
+    piezas:["columnas iguales, una por enfoque","código mínimo de cada uno","pros y contras en dos listas","fila de cifras comparables (tamaño, pruebas, reutilización)","recomendación marcada con el color de acento"],
+    p:"Muéstrame tres formas distintas de implementar [la funcionalidad] en [este repo], lado a lado en un solo archivo HTML. Para cada una: el código mínimo, pros y contras, y las mismas cifras para comparar ([tamaño, facilidad de prueba, reutilización]). Termina con tu recomendación y por qué." },
+  { f:"explorar", t:"direcciones", n:"Direcciones visuales", probado:true, ej:"ejemplos/direcciones.html", orig:"02-exploration-visual-designs.html",
+    para:"Ver varias versiones de una pantalla dibujadas de verdad, en modo claro y oscuro, para reaccionar en vez de imaginar.",
+    no:"ya hay un sistema de diseño que decide el aspecto.",
+    piezas:["rejilla de variantes con los mismos datos","interruptor claro/oscuro","una frase por variante: qué transmite y cuándo conviene"],
+    p:"Explora cuatro direcciones visuales para [el componente o la pantalla]. Dibuja cada una en vivo en un solo HTML, con los mismos datos, para comparar tono, densidad y cómo se ven en fondo claro y oscuro. Bajo cada una, una frase: qué transmite y cuándo la elegirías." },
+  { f:"explorar", t:"plan", n:"Plan de implementación", probado:true, ej:"ejemplos/plan.html", orig:"16-implementation-plan.html",
+    para:"El plan que se entrega a quien implementa: hitos en una línea de tiempo, flujo de datos, maquetas, el código delicado y la tabla de riesgos.",
+    no:"el cambio cabe en un commit.",
+    piezas:["cifras arriba (esfuerzo, paquetes, tablas nuevas, flag)","hitos en línea de tiempo, cada uno revisable solo","diagrama del flujo de datos","maquetas en línea","tabla de riesgos con mitigación"],
+    p:"Haz un plan de implementación completo para [la funcionalidad], como un solo HTML. Incluye hitos que se puedan revisar por separado, el flujo de datos de [origen] a [destino], maquetas de la interfaz, el código clave que hay que escribir y una tabla de riesgos. Que se pueda leer en el móvil: se lo paso tal cual a quien implementa." },
+
+  { f:"revisar", t:"pr", n:"Pull request anotado", probado:true, ej:"ejemplos/pr.html", orig:"03-code-review-pr.html",
+    para:"Revisar un diff con notas al margen, etiquetas de severidad y un mapa de riesgo que lleva a cada archivo.",
+    no:"el diff es de pocas líneas: basta con la terminal.",
+    piezas:["resumen de qué hace el PR","mapa de riesgo: un chip por archivo, de seguro a «revisar»","diff con números de línea y notas al margen","severidad por nota (bloquea, ojo, detalle)","siguientes pasos"],
+    p:"Revisa [el PR o la rama] y entrégame la revisión como un solo HTML: un resumen de lo que hace, un mapa de riesgo con un chip por archivo (seguro / vale la pena mirar / necesita atención), y el diff con números de línea y tus notas al margen, cada una con su severidad (bloquea, detalle). Termina con los siguientes pasos." },
+  { f:"revisar", t:"prwriteup", n:"Explicación del PR para quien revisa", probado:true, ej:"ejemplos/prwriteup.html", orig:"17-pr-writeup.html",
+    para:"La otra cara: quien escribió el cambio explica el motivo, el antes y el después, y recorre los archivos en orden de lectura con el porqué de cada uno.",
+    no:"quien revisa conoce el código tanto como tú.",
+    piezas:["TL;DR","por qué ahora","antes / después en dos columnas","archivo por archivo, en orden de lectura","dónde concentrar la revisión"],
+    p:"Escribe la explicación de [el PR] para quienes lo van a revisar, como un solo HTML. Explica el motivo, recorre el cambio archivo por archivo con el porqué de cada uno, muestra el comportamiento antes y después y diles exactamente dónde fijarse. No han tocado [esta parte del código] en meses." },
+  { f:"revisar", t:"mapa", n:"Mapa de un módulo", probado:true, orig:"04-code-understanding.html",
+    para:"Entender un paquete desconocido: cajas y flechas con el camino caliente resaltado y la pila de llamadas paso a paso.",
+    no:"el módulo es un solo archivo.",
+    piezas:["un párrafo con la idea central","diagrama de cajas con el camino principal en color","recorrido de la pila: archivo:líneas y qué pasa","código plegable en cada paso"],
+    p:"Explícame cómo fluye [la autenticación / la petición / el dato] por [este repo] como un solo HTML: un párrafo con la idea central, un diagrama de cajas y flechas con el camino principal resaltado, y luego la pila de llamadas paso a paso (archivo:líneas, qué hace) con el código plegable." },
+
+  { f:"disenar", t:"disenosis", n:"Sistema de diseño vivo", probado:true, ej:"ejemplos/disenosis.html", orig:"05-design-system.html",
+    para:"Los colores, la escala de tipografía, el espaciado y los componentes del repo, dibujados para copiarlos y dárselos al agente en el siguiente prompt.",
+    no:"el proyecto no tiene tokens todavía (primero hay que decidirlos).",
+    piezas:["muestras de color con su variable","escala tipográfica con tamaño / interlineado / peso","escala de espaciado y radios","componentes base en sus estados"],
+    p:"Lee [la carpeta de estilos o tokens] y genera la referencia del sistema de diseño como un solo HTML: colores con su variable, escala tipográfica (tamaño / interlineado / peso), espaciado, radios y sombras, y los componentes principales en sus estados. Debe servir para copiar y pegar en prompts futuros." },
+  { f:"disenar", t:"variantes", n:"Matriz de variantes", probado:true, ej:"ejemplos/variantes.html", orig:"06-component-variants.html",
+    para:"Todas las variantes de un componente en una hoja, con controles de densidad y énfasis, para revisarlas juntas.",
+    no:"el componente tiene una sola forma.",
+    piezas:["una celda por variante, mismos datos","controles (relleno, borde, sombra)","«mejor para…» bajo cada una","las props al pasar el ratón"],
+    p:"Dibuja [el componente] en todas sus variantes razonables en un solo HTML, con los mismos datos en cada una. Añade controles para ajustar densidad y énfasis, una línea «mejor para…» bajo cada variante, y muestra sus props al pasar el ratón." },
+
+  { f:"prototipar", t:"animacion", n:"Sandbox de animación", probado:true, ej:"ejemplos/animacion.html", orig:"07-prototype-animation.html",
+    para:"Afinar una microinteracción aislada: duraciones, retrasos y curvas de easing intercambiables, con el CSS listo para copiar.",
+    no:"la animación es un simple fundido.",
+    piezas:["el elemento en grande, clic para reproducir","selector de easing (lineal, ease-out, resorte) en una variable --ease","línea de tiempo de los fotogramas clave","CSS final para copiar","respeta prefers-reduced-motion"],
+    p:"Prototipa la animación de [la interacción] como un solo HTML: el elemento aislado (clic para reproducir y otra vez para reiniciar), un selector de easing que cambie una variable --ease (lineal, ease-out, resorte), la línea de tiempo de cada paso con su retraso y el CSS final para copiar. Respeta prefers-reduced-motion." },
+  { f:"prototipar", t:"flujo", n:"Prototipo para hacer clic", probado:true, ej:"ejemplos/flujo.html", orig:"08-prototype-interaction.html",
+    para:"Sentir una interacción (arrastrar, reordenar, navegar entre pantallas) antes de llevarla al framework.",
+    no:"la interacción ya existe en otra parte de la app: cópiala.",
+    piezas:["la interacción funcionando, sin librerías","«qué estás sintiendo»: las decisiones de diseño incluidas","lo que se dejó fuera a propósito","preguntas abiertas"],
+    p:"Antes de tocar [el framework], hazme un prototipo desechable de [la interacción] en un solo HTML, sin librerías. Debajo, explica las decisiones de diseño que ya incluye (para que pueda discutirlas), lo que dejaste fuera a propósito y las preguntas abiertas." },
+
+  { f:"diagramas", t:"figuras", n:"Hoja de figuras SVG", probado:true, ej:"ejemplos/figuras.html", orig:"10-svg-illustrations.html",
+    para:"Ilustraciones para documentación, dibujadas en SVG en línea, con reglas de estilo fijas y un botón para descargar cada una.",
+    no:"una captura de pantalla explica mejor que un dibujo.",
+    piezas:["SVG en línea, un tamaño fijo","paleta cerrada y reglas de trazo escritas","un color para «lo importante» y otro para «hecho»","cada SVG con su propio style: se descarga sin depender de la página","botón Descargar SVG"],
+    p:"Dibuja [N] ilustraciones SVG de [tamaño] para [la sección de la documentación]: [concepto 1], [concepto 2]… En un solo HTML, cada una con su propio bloque <style> para que se pueda descargar suelta, y un botón «Descargar SVG». Usa una paleta cerrada, trazos de 1.5 px (2 px para lo que destaca), esquinas de 10 px, sin sombras ni degradados, y escribe las reglas al final." },
+  { f:"diagramas", t:"diagrama", n:"Diagrama de flujo anotado", probado:true, ej:"ejemplos/diagrama.html", orig:"13-flowchart-diagram.html",
+    para:"Un proceso de verdad (despliegue, petición, alta) dibujado como diagrama de flujo, con un panel de detalle al hacer clic en cada paso.",
+    no:"el proceso es lineal y de tres pasos: una lista basta.",
+    piezas:["formas con significado: proceso, decisión, inicio/fin","camino de fallo en otro color","leyenda","panel lateral: qué corre, cuánto tarda, el fragmento de configuración"],
+    p:"Dibuja qué pasa cuando [evento, p. ej. haces push a main] en [este repo], sacándolo de [los archivos de configuración]. Un solo HTML con un diagrama de flujo (proceso, decisión, inicio/fin, camino de fallo en otro color, leyenda). Al hacer clic en un paso, un panel muestra qué ejecuta, cuánto suele tardar y el fragmento de configuración." },
+
+  { f:"presentar", t:"deck", n:"Presentación con flechas", probado:true, ej:"ejemplos/deck.html", orig:"09-slide-deck.html",
+    para:"Unas pocas diapositivas en un archivo: lo hecho, lo que sigue, las cifras y la decisión que se pide.",
+    no:"la presentación necesita animaciones de herramienta o la va a editar otra persona en su programa.",
+    piezas:["una sección por diapositiva","flechas del teclado y contador «2 / 6»","una idea por diapositiva","diapositiva de decisión con opciones A / B"],
+    p:"Convierte [el hilo / el documento / las notas] en una presentación de [N] diapositivas en un solo HTML, que se navega con las flechas del teclado y muestra «n / total». Una idea por diapositiva: lo que salió, lo que sigue, las cifras que vigilamos y una diapositiva final con la decisión que necesitamos (opciones A y B con su costo)." },
+
+  { f:"investigar", t:"funcion", n:"Cómo funciona algo en este repo", probado:true, ej:"ejemplos/funcion.html", orig:"14-research-feature-explainer.html",
+    para:"Entender una funcionalidad existente: resumen, el camino de la petición en pasos plegables, configuración en pestañas, trampas y preguntas frecuentes.",
+    no:"la respuesta cabe en un párrafo.",
+    piezas:["índice lateral","TL;DR en una caja","pasos plegables con archivo:línea","fragmentos en pestañas","trampas y FAQ","lista de archivos leídos"],
+    p:"Explica cómo funciona [la funcionalidad] en [este repo] como un solo HTML: un TL;DR arriba, el camino paso a paso en secciones plegables (con archivo:línea), los fragmentos de configuración en pestañas, las trampas y unas preguntas frecuentes. Al final, la lista de archivos que leíste." },
+  { f:"investigar", t:"concepto", n:"Explicador de un concepto", probado:true, ej:"ejemplos/concepto.html", orig:"15-research-concept-explainer.html",
+    para:"Aprender una idea con una simulación que se puede tocar, una tabla comparativa y un glosario al pasar el ratón.",
+    no:"el concepto no tiene nada que simular: mejor un diagrama.",
+    piezas:["la pregunta que resuelve, en dos frases","simulación interactiva con contadores","«eso es todo»: la idea en una línea","tabla contra la alternativa ingenua","dónde te lo vas a encontrar","glosario al pasar el ratón"],
+    p:"Enséñame [el concepto] con un explicador interactivo en un solo HTML: el problema en dos frases, una simulación que pueda manipular ([qué controles]) con contadores que muestren el efecto, una tabla comparándolo con [la alternativa ingenua], dónde se usa en la práctica y un glosario que aparezca al pasar el ratón por los términos." },
+
+  { f:"reportar", t:"estado", n:"Reporte semanal", probado:true, ej:"ejemplos/estado.html", orig:"11-status-report.html",
+    para:"Lo que salió, lo que se atrasó y una gráfica pequeña, para leerlo de un vistazo el lunes.",
+    no:"nadie lo lee: primero pregunta qué decisión debe apoyar.",
+    piezas:["4 cifras con su cambio contra la semana pasada","3 puntos destacados","tabla de lo entregado con riesgo","una gráfica de barras sin adornos"],
+    p:"Con [el historial de git / los tickets] de [periodo], genera el reporte de estado como un solo HTML: cuatro cifras con su cambio contra el periodo anterior, tres puntos destacados, una tabla de lo entregado con su riesgo y una gráfica pequeña de [qué medir]. Para leerlo en dos minutos." },
+  { f:"reportar", t:"incidente", n:"Cronología de un incidente", probado:true, ej:"ejemplos/incidente.html", orig:"12-incident-report.html",
+    para:"El post-mortem: TL;DR, cronología minuto a minuto, causa raíz, impacto y acciones con responsable.",
+    no:"no hubo impacto: una nota en el ticket basta.",
+    piezas:["cabecera con severidad, duración y responsable","TL;DR","cronología con hora en la columna izquierda","causa raíz con fragmentos de log","acciones con responsable y fecha"],
+    p:"Escribe el post-mortem de [el incidente] como un solo HTML, a partir de [los logs / el canal / las notas]: severidad, duración y responsable arriba, TL;DR, cronología minuto a minuto, causa raíz con los fragmentos de log que la prueban, impacto, y acciones con responsable y fecha." },
+
+  { f:"editores", t:"triage", n:"Tablero de triage", probado:true, ej:"ejemplos/triage.html", orig:"18-editor-triage-board.html",
+    para:"Ordenar una lista arrastrando entre columnas (ahora / después / más tarde / fuera) y devolver el resultado como markdown.",
+    no:"son cinco elementos: ordénalos en el chat.",
+    piezas:["columnas con arrastrar y soltar","filtro por etiqueta","orden inicial propuesto por el agente","Reiniciar","Copiar como markdown"],
+    p:"Toma [los tickets / las tareas] y hazme un tablero de triage en un solo HTML con columnas [Ahora / Después / Más tarde / Fuera]. Propón un orden inicial, deja que los arrastre entre columnas y filtre por etiqueta, y añade un botón «Copiar como markdown» con el resultado para pegártelo de vuelta." },
+  { f:"editores", t:"flags", n:"Editor de configuración", probado:true, ej:"ejemplos/flags.html", orig:"19-editor-feature-flags.html",
+    para:"Editar un archivo de configuración con formularios y avisos de dependencias, y copiar solo lo que cambió.",
+    no:"el cambio es una línea.",
+    piezas:["interruptores agrupados por área","aviso cuando falta un requisito","contador de cambios pendientes","Copiar diff / Copiar todo / Reiniciar"],
+    p:"Hazme un editor en un solo HTML para [el archivo de configuración]: los valores agrupados por área como interruptores o campos, un aviso cuando algo activado depende de algo desactivado, un contador de cambios y botones para copiar solo el diff o el archivo completo." },
+  { f:"editores", t:"tuner", n:"Afinador de prompts", probado:true, ej:"ejemplos/tuner.html", orig:"20-editor-prompt-tuner.html",
+    para:"Editar una plantilla de prompt y ver en vivo cómo queda con varios ejemplos reales.",
+    no:"la plantilla no tiene variables.",
+    piezas:["plantilla editable con huecos {{así}}","huecos conocidos resaltados, desconocidos subrayados","vista en vivo con 3 ejemplos distintos","contador de caracteres y tokens aproximados","Copiar prompt"],
+    p:"Hazme un afinador para [la plantilla de prompt] en un solo HTML: la plantilla editable a la izquierda con los huecos {{así}} resaltados, y a la derecha [tres ejemplos reales] que se rellenan en vivo mientras escribo. Marca los huecos que no existen, cuenta caracteres y tokens aproximados, y añade «Copiar prompt»." },
+
+  { f:"antes", t:"ciegos", n:"Pasada de puntos ciegos", probado:true, orig:"unknowns/01-blindspot-pass.html",
+    para:"Antes de tocar código desconocido: lo que no sabes que no sabes, cada punto con cómo pedirlo mejor.",
+    no:"conoces bien esa parte del código.",
+    piezas:["lo que pediste contra lo que realmente vas a encontrar","tarjetas por tipo: trampa, convención no escrita, concepto que falta, intento anterior","un prompt para copiar en cada tarjeta","al final, el prompt mejorado completo"],
+    p:"Voy a [la tarea] en [la parte del código], que nunca he tocado. Haz una pasada de puntos ciegos: encuentra lo que no sé que no sé en esa parte, explica cada punto y dime cómo pedírtelo mejor. Entrégalo como un solo HTML con una tarjeta por punto y, al final, el prompt completo mejorado para copiar." },
+  { f:"antes", t:"vocabulario", n:"Enséñame el vocabulario", probado:true, ej:"ejemplos/vocabulario.html", orig:"unknowns/02-color-grading-explainer.html",
+    para:"Aprender las palabras de un oficio que no es el tuyo para poder pedir con precisión.",
+    no:"ya sabes cómo se llaman las cosas.",
+    piezas:["el modelo mental en 3–4 pasos","escalera de vocabulario: término, qué es, cómo se dice en una petición","algo manipulable con controles (antes / después)","frases listas para usar en el próximo prompt"],
+    p:"No sé nada de [el oficio o dominio] pero necesito [la tarea]. Enséñame lo suficiente para entender lo que no sé y poder pedírtelo con el vocabulario de alguien del oficio. Un solo HTML: el modelo mental en pocos pasos, una escalera de términos (qué es y cómo se pide) y algo que pueda manipular para ver el efecto." },
+  { f:"antes", t:"cuatro", n:"Cuatro direcciones opuestas", probado:true, ej:"ejemplos/cuatro.html", orig:"unknowns/03-design-directions.html",
+    para:"Cuando no sabes describir lo que quieres: cuatro diseños incompatibles con los mismos datos, para que tu reacción decida.",
+    no:"ya tienes una referencia clara.",
+    piezas:["los mismos datos en las cuatro","una filosofía en una frase por dirección","chips «me lo quedo / lo descarto» bajo cada una","la respuesta se arma sola al final para copiarla"],
+    p:"Quiero [la pantalla o herramienta] pero no sé qué es posible ni tengo claro el estilo. Hazme un solo HTML con cuatro direcciones de diseño muy distintas, con los mismos datos, para reaccionar. Bajo cada una, chips de «me lo quedo / lo descarto» que armen al final una respuesta que pueda copiarte." },
+  { f:"antes", t:"maqueta", n:"Maqueta antes de cablear", probado:true, ej:"ejemplos/maqueta.html", orig:"unknowns/04-toolbar-mock.html",
+    para:"Una maqueta para hacer clic, con datos falsos, antes de que el agente toque el código real.",
+    no:"la interfaz ya está decidida y solo falta conectarla.",
+    piezas:["datos falsos verosímiles","variantes de posición o forma para alternar","nota visible: nada está conectado","dónde viviría en el código real"],
+    p:"Antes de conectar nada, haz un solo HTML que maquete [la nueva pieza de interfaz] de [la app] con datos falsos. Quiero reaccionar a la distribución antes de que toques el código real: incluye [2–3] variantes que pueda alternar y di dónde viviría en el repo." },
+  { f:"antes", t:"lluvia", n:"Lluvia de intervenciones", probado:true, ej:"ejemplos/lluvia.html", orig:"unknowns/05-churn-brainstorm.html",
+    para:"Todo el espacio de opciones para un problema, basado en lo que ya existe en el código, de lo más barato a lo más ambicioso.",
+    no:"la causa y el arreglo son obvios.",
+    piezas:["escala de «esta tarde» a «apuesta de un trimestre»","cada opción con su tamaño y el archivo donde se encontró","«encontrado en el código» como evidencia","casillas que arman la respuesta para copiar"],
+    p:"Este es mi problema a grandes rasgos: [el problema]. Busca en el código y propón [10] lugares donde podríamos intervenir, del más barato al más ambicioso, cada uno con el archivo que lo respalda. Un solo HTML con casillas para marcar las que me interesan y copiarte la respuesta." },
+  { f:"antes", t:"entrevista", n:"La entrevista", probado:true, ej:"ejemplos/entrevista.html", orig:"unknowns/06-interview.html",
+    para:"En vez de adivinar requisitos ambiguos, que el agente te pregunte de uno en uno, empezando por lo que más cambia la arquitectura.",
+    no:"la especificación ya es precisa.",
+    piezas:["una pregunta a la vez","ordenadas por cuánto cambian la arquitectura","opciones propuestas con su consecuencia","resumen de respuestas para copiar"],
+    p:"Entrevístame de una pregunta en una sobre todo lo que siga ambiguo en [la funcionalidad]. Empieza por las preguntas cuya respuesta cambiaría la arquitectura. Como un solo HTML: una pregunta a la vez con opciones y su consecuencia, y al final el resumen de mis respuestas para copiarte." },
+  { f:"antes", t:"referencia", n:"Señalar una referencia", probado:true, ej:"ejemplos/referencia.html", orig:"unknowns/07-reference-port.html",
+    para:"Cuando ya existe una implementación que hace lo que quieres: que el agente demuestre que la entendió antes de portarla.",
+    no:"la traducción es literal y trivial.",
+    piezas:["qué hace la referencia, con sus números exactos","tabla de equivalencias origen → destino","cada lugar donde no se puede traducir literal","estado «esperando tu visto bueno»"],
+    p:"[La referencia, p. ej. este crate en vendor/…] implementa exactamente el comportamiento que quiero. Léelo y reimplementa la misma semántica en [el destino], pero primero muéstrame, en un solo HTML, un mapa de la semántica: qué hace, cómo se traduce cada comportamiento y dónde no puede ser una traducción literal. No implementes nada hasta que lo apruebe." },
+  { f:"antes", t:"ajustable", n:"El plan ordenado por lo que vas a cambiar", probado:true, ej:"ejemplos/ajustable.html", orig:"unknowns/08-implementation-plan.html",
+    para:"Un plan ordenado por la probabilidad de que lo modifiques: las decisiones arriba, lo mecánico abajo.",
+    no:"el plan es tan corto que todo es decisión.",
+    piezas:["A: decisiones que probablemente cambies, con la alternativa considerada","B: orden de construcción","C: lo mecánico, que se puede saltar","escala ↑ ajustar / ↓ confiar"],
+    p:"Escribe un plan de implementación de [la funcionalidad] como un solo HTML, pero empieza por las decisiones que más probablemente quiera cambiar: modelo de datos, interfaces nuevas y todo lo que vea el usuario, cada una con la alternativa que consideraste. Deja al final lo mecánico: en eso confío en ti." },
+
+  { f:"durante", t:"notas", n:"Notas de implementación", probado:true, ej:"ejemplos/notas.html", orig:"unknowns/09-implementation-notes.html",
+    para:"Que cada desvío del plan quede por escrito mientras el agente trabaja, para que sirva en el siguiente intento.",
+    no:"la tarea dura minutos.",
+    piezas:["entradas con hora","tipo: confirmado, descubrimiento, desvío","filtros: todo / desvíos / para ti","cuáles necesitan tu decisión"],
+    p:"Mientras construyes [la funcionalidad], lleva un archivo de notas de implementación. Si encuentras un caso que te obliga a desviarte del plan, elige la opción conservadora, anótalo en «Desvíos» y sigue. Al terminar, conviértelo en un solo HTML con filtros (todo / desvíos / necesita mi decisión)." },
+
+  { f:"despues", t:"buyin", n:"El documento para convencer", probado:true, ej:"ejemplos/buyin.html", orig:"unknowns/10-pitch-doc.html",
+    para:"Empaquetar prototipo, especificación y notas en un documento que se lee en 90 segundos y responde las objeciones antes de que aparezcan.",
+    no:"no hace falta que nadie apruebe.",
+    piezas:["la demo primero (animada, en bucle)","el porqué con una cifra","objeciones con respuesta, plegables","lo que se pide: quién y para cuándo"],
+    p:"Empaqueta el prototipo, la especificación y las notas de implementación de [la funcionalidad] en un solo HTML que pueda pegar en [el canal] para conseguir el visto bueno. Empieza por la demo, responde las objeciones previsibles y termina con lo que pido: quién tiene que aprobar y para cuándo." },
+  { f:"despues", t:"quiz", n:"Examen antes de fusionar", probado:true, ej:"ejemplos/quiz.html", orig:"unknowns/11-change-quiz.html",
+    para:"Un reporte del cambio con un examen al final: no te deja sentir que terminaste hasta que de verdad lo entiendes.",
+    no:"el cambio es tuyo de punta a punta y pequeño.",
+    piezas:["contexto e intuición: antes / ahora en un diagrama","qué se hizo, archivo por archivo","examen de opción múltiple con explicación de cada respuesta","«listo para fusionar» solo al aprobar"],
+    p:"Quiero asegurarme de entender todo lo que pasó en [el cambio o PR] antes de fusionarlo. Dame un reporte en un solo HTML sobre el diff (contexto, intuición, qué se hizo) con un examen al final que tenga que aprobar, con la explicación de cada respuesta." },
+];
+
+const ESTILO = `Estilo: un solo archivo, sin librerías ni recursos externos. Fondo claro cálido (#faf9f7) y modo oscuro con prefers-color-scheme. Títulos en serif (ui-serif, Georgia), texto en system-ui a 16 px con interlineado 1.6, etiquetas pequeñas en mayúsculas y monoespaciadas. Un solo color de acento para lo importante ([#a21caf]); verde solo para «bien» y rojo solo para fallos. Bordes de 1.5 px, esquinas de 10 a 14 px, sin sombras ni degradados, mucho espacio en blanco y líneas de unos 70 caracteres. El código con ajuste de línea, sin barra horizontal. En los diagramas SVG deja margen: ningún texto debe tocar ni salirse de su caja ni encimarse con otro, y ninguno mide menos de 11 px. Respeta prefers-reduced-motion.`;
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const vars = s => esc(s).replace(/\[([^\]]+)\]/g, '<span class="var">[$1]</span>');
+const svg = t => `<svg class="thumb-svg" viewBox="0 0 120 80" aria-hidden="true">${T[t]}</svg>`;
+const ORIG = "https://thariqs.github.io/html-effectiveness/";
+const famNombre = k => FAM.find(f => f[0] === k)[1];
+
+function tarjeta(x, i) {
+  return `<button class="card" type="button" data-i="${i}" data-f="${x.f}" data-txt="${esc((x.n + " " + x.para + " " + x.piezas.join(" ") + " " + x.p).toLowerCase())}">
+    <div class="thumb">${svg(x.t)}</div>
+    <div class="body"><h3>${esc(x.n)}</h3><p class="para">${esc(x.para)}</p>
+      <div class="pie">${x.probado ? "" : '<span class="tag borrador">borrador</span>'}<span class="ver">ver ficha y prompt →</span></div></div>
+  </button>`;
+}
+
+const main = document.getElementById("catalogo");
+main.innerHTML = FAM.map(([k, nombre, sec], n) => {
+  const xs = F.map((x, i) => [x, i]).filter(([x]) => x.f === k);
+  return `<section class="fam" data-f="${k}"><span class="idx">${String(n + 1).padStart(2, "0")}</span><div>
+    <div class="fam-head"><h2>${nombre}</h2><span class="count">${xs.length}</span></div>
+    <p class="sec">${sec}</p><div class="grid">${xs.map(([x, i]) => tarjeta(x, i)).join("")}</div></div></section>`;
+}).join("");
+
+const chips = document.getElementById("chips");
+chips.innerHTML = `<button class="chip" aria-pressed="true" data-f="">Todo<span class="n">${F.length}</span></button>` +
+  FAM.map(([k, nombre]) => `<button class="chip" aria-pressed="false" data-f="${k}">${nombre}<span class="n">${F.filter(x => x.f === k).length}</span></button>`).join("");
+
+let fam = "", q = "";
+function filtrar() {
+  let total = 0;
+  document.querySelectorAll("section.fam").forEach(s => {
+    let vis = 0;
+    s.querySelectorAll(".card").forEach(c => {
+      const ok = (!fam || c.dataset.f === fam) && (!q || c.dataset.txt.includes(q));
+      c.hidden = !ok; vis += ok;
+    });
+    s.hidden = !vis; total += vis;
+  });
+  document.getElementById("vacio").hidden = total > 0;
+}
+chips.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  fam = b.dataset.f;
+  chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+  filtrar();
+});
+document.getElementById("q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); filtrar(); });
+
+// Ficha: un <dialog> nativo (Esc cierra, el foco vuelve solo). #p-<id> en la URL la abre directo.
+const dlg = document.getElementById("ficha");
+function abrir(i) {
+  const x = F[i];
+  dlg.innerHTML = `<div class="ficha-thumb">${svg(x.t)}</div><div class="ficha">
+    <p class="eyebrow">${esc(famNombre(x.f))}${x.probado ? "" : ' · <span class="tag borrador">borrador</span>'}</p>
+    <h2 id="ficha-titulo">${esc(x.n)}</h2><p class="para">${esc(x.para)}</p>
+    <div class="prompt"><div class="prompt-head"><span>El prompt</span><button class="copy" type="button" data-i="${i}">Copiar prompt</button><button class="copy" type="button" data-i="${i}" data-con>Copiar con estilo</button></div><p>${vars(x.p)}</p></div>
+    <div class="cols"><div><h4>De qué está hecho</h4><ul>${x.piezas.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>
+      <div><h4>No lo uses si…</h4><p>${esc(x.no)}</p></div></div>
+    <div class="ficha-pie">${x.ej ? `<a href="${x.ej}">Nuestro ejemplo (Luciérnagas)</a>` : ""}<a href="${ORIG + x.orig}">Ejemplo original ↗</a><a href="#p-${x.t}">Enlace a esta ficha</a>
+      <button class="cerrar" type="button">Cerrar</button></div></div>`;
+  if (!dlg.open) dlg.showModal();
+  history.replaceState(null, "", "#p-" + x.t);
+}
+main.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) abrir(+c.dataset.i); });
+async function copiar(b, texto, p) {
+  const antes = b.textContent;
+  try { await navigator.clipboard.writeText(texto); }
+  catch { // file:// sin permiso de portapapeles: seleccionar el texto para copiarlo a mano
+    const r = document.createRange(); r.selectNodeContents(p);
+    getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Ctrl+C"; return;
+  }
+  b.textContent = "Copiado"; b.classList.add("ok");
+  setTimeout(() => { b.textContent = antes; b.classList.remove("ok"); }, 1500);
+}
+dlg.addEventListener("click", e => {
+  if (e.target === dlg || e.target.closest(".cerrar")) return dlg.close();
+  const b = e.target.closest(".copy"); if (!b) return;
+  const x = F[b.dataset.i];
+  copiar(b, "con" in b.dataset ? x.p + "\n\n" + ESTILO : x.p, dlg.querySelector(".prompt p"));
+});
+document.querySelector("[data-estilo]").addEventListener("click", e => copiar(e.currentTarget, ESTILO, document.getElementById("estilo")));
+document.getElementById("estilo").innerHTML = vars(ESTILO);
+dlg.addEventListener("close", () => history.replaceState(null, "", location.pathname));
+const deep = F.findIndex(x => "#p-" + x.t === location.hash);
+if (deep >= 0) abrir(deep);
+</script>
+<script src="../docs/assets/app.js"></script>
+</body>
+</html>

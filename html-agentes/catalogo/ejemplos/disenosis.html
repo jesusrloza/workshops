@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · referencia del sistema de diseño</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --panel: #f2efeb; --texto: #1c1917; --suave: #57534e; --linea: #d6d3d1;
+    --acento: #a21caf; --bien: #15803d; --fallo: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #151311; --panel: #1f1c19; --texto: #ece8e3; --suave: #a8a29e; --linea: #3d3834;
+      --acento: #e879f9; --bien: #4ade80; --fallo: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 70ch; margin: 0 auto; padding: 64px 24px 96px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.25rem; margin: 8px 0 16px; }
+  h2 { font-size: 1.5rem; margin: 72px 0 16px; padding-top: 24px; border-top: 1.5px solid var(--linea); }
+  h3 { font-size: 1.15rem; margin: 40px 0 12px; }
+  p, ul { margin: 0 0 16px; }
+  a { color: var(--acento); }
+  .etiqueta { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+  .acento { color: var(--acento); }
+  .bien { color: var(--bien); }
+  .fallo { color: var(--fallo); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .875em; }
+  code { overflow-wrap: anywhere; }
+  pre {
+    margin: 0 0 16px; padding: 16px 18px; background: var(--panel); border: 1.5px solid var(--linea); border-radius: 12px;
+    white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; line-height: 1.55;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: .9375rem; }
+  th { text-align: left; font: 12px/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); font-weight: 400; }
+  th, td { padding: 10px 8px 10px 0; border-bottom: 1.5px solid var(--linea); vertical-align: top; }
+  td code { white-space: normal; }
+  .muestra { display: inline-block; width: 1.5em; height: 1.5em; border-radius: 10px; border: 1.5px solid var(--linea); vertical-align: middle; }
+  .aviso { border: 1.5px solid var(--acento); border-radius: 12px; padding: 14px 18px; margin: 0 0 16px; }
+  .aviso > .etiqueta { color: var(--acento); display: block; margin-bottom: 4px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 0 0 16px; }
+  figure { margin: 0; border: 1.5px solid var(--linea); border-radius: 12px; padding: 12px; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 10px; font-size: .875rem; line-height: 1.5; }
+  .diagrama { color: var(--texto); }
+  .barra { display: block; height: 12px; background: var(--acento); border-radius: 10px; }
+  .copiar { float: right; margin: -4px 0 8px 12px; font: 12px/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em;
+    background: transparent; color: var(--acento); border: 1.5px solid var(--acento); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  .copiar:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .pulso { animation: pulso 1885ms ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes pulso { 50% { transform: scale(.43); } }
+  @media (prefers-reduced-motion: reduce) { .pulso { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<p class="etiqueta">Referencia · fuente: public/index.html + src/motor.ts</p>
+<h1>Luciérnagas: sistema de diseño</h1>
+<p>Inventario de lo que la interfaz usa hoy: colores, tipos, espacios, radios, sombras y componentes. Cada valor indica su línea de origen.</p>
+
+<div class="aviso">
+  <span class="etiqueta">Estado</span>
+  <strong>Ningún valor está definido como token.</strong> En <code>public/index.html</code> no hay ni una variable CSS: todo son literales, y el canvas repite en JavaScript colores que también aparecen en el CSS. Las columnas «Token propuesto» y la sección <a href="#tokens">Tokens propuestos</a> sugieren nombres; ninguno existe todavía.
+</div>
+
+<!-- ───────────────────────── Colores ───────────────────────── -->
+<h2 id="colores">Colores</h2>
+<p>Tema único oscuro (<code>color-scheme: dark</code>, línea 8). La interfaz no tiene modo claro.</p>
+
+<table>
+  <thead><tr><th></th><th>Valor</th><th>Uso · origen</th><th>Token propuesto</th></tr></thead>
+  <tbody>
+    <tr><td><span class="muestra" style="background:#05070d"></span></td><td><code>#05070d</code></td><td>Fondo de página y borde exterior del degradado del prado · index.html:9, :11</td><td><code>--lu-fondo</code></td></tr>
+    <tr><td><span class="muestra" style="background:#0f2a1a"></span></td><td><code>#0f2a1a</code></td><td>Centro del degradado del prado (pasto) · :11</td><td><code>--lu-prado</code></td></tr>
+    <tr><td><span class="muestra" style="background:#e5e7eb"></span></td><td><code>#e5e7eb</code></td><td>Texto principal y nombres en el canvas · :9, :46</td><td><code>--lu-texto</code></td></tr>
+    <tr><td><span class="muestra" style="background:#9ca3af"></span></td><td><code>#9ca3af</code></td><td>Texto secundario (pista de controles) · :13</td><td><code>--lu-texto-suave</code></td></tr>
+    <tr><td><span class="muestra" style="background:#1f2937"></span></td><td><code>#1f2937</code></td><td>Contorno de 1 px del prado · :11</td><td><code>--lu-borde</code></td></tr>
+    <tr><td><span class="muestra" style="background:#fef9c3"></span></td><td><code>#fef9c3</code></td><td>Relleno de las luces · :40</td><td><code>--lu-luz</code></td></tr>
+    <tr><td><span class="muestra" style="background:#fef08a"></span></td><td><code>#fef08a</code></td><td>Halo de las luces · :40</td><td><code>--lu-luz-halo</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Paleta de jugadores</h3>
+<p>Definida en <code>src/motor.ts:7</code> como arreglo <code>COLORES</code>; el servidor asigna <code>COLORES[n % 8]</code> por orden de llegada. Es lo más parecido a un token que tiene el proyecto, pero vive en el servidor. Del noveno jugador en adelante, los colores se repiten.</p>
+<table>
+  <thead><tr><th></th><th>#</th><th>Valor</th><th>Token propuesto</th></tr></thead>
+  <tbody>
+    <tr><td><span class="muestra" style="background:#facc15"></span></td><td>1</td><td><code>#facc15</code></td><td><code>--lu-jugador-1</code></td></tr>
+    <tr><td><span class="muestra" style="background:#4ade80"></span></td><td>2</td><td><code>#4ade80</code></td><td><code>--lu-jugador-2</code></td></tr>
+    <tr><td><span class="muestra" style="background:#38bdf8"></span></td><td>3</td><td><code>#38bdf8</code></td><td><code>--lu-jugador-3</code></td></tr>
+    <tr><td><span class="muestra" style="background:#f472b6"></span></td><td>4</td><td><code>#f472b6</code></td><td><code>--lu-jugador-4</code></td></tr>
+    <tr><td><span class="muestra" style="background:#fb923c"></span></td><td>5</td><td><code>#fb923c</code></td><td><code>--lu-jugador-5</code></td></tr>
+    <tr><td><span class="muestra" style="background:#a78bfa"></span></td><td>6</td><td><code>#a78bfa</code></td><td><code>--lu-jugador-6</code></td></tr>
+    <tr><td><span class="muestra" style="background:#2dd4bf"></span></td><td>7</td><td><code>#2dd4bf</code></td><td><code>--lu-jugador-7</code></td></tr>
+    <tr><td><span class="muestra" style="background:#f87171"></span></td><td>8</td><td><code>#f87171</code></td><td><code>--lu-jugador-8</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ───────────────────────── Tipografía ───────────────────────── -->
+<h2 id="tipografia">Escala tipográfica</h2>
+<p>Una sola familia: <code>system-ui, sans-serif</code> (index.html:9). El interlineado es 1.4 para todo el HTML; el canvas no tiene interlineado.</p>
+<table>
+  <thead><tr><th>Rol</th><th>Tamaño / interlineado / peso</th><th>Origen</th><th>Token propuesto</th></tr></thead>
+  <tbody>
+    <tr><td>Título <code>h1</code></td><td><code>20px / 1.4 (28px) / 700</code></td><td>:13; peso por defecto del navegador para <code>h1</code></td><td><code>--lu-tipo-titulo</code></td></tr>
+    <tr><td>Texto base, marcador</td><td><code>15px / 1.4 (21px) / 400</code></td><td>:9; <code>ol</code> hereda</td><td><code>--lu-tipo-base</code></td></tr>
+    <tr><td>Pista <code>small</code></td><td><code>≈12,5px / 1.4 / 400</code></td><td>sin tamaño explícito: <code>smaller</code> del navegador <span class="acento">(no definido)</span></td><td><code>--lu-tipo-pista: 12.5px</code></td></tr>
+    <tr><td>Nombre en canvas</td><td><code>12px / — / 400</code></td><td>:46 <code>"12px system-ui"</code>, sin <code>sans-serif</code> de respaldo</td><td><code>--lu-tipo-etiqueta</code></td></tr>
+    <tr><td>Nombre propio en canvas</td><td><code>12px / — / 700</code></td><td>:46 cuando <code>j.id === yo</code></td><td>mismo token, peso 700</td></tr>
+  </tbody>
+</table>
+
+<!-- ───────────────────────── Espaciado ───────────────────────── -->
+<h2 id="espaciado">Espaciado</h2>
+<p>Tres valores en el CSS y dos distancias dentro del canvas. No hay una escala: <code>12</code>, <code>16</code> y <code>20</code> aparecen sueltos.</p>
+<table>
+  <thead><tr><th>Valor</th><th></th><th>Uso · origen</th><th>Token propuesto</th></tr></thead>
+  <tbody>
+    <tr><td><code>12px</code></td><td style="width:30%"><span class="barra" style="width:36px"></span></td><td><code>gap</code> de <code>main</code> y de <code>header</code> · :10, :12</td><td><code>--lu-espacio-2</code></td></tr>
+    <tr><td><code>16px</code></td><td><span class="barra" style="width:48px"></span></td><td><code>padding</code> de <code>main</code> · :10</td><td><code>--lu-espacio-3</code></td></tr>
+    <tr><td><code>20px</code></td><td><span class="barra" style="width:60px"></span></td><td>sangría del marcador (<code>padding-left</code>) · :14</td><td><code>--lu-espacio-4</code></td></tr>
+    <tr><td><code>18px</code></td><td><span class="barra" style="width:54px"></span></td><td>canvas: nombre sobre el centro de la luciérnaga (<code>RADIO + 6</code>) · :47</td><td>derivar de <code>RADIO</code></td></tr>
+  </tbody>
+</table>
+<p>Propuesta de escala en pasos de 4: <code>--lu-espacio-1: 8px</code>, <code>-2: 12px</code>, <code>-3: 16px</code>, <code>-4: 20px</code>. El <code>8px</code> no se usa hoy; es el paso que falta para separaciones internas.</p>
+
+<h3>Maqueta</h3>
+<figure>
+  <svg class="diagrama" viewBox="0 0 640 400" role="img" aria-label="Maqueta: main con 16 px de relleno; dentro, header, canvas y marcador separados por 12 px">
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="20" y="20" width="600" height="360" rx="12"/>
+      <rect x="60" y="50" width="520" height="40" rx="10" stroke-dasharray="4 4"/>
+      <rect x="60" y="110" width="520" height="170" rx="14"/>
+      <rect x="60" y="300" width="520" height="50" rx="10" stroke-dasharray="4 4"/>
+    </g>
+    <g font-family="ui-monospace, monospace" font-size="13" fill="currentColor">
+      <text x="76" y="75">h1 · Luciérnagas</text>
+      <text x="564" y="75" text-anchor="end">small · pista</text>
+      <text x="320" y="190" text-anchor="middle">canvas#prado · 800 × 500</text>
+      <text x="320" y="212" text-anchor="middle">radio 14 · proporción 8 / 5</text>
+      <text x="76" y="330">ol · 2 columnas</text>
+      <text x="336" y="330">1. ana · 7</text>
+      <text x="40" y="205" text-anchor="middle">16</text>
+      <text x="600" y="105" text-anchor="middle">12</text>
+      <text x="600" y="295" text-anchor="middle">12</text>
+    </g>
+  </svg>
+  <figcaption>Columna centrada en la ventana (<code>display: grid; place-items: center</code>). El canvas ocupa <code>min(800px, 100%)</code>; el <code>header</code> pasa a dos líneas cuando no cabe (<code>flex-wrap</code>).</figcaption>
+</figure>
+
+<!-- ───────────────────────── Radios y sombras ───────────────────────── -->
+<h2 id="radios">Radios y sombras</h2>
+<table>
+  <thead><tr><th>Tipo</th><th>Valor</th><th>Uso · origen</th><th>Token propuesto</th></tr></thead>
+  <tbody>
+    <tr><td>Radio</td><td><code>14px</code></td><td>esquinas del prado · :11 (único radio CSS)</td><td><code>--lu-radio</code></td></tr>
+    <tr><td>Radio (canvas)</td><td><code>12</code></td><td>círculo de la luciérnaga · :45 escrito a mano; <code>RADIO</code> en motor.ts:4 vale lo mismo</td><td>usar <code>RADIO</code></td></tr>
+    <tr><td>Radio (canvas)</td><td><code>3 ± 1,2</code></td><td>círculo de la luz, pulsante · :41</td><td><code>--lu-luz-radio</code></td></tr>
+    <tr><td>Contorno</td><td><code>box-shadow: 0 0 0 1px #1f2937</code></td><td>sombra usada como borde del prado · :11</td><td><code>--lu-anillo</code></td></tr>
+    <tr><td>Halo (canvas)</td><td><code>shadowBlur 12</code>, <code>#fef08a</code></td><td>luces · :40</td><td><code>--lu-halo-luz</code></td></tr>
+    <tr><td>Halo (canvas)</td><td><code>shadowBlur 28</code>, color del jugador</td><td>luciérnagas · :44</td><td><code>--lu-halo-jugador</code></td></tr>
+    <tr><td>Degradado</td><td><code>radial-gradient(ellipse at 50% 120%, #0f2a1a, #05070d 70%)</code></td><td>fondo del prado · :11</td><td><code>--lu-prado-fondo</code></td></tr>
+  </tbody>
+</table>
+<p>El degradado nace por debajo del borde inferior (<code>120%</code>): el pasto brilla desde abajo y a partir del 70 % el fondo es negro.</p>
+
+<!-- ───────────────────────── Movimiento ───────────────────────── -->
+<h2 id="movimiento">Movimiento</h2>
+<p>Una sola animación: el radio de cada luz oscila con <code>3 + sin(t + id) × 1.2</code>, con <code>t = ms / 300</code>. El periodo es de unos <strong>1885 ms</strong> y cada luz va desfasada según su <code>id</code>.</p>
+<p class="fallo">No respeta <code>prefers-reduced-motion</code>.</p>
+<p>Propuesta: si <code>matchMedia("(prefers-reduced-motion: reduce)").matches</code>, dibujar las luces con radio fijo de 3.</p>
+
+<!-- ───────────────────────── Componentes ───────────────────────── -->
+<h2 id="componentes">Componentes y estados</h2>
+<p>Muestras al doble de escala, sobre <code>#05070d</code>. El halo de <code>shadowBlur</code> se dibuja como un círculo translúcido. Esta referencia no usa sombras.</p>
+
+<h3>Luciérnaga (jugador)</h3>
+<div class="rejilla">
+  <figure>
+    <svg viewBox="0 0 160 130" role="img" aria-label="Luciérnaga de otro jugador: círculo amarillo con el nombre ana encima en peso normal">
+      <rect width="160" height="130" rx="10" fill="#05070d"/>
+      <circle cx="80" cy="82" r="34" fill="#facc15" opacity=".18"/>
+      <circle cx="80" cy="82" r="24" fill="#facc15"/>
+      <text x="80" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#e5e7eb">ana</text>
+    </svg>
+    <figcaption><span class="etiqueta">Otro jugador</span><br>r 12, nombre a 12 px y peso 400, a 18 px sobre el centro</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 160 130" role="img" aria-label="Tu luciérnaga: círculo azul con el nombre yo encima en negrita">
+      <rect width="160" height="130" rx="10" fill="#05070d"/>
+      <circle cx="80" cy="82" r="34" fill="#38bdf8" opacity=".18"/>
+      <circle cx="80" cy="82" r="24" fill="#38bdf8"/>
+      <text x="80" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#e5e7eb">yo</text>
+    </svg>
+    <figcaption><span class="etiqueta">Propia</span><br>la única diferencia es el nombre en 700</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 160 130" role="img" aria-label="Dos luciérnagas del mismo color, indistinguibles salvo por el nombre">
+      <rect width="160" height="130" rx="10" fill="#05070d"/>
+      <circle cx="48" cy="82" r="24" fill="#facc15"/>
+      <circle cx="112" cy="82" r="24" fill="#facc15"/>
+      <text x="48" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" fill="#e5e7eb">ana</text>
+      <text x="112" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" fill="#e5e7eb">luz</text>
+    </svg>
+    <figcaption><span class="etiqueta acento">Sin definir</span><br>jugador 9 o más: repite el color del jugador 1</figcaption>
+  </figure>
+</div>
+<p>Sin definir: cómo se ve una luciérnaga al chocar o al recoger una luz, y qué pasa con dos nombres encimados. Propuesta: un destello de 150 ms del halo al recoger una luz, que se omite con movimiento reducido.</p>
+
+<h3>Luz</h3>
+<div class="rejilla">
+  <figure>
+    <svg viewBox="0 0 160 100" role="img" aria-label="Luz en su radio mínimo, medio y máximo">
+      <rect width="160" height="100" rx="10" fill="#05070d"/>
+      <circle cx="40" cy="50" r="3.6" fill="#fef9c3"/>
+      <circle cx="80" cy="50" r="6" fill="#fef9c3"/>
+      <circle cx="120" cy="50" r="8.4" fill="#fef9c3"/>
+    </svg>
+    <figcaption><span class="etiqueta">Rango</span><br>r 1,8 · 3 · 4,2</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 160 100" role="img" aria-label="Luz pulsando; queda quieta si el sistema pide movimiento reducido">
+      <rect width="160" height="100" rx="10" fill="#05070d"/>
+      <circle cx="80" cy="50" r="16" fill="#fef08a" opacity=".18"/>
+      <circle class="pulso" cx="80" cy="50" r="8.4" fill="#fef9c3"/>
+    </svg>
+    <figcaption><span class="etiqueta">Pulso</span><br>≈1885 ms, halo <code>#fef08a</code> con blur 12</figcaption>
+  </figure>
+</div>
+
+<h3>Prado (canvas)</h3>
+<table>
+  <thead><tr><th>Estado</th><th>Cómo se ve hoy</th></tr></thead>
+  <tbody>
+    <tr><td>Jugando</td><td>Degradado, luces y luciérnagas; se redibuja con cada mensaje del servidor (tick de 50 ms).</td></tr>
+    <tr><td>Conectando</td><td class="acento">No definido: el prado se queda vacío hasta el primer mensaje.</td></tr>
+    <tr><td>Desconectado</td><td class="acento">No definido: el último fotograma se queda congelado y nada avisa del corte.</td></tr>
+    <tr><td>Foco</td><td class="acento">No definido: el teclado se escucha en <code>window</code> y el canvas no puede recibir foco.</td></tr>
+  </tbody>
+</table>
+<p>Propuesta: un texto en <code>--lu-texto-suave</code> centrado sobre el prado («Conectando…», «Sin conexión») y un token <code>--lu-estado-fallo</code> para el aviso de corte.</p>
+
+<h3>Encabezado</h3>
+<p><code>header</code> en flex, con <code>space-between</code>, alineado por la línea base y <code>gap</code> de 12. Contiene el <code>h1</code> (20 / 700) y la pista <code>small</code> (≈12,5, <code>#9ca3af</code>). Su único estado es el ajuste: con poco ancho, la pista baja a otra línea.</p>
+
+<h3>Marcador</h3>
+<table>
+  <thead><tr><th>Estado</th><th>Cómo se ve hoy</th></tr></thead>
+  <tbody>
+    <tr><td>Con jugadores</td><td><code>ol</code> en 2 columnas, orden por puntos descendente, formato <code>nombre · puntos</code>, 15 / 1.4. Anuncia cambios con <code>aria-live="polite"</code>.</td></tr>
+    <tr><td>Jugador propio</td><td class="acento">No definido: no se destaca, a diferencia del canvas, que lo pone en negrita.</td></tr>
+    <tr><td>Vacío</td><td class="acento">No definido: la lista no se ve.</td></tr>
+    <tr><td>Empate</td><td>El orden depende de cómo llegan los datos del servidor; no se marca de ninguna forma.</td></tr>
+  </tbody>
+</table>
+<p>Propuesta: el jugador propio en 700, igual que en el canvas, y un punto de su color delante del nombre para unir lista y prado.</p>
+
+<!-- ───────────────────────── Tokens propuestos ───────────────────────── -->
+<h2 id="tokens">Tokens propuestos</h2>
+<p>Los valores son los de hoy, solo con nombre. Si se aplican así, la interfaz se ve igual. El canvas puede leerlos con <code>getComputedStyle(document.documentElement).getPropertyValue("--lu-texto")</code>.</p>
+<pre id="css-tokens"><button class="copiar" type="button" data-copiar="css-tokens">Copiar</button>:root {
+  color-scheme: dark;
+  /* color */
+  --lu-fondo: #05070d;
+  --lu-prado: #0f2a1a;
+  --lu-texto: #e5e7eb;
+  --lu-texto-suave: #9ca3af;
+  --lu-borde: #1f2937;
+  --lu-luz: #fef9c3;
+  --lu-luz-halo: #fef08a;
+  --lu-jugador-1: #facc15; --lu-jugador-2: #4ade80;
+  --lu-jugador-3: #38bdf8; --lu-jugador-4: #f472b6;
+  --lu-jugador-5: #fb923c; --lu-jugador-6: #a78bfa;
+  --lu-jugador-7: #2dd4bf; --lu-jugador-8: #f87171;
+  /* tipo */
+  --lu-fuente: system-ui, sans-serif;
+  --lu-interlineado: 1.4;
+  --lu-tipo-titulo: 20px;     /* peso 700 */
+  --lu-tipo-base: 15px;       /* peso 400 */
+  --lu-tipo-pista: 12.5px;    /* hoy: small del navegador */
+  --lu-tipo-etiqueta: 12px;   /* canvas; 700 si es propia */
+  /* espacio */
+  --lu-espacio-1: 8px;        /* nuevo, sin uso aún */
+  --lu-espacio-2: 12px;
+  --lu-espacio-3: 16px;
+  --lu-espacio-4: 20px;
+  /* forma */
+  --lu-radio: 14px;
+  --lu-anillo: 0 0 0 1px var(--lu-borde);
+  --lu-prado-fondo: radial-gradient(ellipse at 50% 120%, var(--lu-prado), var(--lu-fondo) 70%);
+  /* canvas (sin unidad: píxeles del canvas) */
+  --lu-halo-luz: 12;
+  --lu-halo-jugador: 28;
+  --lu-luz-radio: 3;          /* ± 1.2, periodo ≈1885 ms */
+}</pre>
+
+<!-- ───────────────────────── Para prompts ───────────────────────── -->
+<h2 id="prompt">Bloque para prompts</h2>
+<p>Resumen en texto plano para pegar como contexto.</p>
+<pre id="bloque-prompt"><button class="copiar" type="button" data-copiar="bloque-prompt">Copiar</button>Sistema de diseño de Luciérnagas (juego multijugador en canvas, tema oscuro único).
+Fuente: public/index.html y src/motor.ts. Hoy no hay tokens: todo son literales.
+
+COLOR
+fondo #05070d · pasto #0f2a1a · texto #e5e7eb · texto suave #9ca3af · borde #1f2937
+luz #fef9c3 con halo #fef08a
+jugadores (por orden de llegada, se repiten tras 8): #facc15 #4ade80 #38bdf8 #f472b6 #fb923c #a78bfa #2dd4bf #f87171
+
+TIPO (system-ui, sans-serif; interlineado 1.4)
+título 20px/700 · base 15px/400 · pista ≈12.5px/400 (small del navegador) · nombre en canvas 12px/400, 700 si es el jugador propio
+
+ESPACIO
+12px (gaps) · 16px (relleno de main) · 20px (sangría del marcador) · nombre a 18px sobre el centro del jugador
+
+FORMA
+radio del prado 14px · contorno = box-shadow 0 0 0 1px #1f2937
+prado = radial-gradient(ellipse at 50% 120%, #0f2a1a, #05070d 70%)
+jugador: círculo r 12 (RADIO) con halo shadowBlur 28 de su color
+luz: círculo r 3 ± 1.2 que pulsa (≈1885 ms) con halo shadowBlur 12
+
+COMPONENTES
+encabezado (h1 + pista, flex, se ajusta) · prado (canvas 800×500, 8/5, ancho min(800px,100%)) · marcador (ol, 2 columnas, "nombre · puntos", aria-live polite)
+
+SIN DEFINIR
+estados conectando/desconectado del prado · foco del canvas · marcador vacío · jugador propio en el marcador · prefers-reduced-motion para el pulso · color del jugador 9 en adelante</pre>
+
+<p class="etiqueta" style="margin-top:48px">Generado el 18 de diciembre de 2026 a partir del commit 23e5356</p>
+</main>
+<script>
+  for (const b of document.querySelectorAll(".copiar")) {
+    b.addEventListener("click", async () => {
+      const pre = document.getElementById(b.dataset.copiar);
+      const texto = [...pre.childNodes].filter((n) => n !== b).map((n) => n.textContent).join("");
+      try { await navigator.clipboard.writeText(texto); b.textContent = "Copiado"; }
+      catch { b.textContent = "Selecciona y copia"; }
+      setTimeout(() => (b.textContent = "Copiar"), 1800);
+    });
+  }
+</script>
+</body>
+</html>

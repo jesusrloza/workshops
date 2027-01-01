@@ -1,0 +1,10 @@
+# 03 · Misma app, otra base: Python 3.13 sobre Debian 13 (trixie), fijada por digest.
+# Sigue corriendo como root y copiando todo el contexto: eso se arregla en el 04.
+# python:3.13-slim (la lista multiarquitectura, revisada el 18-12-2026)
+FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+LABEL org.opencontainers.image.title="sc-app" lab="seguridad-contenedores"
+WORKDIR /app
+COPY . .
+RUN pip install --no-cache-dir -r requirements.txt && rm -f .env
+EXPOSE 5000
+CMD ["gunicorn", "--bind", "[::]:5000", "--workers", "2", "app:app"]

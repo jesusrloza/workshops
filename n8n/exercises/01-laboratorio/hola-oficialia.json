@@ -1,0 +1,35 @@
+{
+  "id": "HolaOficialia001",
+  "name": "Hola, oficialía",
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0001-4000-8000-000000000001",
+      "name": "Al pulsar Ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "c1a5e0b2-0001-4000-8000-000000000002",
+      "name": "Datos del aviso",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "dependencia", "type": "string", "value": "Dirección de Trámites de Villa Ejemplo" },
+            { "id": "a2", "name": "mensaje", "type": "string", "value": "La oficialía de partes está abierta" },
+            { "id": "a3", "name": "fecha", "type": "string", "value": "={{ $now.toFormat('yyyy-MM-dd') }}" }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Al pulsar Ejecutar": { "main": [[{ "node": "Datos del aviso", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

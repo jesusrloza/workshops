@@ -1,0 +1,5 @@
+# ❌ Versiones viejas a propósito (2022): tienen vulnerabilidades conocidas.
+flask==2.2.2
+werkzeug==2.2.2
+gunicorn==20.1.0
+redis==4.3.4

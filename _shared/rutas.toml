@@ -1,0 +1,24 @@
+# Secciones de la portada (python3 _shared/build-index.py).
+# base: talleres que sirven de punto de partida a varios (van arriba).
+# [[ruta]]: talleres que se hacen en orden. Cada paso es la carpeta de un taller;
+#   si no existe la carpeta, sale como «próximamente».
+# Los talleres que no están en base ni en ninguna ruta salen en «Otros talleres».
+# Las rutas completas, con los talleres futuros, están en docs/ROADMAP.md («Rutas sugeridas»).
+
+base = ["podman", "html-agentes"]
+
+[[ruta]]
+name = "Redes y ciberseguridad"
+steps = ["redes-linux", "seguridad-redes", "FortiGate + FortiAnalyzer"]
+
+[[ruta]]
+name = "Programación: la serie de Rust"
+steps = ["rust", "Rust en producción", "Rust e IA"]
+
+[[ruta]]
+name = "Contenedores"
+steps = ["seguridad-contenedores", "Observabilidad de contenedores", "Kubernetes local"]
+
+[[ruta]]
+name = "Ingeniería con agentes"
+steps = ["ingenieria-agentes", "fabrica", "Decidir y hacer cumplir: arquitectura, lenguaje y costo", "Explicar y colaborar"]

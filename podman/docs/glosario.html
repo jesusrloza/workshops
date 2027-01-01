@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glosario · Podman Lab</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-container " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z"/><path d="M10 21.9V14L2.1 9.1"/><path d="m10 14 11.9-6.9"/><path d="M14 19.8v-8.1"/><path d="M18 17.5V9.4"/></svg></span> Podman Lab</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos: lo que necesitas saber antes de empezar</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="00b-shell.html" data-slug="00b-shell"><span class="nav-num">00b</span><span class="nav-title">Shell mínima para este taller</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Fundamentos</p><ul><li><a href="01-alpine-interactivo.html" data-slug="01-alpine-interactivo"><span class="nav-num">01</span><span class="nav-title">Alpine interactivo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-ciclo-de-vida.html" data-slug="02-ciclo-de-vida"><span class="nav-num">02</span><span class="nav-title">Ciclo de vida de un contenedor</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="03-imagenes.html" data-slug="03-imagenes"><span class="nav-num">03</span><span class="nav-title">Imágenes: buscar, etiquetar, inspeccionar, exportar</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Datos, red e imágenes propias</p><ul><li><a href="04-puertos-web.html" data-slug="04-puertos-web"><span class="nav-num">04</span><span class="nav-title">Puertos: tu primer servidor web</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-volumenes.html" data-slug="05-volumenes"><span class="nav-num">05</span><span class="nav-title">Volúmenes y persistencia de datos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-containerfile.html" data-slug="06-containerfile"><span class="nav-num">06</span><span class="nav-title">Containerfile: construye tu propia imagen</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-redes.html" data-slug="07-redes"><span class="nav-num">07</span><span class="nav-title">Redes: contenedores que se hablan por nombre</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Lo que hace único a Podman</p><ul><li><a href="08-pods.html" data-slug="08-pods"><span class="nav-num">08</span><span class="nav-title">Pods: varios contenedores, un mismo &quot;localhost&quot;</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-kube-yaml.html" data-slug="09-kube-yaml"><span class="nav-num">09</span><span class="nav-title">Kube YAML: de Podman a Kubernetes (y de vuelta)</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="10-compose.html" data-slug="10-compose"><span class="nav-num">10</span><span class="nav-title">Compose: todo el stack en un archivo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="11-quadlet-systemd.html" data-slug="11-quadlet-systemd"><span class="nav-num">11</span><span class="nav-title">Quadlet: contenedores como servicios de systemd</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Gradúate</p><ul><li><a href="12-reto-final.html" data-slug="12-reto-final"><span class="nav-num">12</span><span class="nav-title">Reto final: de cero a servicio en producción</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet de comandos Podman</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" aria-current="page" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Problemas frecuentes (troubleshooting)</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress"></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span> Glosario</h1>
+<aside class="callout note"><svg class="icon i-info c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><p>Los términos del taller en una o dos frases, con un enlace al sitio donde se ven en práctica. En la guía HTML, la <strong>primera vez</strong> que aparece uno en cada página está subrayado con puntos: pasa el ratón por encima, tócalo o pulsa Enter sobre él para ver la definición sin salir de la página.</p></aside>
+<h2 id="contenedores-e-imágenes">Contenedores e imágenes</h2>
+<h3 id="oci">OCI</h3>
+<p><em>Open Container Initiative</em>: el estándar de formato de imágenes y de runtimes que comparten Podman, Docker y Kubernetes. Por eso una imagen construida con uno funciona en los otros. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="registry">Registry</h3>
+<p><em>También:</em> <code>registries</code></p>
+<p>Servidor del que se descargan (<code>pull</code>) y al que se suben (<code>push</code>) imágenes: <code>docker.io</code>, <code>quay.io</code>, <code>ghcr.io</code>… Es la primera parte del nombre completo de una imagen. Ver <a href="03-imagenes.html">03 · Imágenes</a>.</p>
+<h3 id="tag">Tag</h3>
+<p><em>También:</em> <code>tags</code></p>
+<p>Etiqueta legible de una versión de una imagen (<code>3.22</code>, <code>latest</code>). Es <strong>móvil</strong>: quien publica la imagen puede apuntarla mañana a otro contenido. Ver <a href="03-imagenes.html">03, paso 2</a>.</p>
+<h3 id="digest">Digest</h3>
+<p><em>También:</em> <code>digests</code></p>
+<p>Hash del contenido de una imagen (<code>sha256:…</code>). Es <strong>inmutable</strong>: si cambia un solo byte, cambia el digest. Úsalo cuando necesites la misma imagen exacta siempre. Ver <a href="03-imagenes.html">03, paso 2</a>.</p>
+<h3 id="capa">Capa</h3>
+<p><em>También:</em> <code>capas</code></p>
+<p>Cada instrucción de un Containerfile que crea archivos (<code>RUN</code>, <code>COPY</code>, <code>ADD</code>) produce una capa; una imagen es una pila de capas de solo lectura, y las capas iguales se comparten entre imágenes. Ver <a href="03-imagenes.html">03, paso 3</a>.</p>
+<h3 id="containerfile">Containerfile</h3>
+<p><em>También:</em> <code>Dockerfile</code></p>
+<p>La receta para construir una imagen, con el mismo formato que un Dockerfile (Podman acepta los dos nombres). Ver <a href="06-containerfile.html">06 · Containerfile</a>.</p>
+<h3 id="contexto-de-build">Contexto de build</h3>
+<p>La carpeta que le pasas a <code>podman build</code>: <code>COPY</code> solo puede usar archivos de ahí, y <code>.containerignore</code> excluye lo que no debe entrar. Ver <a href="06-containerfile.html">06 · Containerfile</a>.</p>
+<h3 id="multi-stage">Multi-stage</h3>
+<p>Containerfile con varios <code>FROM</code>: una etapa instala o compila, y la etapa final copia solo el resultado. Así la imagen final no lleva compiladores ni herramientas de build. Ver <a href="06-containerfile.html">06, paso 4</a>.</p>
+<h3 id="healthcheck">Healthcheck</h3>
+<p><em>También:</em> <code>healthcheck</code>, <code>healthy</code></p>
+<p>Comando que Podman ejecuta cada cierto tiempo dentro del contenedor para saber si está <em>sano</em>: si sale con código 0, el contenedor está <code>healthy</code>. Ver <a href="05-volumenes.html">05, paso 4</a>.</p>
+<h2 id="procesos">Procesos</h2>
+<h3 id="pid-1">PID 1</h3>
+<p>El primer proceso de un contenedor. Es especial: el kernel no le aplica la acción por defecto de las señales, así que si no maneja <code>SIGTERM</code>, <code>podman stop</code> espera 10 s y acaba matándolo. <code>--init</code> pone delante un mini-init que sí lo hace. Ver <a href="02-ciclo-de-vida.html">02, paso 6</a>.</p>
+<h3 id="señal">Señal</h3>
+<p><em>También:</em> <code>señales</code>, <code>SIGTERM</code>, <code>SIGKILL</code></p>
+<p>Aviso que el sistema envía a un proceso. <code>SIGTERM</code> (15) = "termina, por favor", y el proceso puede ordenar sus cosas antes; <code>SIGKILL</code> (9) = muerte inmediata, no se puede ignorar. Ver <a href="02-ciclo-de-vida.html">02, paso 6</a>.</p>
+<h3 id="código-de-salida">Código de salida</h3>
+<p><em>También:</em> <code>códigos de salida</code>, <code>$?</code></p>
+<p>Número con el que termina un programa: <code>0</code> = todo bien, cualquier otro = algo falló. En la shell, <code>$?</code> guarda el del último comando. Si un proceso muere por una señal, el código es 128 + la señal (<code>137</code> = SIGKILL). Ver <a href="00b-shell.html">00b, paso 4</a>.</p>
+<h3 id="daemon">Daemon</h3>
+<p><em>También:</em> <code>daemonless</code></p>
+<p>Programa que corre siempre en segundo plano. Docker necesita uno (<code>dockerd</code>, como root); Podman no: cada comando lanza el contenedor y termina, por eso se dice que es <em>daemonless</em>. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h2 id="linux-y-rootless">Linux y rootless</h2>
+<h3 id="rootless">Rootless</h3>
+<p>Contenedores lanzados por un usuario normal, sin <code>sudo</code>. Si alguien escapa del contenedor, solo tiene los permisos de tu usuario, no los de root. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="namespace">Namespace</h3>
+<p><em>También:</em> <code>namespaces</code></p>
+<p>Mecanismo del kernel que aísla lo que ve un proceso: sus PIDs, su red, sus montajes, sus usuarios, su hostname. Un contenedor es, sobre todo, un proceso normal con namespaces propios. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="user-namespace">User namespace</h3>
+<p><em>También:</em> <code>user namespaces</code></p>
+<p>Namespace que traduce UIDs: dentro del contenedor eres <code>root</code> (UID 0) y fuera sigues siendo tu usuario. Es lo que hace posible el modo rootless. Ver <a href="05-volumenes.html">05, paso 7</a>.</p>
+<h3 id="cgroup">cgroup</h3>
+<p><em>También:</em> <code>cgroups</code>, <code>cgroups v2</code></p>
+<p>Mecanismo del kernel que limita los recursos (CPU, memoria, número de procesos) de un grupo de procesos. Lo usan <code>--memory</code>, <code>--cpus</code> y los <code>limits</code> del YAML de Kubernetes. Ver <a href="09-kube-yaml.html">09, paso 4</a>.</p>
+<h3 id="uid-gid">UID / GID</h3>
+<p><em>También:</em> <code>UIDs</code></p>
+<p>Número que identifica a un usuario (UID) o a un grupo (GID). Los dueños de los archivos se guardan como números, no como nombres; <code>id -u</code> te dice el tuyo. Ver <a href="05-volumenes.html">05, paso 7</a>.</p>
+<h3 id="subuid-subgid">subuid / subgid</h3>
+<p><em>También:</em> <code>subuids</code>, <code>/etc/subuid</code>, <code>/etc/subgid</code></p>
+<p>Rango de UIDs extra que tu usuario tiene reservado (en <code>/etc/subuid</code>). Rootless los usa para los usuarios del contenedor: el UID 1 de dentro es el primer subuid de fuera. Ver <a href="05-volumenes.html">05, paso 7</a>.</p>
+<h3 id="selinux">SELinux</h3>
+<p>Sistema de seguridad de Fedora y RHEL que etiqueta archivos y procesos. Por eso los bind mounts llevan <code>:Z</code>: re-etiqueta la carpeta para que el contenedor pueda leerla. En Ubuntu no hace nada. Ver <a href="04-puertos-web.html">04, paso 6</a>.</p>
+<h3 id="puerto-privilegiado">Puerto privilegiado</h3>
+<p><em>También:</em> <code>puertos privilegiados</code></p>
+<p>Puertos por debajo de 1024. Por defecto solo root puede escuchar en ellos, por eso en rootless usamos 8080 en vez de 80. Ver <a href="04-puertos-web.html">04, paso 5</a>.</p>
+<h3 id="tmpfs">tmpfs</h3>
+<p>Sistema de archivos que vive en la RAM: muy rápido, y se borra al parar el contenedor. Útil para archivos temporales. Ver los retos del <a href="05-volumenes.html">05</a>.</p>
+<h2 id="almacenamiento">Almacenamiento</h2>
+<h3 id="named-volume">Named volume</h3>
+<p><em>También:</em> <code>named volumes</code></p>
+<p>Volumen que gestiona Podman y que se identifica por su nombre (<code>lab-datos</code>). Sobrevive al borrar el contenedor y se puede montar en varios. Ver <a href="05-volumenes.html">05 · Volúmenes</a>.</p>
+<h3 id="bind-mount">Bind mount</h3>
+<p><em>También:</em> <code>bind mounts</code></p>
+<p>Montar una carpeta (o un archivo) <strong>de tu máquina</strong> dentro del contenedor: los cambios se ven a ambos lados al instante. Ver <a href="04-puertos-web.html">04, paso 6</a>.</p>
+<h2 id="redes">Redes</h2>
+<h3 id="dns">DNS</h3>
+<p>Sistema que traduce nombres a direcciones IP. En una red creada con <code>podman network create</code>, Podman da DNS: cada contenedor encuentra a los demás por su nombre. Ver <a href="07-redes.html">07 · Redes</a>.</p>
+<h3 id="cidr">CIDR</h3>
+<p><em>También:</em> <code>/24</code></p>
+<p>Forma de escribir una subred: <code>10.89.0.0/24</code> = las 256 direcciones de <code>10.89.0.0</code> a <code>10.89.0.255</code> (los primeros 24 bits son fijos y el resto varía). Ver <a href="07-redes.html">07 · Redes</a>.</p>
+<h3 id="gateway">Gateway</h3>
+<p>La dirección por la que una red sale hacia fuera; suele ser la <code>.1</code> de la subred. Ver <a href="07-redes.html">07 · Redes</a>.</p>
+<h3 id="0000">0.0.0.0</h3>
+<p>Escuchar en <code>0.0.0.0</code> = en <strong>todas</strong> las interfaces de la máquina, así que cualquiera en tu red puede conectarse. <code>127.0.0.1</code> (<em>localhost</em>) = solo desde la propia máquina. Ver <a href="04-puertos-web.html">04, paso 2</a>.</p>
+<h3 id="pasta">pasta</h3>
+<p>Componente que da red a los contenedores rootless y reenvía a ellos los puertos publicados en tu máquina. Ver <a href="04-puertos-web.html">04, paso 8</a>.</p>
+<h3 id="netavark">netavark</h3>
+<p>Componente de Podman que crea las redes de contenedores (puentes, IPs y DNS con <code>aardvark-dns</code>). Ver <a href="07-redes.html">07 · Redes</a>.</p>
+<h3 id="proxy-inverso">Proxy inverso</h3>
+<p>Servidor (como nginx) que recibe las peticiones y las reenvía a otro servicio que no está expuesto directamente. Ver los retos del <a href="10-compose.html">10</a>.</p>
+<h2 id="pods-kubernetes-y-systemd">Pods, Kubernetes y systemd</h2>
+<h3 id="pod">Pod</h3>
+<p><em>También:</em> <code>pods</code></p>
+<p>Grupo de contenedores que comparten red (se hablan por <code>localhost</code>), hostname e IPC, igual que en Kubernetes. Ver <a href="08-pods.html">08 · Pods</a>.</p>
+<h3 id="contenedor-infra">Contenedor infra</h3>
+<p><em>También:</em> <code>infra</code></p>
+<p>Contenedor mínimo y dormido que crea cada pod para "sostener" los namespaces compartidos y los puertos publicados. Ver <a href="08-pods.html">08 · Pods</a>.</p>
+<h3 id="configmap">ConfigMap</h3>
+<p>Objeto de Kubernetes con configuración (pares clave-valor) que se inyecta en los contenedores como variables de entorno o archivos. Ver <a href="09-kube-yaml.html">09 · Kube YAML</a>.</p>
+<h3 id="persistentvolumeclaim">PersistentVolumeClaim</h3>
+<p><em>También:</em> <code>PVC</code></p>
+<p>Petición de almacenamiento persistente en Kubernetes. <code>podman kube play</code> la convierte en un named volume. Ver <a href="09-kube-yaml.html">09 · Kube YAML</a>.</p>
+<h3 id="quadlet">Quadlet</h3>
+<p>Archivos <code>.container</code>, <code>.kube</code>, <code>.network</code>… en <code>~/.config/containers/systemd/</code> que Podman convierte en servicios de systemd. Ver <a href="11-quadlet-systemd.html">11 · Quadlet</a>.</p>
+<h3 id="unidad">Unidad</h3>
+<p><em>También:</em> <code>unidades</code></p>
+<p>Cada cosa que gestiona systemd (un servicio, un timer, un montaje…), descrita en un archivo <code>.service</code>, <code>.timer</code>… Con <code>--user</code> gestionas las unidades de tu usuario, sin root. Ver <a href="11-quadlet-systemd.html">11 · Quadlet</a>.</p>
+<h3 id="linger">Linger</h3>
+<p>Opción (<code>loginctl enable-linger</code>) que mantiene tus servicios de usuario corriendo aunque no tengas sesión abierta, y los arranca al encender la máquina. Ver <a href="11-quadlet-systemd.html">11, paso 6</a>.</p>
+<h2 id="herramientas-que-usa-el-taller">Herramientas que usa el taller</h2>
+<h3 id="redis">Redis</h3>
+<p>Base de datos clave-valor que vive en memoria y es muy rápida. La app del taller la usa para contar visitas. Ver <a href="07-redes.html">07 · Redes</a>.</p>
+<h3 id="nginx">nginx</h3>
+<p>Servidor web ligero. En el taller sirve HTML estático y, en los retos, hace de proxy inverso. Ver <a href="04-puertos-web.html">04 · Puertos</a>.</p>
+<h3 id="flask">Flask</h3>
+<p>Framework web mínimo de Python: la app del taller (<code>app.py</code>) está escrita con él. Ver <a href="06-containerfile.html">06 · Containerfile</a>.</p>
+<h3 id="gunicorn">gunicorn</h3>
+<p>Servidor que ejecuta apps web de Python en producción (Flask solo trae uno para desarrollo). Ver <a href="06-containerfile.html">06 · Containerfile</a>.</p>
+<h3 id="virtualenv">virtualenv</h3>
+<p><em>También:</em> <code>venv</code>, <code>/venv</code></p>
+<p>Carpeta aislada con un Python y sus paquetes, separada de los del sistema. En el 06 se crea en la etapa de build y se copia entera (<code>/venv</code>) a la imagen final. Ver <a href="06-containerfile.html">06, paso 4</a>.</p>
+<h3 id="yaml">YAML</h3>
+<p>Formato de texto para configuración basado en la <strong>indentación</strong> (con espacios, nunca tabuladores): <code>-</code> marca un elemento de lista y <code>---</code> separa documentos. Ver <a href="09-kube-yaml.html">09 · Kube YAML</a>.</p>
+<h2 id="shell">Shell</h2>
+<h3 id="tubería">Tubería</h3>
+<p><em>También:</em> <code>tuberías</code></p>
+<p><code>A | B</code>: la salida de A se convierte en la entrada de B. Ver <a href="00b-shell.html">00b, paso 3</a>.</p>
+<h3 id="variable-de-entorno">Variable de entorno</h3>
+<p><em>También:</em> <code>variables de entorno</code></p>
+<p>Valor con nombre que un programa recibe al arrancar (<code>HOME</code>, <code>PATH</code>…). Los contenedores no ven las de tu shell: se las pasas con <code>-e</code>. Ver <a href="00b-shell.html">00b, paso 5</a>.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#contenedores-e-imágenes">Contenedores e imágenes</a></li><li><a href="#procesos">Procesos</a></li><li><a href="#linux-y-rootless">Linux y rootless</a></li><li><a href="#almacenamiento">Almacenamiento</a></li><li><a href="#redes">Redes</a></li><li><a href="#pods-kubernetes-y-systemd">Pods, Kubernetes y systemd</a></li><li><a href="#herramientas-que-usa-el-taller">Herramientas que usa el taller</a></li><li><a href="#shell">Shell</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="cheatsheet.html"><small>← Anterior</small>Cheat sheet de comandos Podman</a><a class="next" href="troubleshooting.html"><small>Siguiente →</small>Problemas frecuentes (troubleshooting)</a></nav>
+    <p class="src">Fuente: <code>docs/md/glosario.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="podman";window.LAB_STEPS={"00-conceptos": 0, "00b-shell": 10, "01-alpine-interactivo": 10, "02-ciclo-de-vida": 9, "03-imagenes": 9, "04-puertos-web": 8, "05-volumenes": 9, "06-containerfile": 9, "07-redes": 7, "08-pods": 7, "09-kube-yaml": 7, "10-compose": 7, "11-quadlet-systemd": 9, "12-reto-final": 0, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

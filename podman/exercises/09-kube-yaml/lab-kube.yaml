@@ -1,0 +1,53 @@
+# Stack del lab escrito "a mano" en YAML de Kubernetes.
+# Podman lo entiende con:  podman kube play exercises/09-kube-yaml/lab-kube.yaml
+---
+# Un ConfigMap guarda configuración que los contenedores leen como variables de entorno.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-kube-config
+data:
+  APP_COLOR: "#0f766e"
+  REDIS_HOST: "127.0.0.1"
+---
+# Un PersistentVolumeClaim → en Podman se convierte en un named volume.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lab-kube-redis-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-kube
+  labels:
+    app: lab-kube
+spec:
+  restartPolicy: Always
+  containers:
+    - name: redis
+      image: docker.io/library/redis:8-alpine
+      args: ["redis-server", "--appendonly", "yes"]
+      volumeMounts:
+        - name: redis-data
+          mountPath: /data
+    - name: app
+      image: localhost/lab-app:1.0
+      envFrom:
+        - configMapRef:
+            name: lab-kube-config
+      ports:
+        - containerPort: 5000
+          hostPort: 5050
+      resources:
+        limits:
+          memory: 256Mi
+  volumes:
+    - name: redis-data
+      persistentVolumeClaim:
+        claimName: lab-kube-redis-data

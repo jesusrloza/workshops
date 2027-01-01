@@ -1,0 +1,10 @@
+{
+  "solicitudes": [
+    { "folio": "OP-2026-0021", "fecha": "2026-12-09", "tipo": "Fuga de agua", "area": "AGU", "prioridad": "alta", "ciudadano": { "nombre": "Rosa Aguilar", "colonia": "El Mirador" } },
+    { "folio": "OP-2026-0022", "fecha": "2026-12-09", "tipo": "Lámpara fundida", "area": "ALU", "prioridad": "normal", "ciudadano": { "nombre": "Tomás Reyes", "colonia": "Centro" } },
+    { "folio": "OP-2026-0023", "fecha": "2026-12-09", "tipo": "Bache", "area": "OBR", "prioridad": "alta", "ciudadano": { "nombre": "Irene Campos", "colonia": "Las Flores" } },
+    { "folio": "OP-2026-0024", "fecha": "2026-12-09", "tipo": "Pago de predial", "area": "TES", "prioridad": "normal", "ciudadano": { "nombre": "Hugo Pineda", "colonia": "San José" } },
+    { "folio": "OP-2026-0025", "fecha": "2026-12-09", "tipo": "Sin servicio de agua", "area": "AGU", "prioridad": "alta", "ciudadano": { "nombre": "Marta Solís", "colonia": "El Mirador" } },
+    { "folio": "OP-2026-0026", "fecha": "2026-12-09", "tipo": "Uso de suelo", "area": "DUR", "prioridad": "normal", "ciudadano": { "nombre": "Óscar Lara", "colonia": "Centro" } }
+  ]
+}

@@ -1,0 +1,13 @@
+# Ejercicio 02 · Direcciones y subredes
+# Escribe cada respuesta después del "=". Hazlas a mano; ipcalc, solo para comprobar.
+
+red_a =            # 1. Dirección de red de 192.168.10.77/26
+broadcast_a =      # 2. Broadcast de 192.168.10.77/26
+equipos_26 =       # 3. ¿Cuántos equipos útiles caben en un /26?
+mascara_20 =       # 4. Máscara de un /20 (en formato 255.x.x.x)
+prefijo_248 =      # 5. ¿Qué prefijo es la máscara 255.255.255.248? (solo el número)
+misma_red =        # 6. Con prefijo /25, ¿están 10.10.1.20 y 10.10.1.200 en la misma red? (si / no)
+privada =          # 7. ¿Cuál de estas es privada?  172.15.3.1   172.20.5.1   192.169.1.1
+tercera =          # 8. Divide 10.20.0.0/24 en 4 subredes iguales: ¿cuál es la tercera? (formato red/prefijo)
+prefijo_500 =      # 9. El prefijo más largo (red más pequeña) en el que caben al menos 500 equipos
+tipo_169 =         # 10. ¿Qué es 169.254.10.20?  privada / loopback / link-local / documentacion

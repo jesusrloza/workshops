@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afinador · bienvenida.txt</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf9f7; --panel: #ffffff; --text: #2a2622; --muted: #6f675f;
+    --line: #e4dfd8; --accent: #a21caf; --accent-soft: #a21caf1f;
+    --ok: #15803d; --bad: #b91c1c; --bad-soft: #b91c1c1f;
+    --serif: ui-serif, Georgia, serif;
+    --sans: system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1816; --panel: #221f1c; --text: #ece8e2; --muted: #a59d93;
+      --line: #3a3530; --accent: #e879f9; --accent-soft: #e879f92b;
+      --ok: #4ade80; --bad: #f87171; --bad-soft: #f8717129;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 var(--sans);
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: 56px 32px 96px; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.25; margin: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.25rem; }
+  p { margin: 0; max-width: 70ch; }
+  .intro { margin: 12px 0 48px; color: var(--muted); }
+  .label {
+    font: 600 0.72rem/1.4 var(--mono); text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+  }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  section > * + * { margin-top: 16px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+
+  /* Editor: textarea transparente sobre un fondo con los huecos resaltados */
+  .editor { display: grid; }
+  .editor > * {
+    grid-area: 1 / 1; margin: 0; padding: 20px;
+    font: 15px/1.7 var(--mono); letter-spacing: 0;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    border: 1.5px solid var(--line); border-radius: 12px;
+  }
+  .backdrop { background: var(--panel); color: var(--text); pointer-events: none; }
+  textarea {
+    background: transparent; color: transparent; caret-color: var(--text);
+    resize: none; overflow: hidden; outline: none; width: 100%; height: 100%;
+  }
+  textarea:focus-visible { border-color: var(--accent); }
+  textarea::selection { background: var(--accent-soft); color: transparent; }
+  mark { color: inherit; border-radius: 4px; }
+  .hole { background: var(--accent-soft); color: var(--accent); }
+  .hole.missing { background: var(--bad-soft); color: var(--bad); text-decoration: underline wavy; text-underline-offset: 3px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .chips li {
+    font: 0.8rem/1.4 var(--mono); padding: 3px 10px;
+    border: 1.5px solid var(--line); border-radius: 10px; color: var(--muted);
+  }
+  .chips li.used { border-color: var(--accent); color: var(--accent); }
+  .status { font-size: 0.95rem; }
+  .status.ok { color: var(--ok); }
+  .status.bad { color: var(--bad); }
+
+  .card {
+    background: var(--panel); border: 1.5px solid var(--line);
+    border-radius: 14px; padding: 24px;
+  }
+  .card + .card { margin-top: 24px; }
+  .card.has-missing { border-color: var(--bad); }
+  .out { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0 20px; max-width: 70ch; }
+  .val { background: none; border-bottom: 1.5px solid var(--accent); border-radius: 0; }
+  .out .hole.missing { font-family: var(--mono); font-size: 0.9em; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  button {
+    font: 600 0.9rem/1 var(--sans); color: var(--accent); background: transparent;
+    border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 16px; cursor: pointer;
+    transition: background-color 120ms;
+  }
+  button:hover { background: var(--accent-soft); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .copied { font-size: 0.85rem; min-width: 7ch; text-align: right; }
+  .copied.ok { color: var(--ok); }
+  .copied.bad { color: var(--bad); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Afinador de bienvenida.txt</h1>
+  <p class="intro">Edita la plantilla a la izquierda. Los tres ejemplos de la derecha se rellenan mientras escribes. Un hueco en rojo no existe en los datos de ejemplo.</p>
+
+  <div class="cols">
+    <section aria-labelledby="t-plantilla">
+      <div class="head">
+        <h2 id="t-plantilla">Plantilla</h2>
+        <span class="label" id="counts"></span>
+      </div>
+      <div class="editor">
+        <pre class="backdrop" id="backdrop" aria-hidden="true"></pre>
+        <textarea id="tpl" spellcheck="false" aria-label="Plantilla editable" aria-describedby="status"></textarea>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <div>
+        <div class="label">Campos disponibles</div>
+        <ul class="chips" id="fields" style="margin-top:8px"></ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-ejemplos">
+      <h2 id="t-ejemplos">Ejemplos rellenos</h2>
+      <div id="examples"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+// Copias de prompts/bienvenida.txt y prompts/ejemplos.json (un HTML suelto no puede leerlos).
+const TEMPLATE = "Eres el anfitrión de Luciérnagas. Saluda a {{nombre}} en una frase. Hay {{jugadores}} jugadores en el prado y el que va primero es {{lider}} con {{puntos_lider}} puntos. Si {{nombre}} ya jugó antes ({{partidas}} partidas), recuérdale su mejor marca: {{mejor_marca}}. Tono: {{tono}}.";
+const EXAMPLES = [
+  { "nombre": "Ana", "jugadores": 3, "lider": "Luis", "puntos_lider": 12, "partidas": 0, "mejor_marca": 0, "tono": "cálido" },
+  { "nombre": "Luis", "jugadores": 1, "lider": "Luis", "puntos_lider": 0, "partidas": 14, "mejor_marca": 31, "tono": "competitivo" },
+  { "nombre": "Bea", "jugadores": 8, "lider": "Ana", "puntos_lider": 25, "partidas": 2, "mejor_marca": 9, "tono": "breve" }
+];
+
+const HOLE = /\{\{\s*([^{}]*?)\s*\}\}/g;
+const FIELDS = [...new Set(EXAMPLES.flatMap(Object.keys))];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// shortcut: tokens ≈ caracteres ÷ 4; para la cifra exacta hace falta el tokenizador del modelo.
+const tokens = s => Math.ceil(s.length / 4);
+const fill = (tpl, data) => tpl.replace(HOLE, (m, k) => k in data ? String(data[k]) : m);
+
+// Comprobación mínima del relleno.
+console.assert(fill("{{a}} y {{ b }}", { a: 1 }) === "1 y {{ b }}", "fill: hueco desconocido");
+console.assert(fill("{{ a }}", { a: "x" }) === "x", "fill: espacios dentro");
+
+// Recorre la plantilla en trozos de texto y huecos; render decide cómo pintar cada hueco.
+function paint(tpl, onHole) {
+  let html = "", last = 0;
+  for (const m of tpl.matchAll(HOLE)) {
+    html += esc(tpl.slice(last, m.index)) + onHole(m[0], m[1]);
+    last = m.index + m[0].length;
+  }
+  return html + esc(tpl.slice(last));
+}
+
+const $ = id => document.getElementById(id);
+const ta = $("tpl");
+
+$("examples").innerHTML = EXAMPLES.map((ex, i) => `
+  <article class="card" id="ex${i}">
+    <div class="head">
+      <span class="label">Ejemplo ${i + 1} · ${esc(ex.nombre)}</span>
+      <span class="label" data-count></span>
+    </div>
+    <div class="out" data-out></div>
+    <div class="foot">
+      <span class="copied" data-msg aria-live="polite"></span>
+      <button type="button" data-copy="${i}">Copiar prompt</button>
+    </div>
+  </article>`).join("");
+
+function render() {
+  const tpl = ta.value;
+  // "\n " final para que la última línea vacía también ocupe alto.
+  $("backdrop").innerHTML = paint(tpl, (raw, k) =>
+    `<mark class="hole${FIELDS.includes(k) ? "" : " missing"}">${esc(raw)}</mark>`) + "\n ";
+
+  const used = [...tpl.matchAll(HOLE)].map(m => m[1]);
+  const missing = [...new Set(used.filter(k => !FIELDS.includes(k)))];
+  $("counts").textContent = `${tpl.length} car · ≈${tokens(tpl)} tokens`;
+  $("fields").innerHTML = FIELDS.map(f =>
+    `<li class="${used.includes(f) ? "used" : ""}">${esc(f)}</li>`).join("");
+  const st = $("status");
+  st.className = "status " + (missing.length ? "bad" : "ok");
+  st.textContent = missing.length
+    ? `No existen: ${missing.map(k => `{{${k}}}`).join(", ")}`
+    : `${used.length} huecos, todos existen.`;
+
+  EXAMPLES.forEach((ex, i) => {
+    const card = $("ex" + i), text = fill(tpl, ex);
+    card.querySelector("[data-out]").innerHTML = paint(tpl, (raw, k) => k in ex
+      ? `<mark class="val">${esc(ex[k])}</mark>`
+      : `<mark class="hole missing">${esc(raw)}</mark>`);
+    card.querySelector("[data-count]").textContent = `${text.length} car · ≈${tokens(text)} tokens`;
+    card.classList.toggle("has-missing", missing.some(k => !(k in ex)));
+  });
+}
+
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-copy]");
+  if (!btn) return;
+  const msg = btn.parentElement.querySelector("[data-msg]");
+  try {
+    await navigator.clipboard.writeText(fill(ta.value, EXAMPLES[btn.dataset.copy]));
+    msg.className = "copied ok"; msg.textContent = "Copiado";
+  } catch {
+    msg.className = "copied bad"; msg.textContent = "No se pudo copiar";
+  }
+  clearTimeout(msg.t);
+  msg.t = setTimeout(() => (msg.textContent = ""), 2000);
+});
+
+ta.value = TEMPLATE;
+ta.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>

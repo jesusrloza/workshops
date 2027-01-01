@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triage · Luciérnagas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf9f7; --card: #ffffff; --ink: #24211d; --muted: #6b645b;
+    --line: #e3ded6; --accent: #a21caf; --ok: #15803d; --bad: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1917; --card: #24211e; --ink: #ece7df; --muted: #a59d92;
+      --line: #3a3530; --accent: #e879f9; --ok: #4ade80; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 3rem 1.5rem 5rem; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 system-ui, sans-serif;
+  }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2rem; margin: 0 0 .75rem; }
+  h2 { font-size: 1.2rem; margin: 0; }
+  .prosa { max-width: 70ch; color: var(--muted); margin: 0 0 2rem; }
+  .mono, .tag, .contador, label.mover {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .barra { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 2rem; }
+  button, select {
+    font: inherit; color: var(--ink); background: var(--card);
+    border: 1.5px solid var(--line); border-radius: 10px; padding: .35rem .8rem; cursor: pointer;
+  }
+  button.tag { padding: .3rem .7rem; }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  #copiar { margin-left: auto; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #estado { min-height: 1.6em; margin: -1.25rem 0 1.5rem; }
+  #estado.ok { color: var(--ok); } #estado.mal { color: var(--bad); }
+  #respaldo {
+    display: none; width: 100%; max-width: 70ch; min-height: 14rem; margin-bottom: 2rem;
+    font: .85rem/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-x: hidden;
+    background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; padding: 1rem;
+  }
+  .tablero { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; align-items: start; }
+  .col {
+    border: 1.5px solid var(--line); border-radius: 14px; padding: 1.25rem 1rem 1rem; min-height: 12rem;
+  }
+  .col[data-col="ahora"] { border-color: var(--accent); }
+  .col[data-col="ahora"] h2 { color: var(--accent); }
+  .col.sobre { border-style: dashed; border-color: var(--accent); }
+  .col header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; }
+  .contador { color: var(--muted); }
+  .lista { display: flex; flex-direction: column; gap: .75rem; min-height: 4rem; }
+  .card {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: .85rem 1rem;
+    cursor: grab;
+  }
+  .card.arrastrando { opacity: .45; }
+  .card[hidden] { display: none; }
+  .card .num { color: var(--muted); margin-right: .35rem; }
+  .card p { margin: .2rem 0 .5rem; }
+  .card .por { color: var(--muted); font-size: .9rem; margin: 0 0 .6rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .6rem; }
+  span.tag { border: 1.5px solid var(--line); border-radius: 10px; padding: 0 .45rem; color: var(--muted); }
+  label.mover { display: flex; gap: .5rem; align-items: center; color: var(--muted); }
+  label.mover select { font-size: .75rem; padding: .15rem .4rem; text-transform: none; letter-spacing: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card, .col, button { transition: border-color .15s, opacity .15s; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Triage de la semana</h1>
+  <p class="prosa">
+    Orden propuesto: primero estabilidad (la caída del miércoles sigue tapada con un parche
+    y el servidor no tiene pruebas), luego lo que está casi listo, y las salas para después.
+    Arrastra las tarjetas entre columnas o usa «Mover a». Al terminar, copia el resultado.
+  </p>
+
+  <div class="barra" role="toolbar" aria-label="Filtrar por etiqueta">
+    <span class="mono">Filtrar</span>
+    <div id="filtros" style="display:contents"></div>
+    <button id="copiar" type="button">Copiar como markdown</button>
+  </div>
+  <p id="estado" role="status" aria-live="polite"></p>
+  <textarea id="respaldo" readonly aria-label="Markdown para copiar"></textarea>
+
+  <div class="tablero" id="tablero"></div>
+</main>
+
+<script>
+const COLUMNAS = [["ahora", "Ahora"], ["despues", "Después"], ["tarde", "Más tarde"], ["fuera", "Fuera"]];
+
+// Orden inicial propuesto; "por" explica la decisión.
+const TICKETS = [
+  { n: 26, t: "El servidor se cae si avanzar() lanza", e: ["bug", "servidor"], c: "ahora", por: "Dos caídas en clase el miércoles; hoy solo hay un parche." },
+  { n: 23, t: "Pruebas del servidor (hoy solo el motor)", e: ["pruebas", "servidor"], c: "ahora", por: "Hace falta una prueba que reproduzca la caída antes de quitar el parche." },
+  { n: 16, t: "Limitar mensajes por segundo de cada jugador", e: ["seguridad", "servidor"], c: "ahora", por: "Ya va al ~30 %; protege al servidor en clase." },
+  { n: 20, t: "Nombre vacío aparece como \"\"", e: ["bug", "servidor"], c: "ahora", por: "Validar nombres toca el mismo código que el incidente (nombres de 17+)." },
+  { n: 24, t: "Pantalla de resultados al acabar la partida", e: ["mejora", "cliente"], c: "despues", por: "Depende del podio, que está al ~80 %." },
+  { n: 15, t: "El marcador no dice quién eres", e: ["bug", "cliente"], c: "despues", por: "Bug visible y pequeño." },
+  { n: 12, t: "La luciérnaga parpadea al cruzar el borde", e: ["bug", "cliente"], c: "despues", por: "Molesto pero no rompe la partida." },
+  { n: 21, t: "Medir el tiempo del tick en /salud", e: ["observabilidad", "servidor"], c: "despues", por: "Ayuda a ver la próxima caída antes que el canal." },
+  { n: 14, t: "Salas: varias partidas a la vez", e: ["mejora", "servidor"], c: "tarde", por: "Grande; primero estabilidad (decisión pendiente)." },
+  { n: 18, t: "Reconectar sin perder los puntos", e: ["mejora", "servidor"], c: "tarde", por: "Útil en clase, pero no urgente." },
+  { n: 22, t: "Luces doradas que valen 3 puntos", e: ["mejora", "motor"], c: "tarde", por: "Juego nuevo; cuando el servidor esté estable." },
+  { n: 13, t: "Elegir color al entrar", e: ["mejora", "cliente"], c: "tarde", por: "Pequeño, sin prisa." },
+  { n: 17, t: "Sonido al recoger una luz", e: ["mejora", "cliente"], c: "tarde", por: "Pequeño, sin prisa." },
+  { n: 19, t: "Modo espectador", e: ["mejora", "servidor"], c: "fuera", por: "Requiere salas; su flag está activo sin salas." },
+  { n: 25, t: "Tema claro", e: ["mejora", "cliente"], c: "fuera", por: "Nadie lo ha pedido en clase." },
+];
+
+const tablero = document.getElementById("tablero");
+const listas = {};
+let filtro = null;
+
+function opcionesMover(actual) {
+  const s = document.createElement("select");
+  for (const [id, nombre] of COLUMNAS) {
+    const o = new Option(nombre, id, false, id === actual);
+    s.add(o);
+  }
+  return s;
+}
+
+for (const [id, nombre] of COLUMNAS) {
+  const col = document.createElement("section");
+  col.className = "col"; col.dataset.col = id;
+  col.setAttribute("aria-labelledby", "h-" + id);
+  col.innerHTML = `<header><h2 id="h-${id}">${nombre}</h2><span class="contador"></span></header><div class="lista"></div>`;
+  listas[id] = col.querySelector(".lista");
+  tablero.append(col);
+
+  col.addEventListener("dragover", ev => {
+    ev.preventDefault();
+    col.classList.add("sobre");
+    const arr = document.querySelector(".arrastrando");
+    if (!arr) return;
+    const despues = [...listas[id].querySelectorAll(".card:not(.arrastrando)")]
+      .find(c => ev.clientY < c.getBoundingClientRect().top + c.offsetHeight / 2);
+    listas[id].insertBefore(arr, despues || null);
+  });
+  col.addEventListener("dragleave", ev => { if (!col.contains(ev.relatedTarget)) col.classList.remove("sobre"); });
+  col.addEventListener("drop", ev => { ev.preventDefault(); col.classList.remove("sobre"); });
+}
+
+for (const tk of TICKETS) {
+  const card = document.createElement("article");
+  card.className = "card"; card.draggable = true; card.dataset.n = tk.n;
+  card.dataset.etiquetas = tk.e.join(" ");
+  const p = document.createElement("p");
+  p.innerHTML = `<span class="num mono">#${tk.n}</span>`;
+  p.append(tk.t);
+  const tags = document.createElement("div"); tags.className = "tags";
+  for (const e of tk.e) { const s = document.createElement("span"); s.className = "tag"; s.textContent = e; tags.append(s); }
+  const por = document.createElement("p"); por.className = "por"; por.textContent = tk.por;
+  const lab = document.createElement("label"); lab.className = "mover"; lab.append("Mover a");
+  const sel = opcionesMover(tk.c); lab.append(sel);
+  sel.addEventListener("change", () => { listas[sel.value].append(card); actualizar(); sel.focus(); });
+  card.append(p, tags, por, lab);
+  card.addEventListener("dragstart", ev => { card.classList.add("arrastrando"); ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", tk.n); });
+  card.addEventListener("dragend", () => { card.classList.remove("arrastrando"); document.querySelectorAll(".sobre").forEach(c => c.classList.remove("sobre")); actualizar(); });
+  card._t = tk;
+  listas[tk.c].append(card);
+}
+
+// Filtros: una etiqueta a la vez (tipo o componente).
+const etiquetas = [...new Set(TICKETS.flatMap(t => t.e))].sort((a, b) => a.localeCompare(b, "es"));
+const filtros = document.getElementById("filtros");
+for (const e of [null, ...etiquetas]) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "tag"; b.textContent = e ?? "todas";
+  b.setAttribute("aria-pressed", String(e === filtro));
+  b.addEventListener("click", () => {
+    filtro = e;
+    filtros.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    actualizar();
+  });
+  filtros.append(b);
+}
+
+function actualizar() {
+  for (const [id] of COLUMNAS) {
+    const cards = [...listas[id].children];
+    let visibles = 0;
+    for (const c of cards) {
+      c.querySelector("select").value = id;
+      c.hidden = filtro !== null && !c.dataset.etiquetas.split(" ").includes(filtro);
+      if (!c.hidden) visibles++;
+    }
+    listas[id].closest(".col").querySelector(".contador").textContent =
+      filtro ? `${visibles} de ${cards.length}` : `${cards.length}`;
+  }
+}
+
+// El markdown siempre incluye todas las tarjetas, aunque haya un filtro activo.
+function comoMarkdown() {
+  const partes = ["# Triage"];
+  for (const [id, nombre] of COLUMNAS) {
+    const items = [...listas[id].children].map(c => `- #${c._t.n} ${c._t.t} — ${c._t.e.join(", ")}`);
+    partes.push(`\n## ${nombre}\n${items.length ? items.join("\n") : "_(vacío)_"}`);
+  }
+  return partes.join("\n") + "\n";
+}
+
+const estado = document.getElementById("estado");
+const respaldo = document.getElementById("respaldo");
+document.getElementById("copiar").addEventListener("click", async () => {
+  const md = comoMarkdown();
+  try {
+    await navigator.clipboard.writeText(md);
+    estado.className = "ok"; estado.textContent = "Copiado. Pégamelo de vuelta.";
+    respaldo.style.display = "none";
+  } catch {
+    estado.className = "mal"; estado.textContent = "No pude copiar al portapapeles; selecciona el texto de abajo.";
+    respaldo.value = md; respaldo.style.display = "block"; respaldo.select();
+  }
+});
+
+actualizar();
+// Autocomprobación: todas las tarjetas salen en el markdown, cada una una vez.
+console.assert(comoMarkdown().match(/^- #\d+/gm).length === TICKETS.length, "markdown incompleto");
+</script>
+</body>
+</html>

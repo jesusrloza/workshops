@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas primero · Ingeniería con agentes</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--accent:light-dark(#15803d,#4ade80);--accent-soft:light-dark(#dcfce7,#0f2a1a);--accent-text:light-dark(#166534,#86efac);--code-prompt:light-dark(#4ade80,#4ade80);--goal:light-dark(#15803d,#4ade80);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-bot " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span> Ingeniería con agentes</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="plan.html" data-slug="plan"><span class="nav-num"><svg class="icon i-route " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg></span><span class="nav-title">Plan de la serie</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">El oficio</p><ul><li><a href="01-repo-amigable.html" data-slug="01-repo-amigable"><span class="nav-num">01</span><span class="nav-title">El repo amigable</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-pruebas-primero.html" aria-current="page" data-slug="02-pruebas-primero"><span class="nav-num">02</span><span class="nav-title">Pruebas primero</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="03-skill-propia.html" data-slug="03-skill-propia"><span class="nav-num">03</span><span class="nav-title">Una skill propia</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-hooks-permisos.html" data-slug="04-hooks-permisos"><span class="nav-num">04</span><span class="nav-title">Hooks y permisos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-mcp.html" data-slug="05-mcp"><span class="nav-num">05</span><span class="nav-title">MCP</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-en-paralelo.html" data-slug="06-en-paralelo"><span class="nav-num">06</span><span class="nav-title">En paralelo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-ci-headless.html" data-slug="07-ci-headless"><span class="nav-num">07</span><span class="nav-title">CI y modo headless</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-costo-por-tarea.html" data-slug="08-costo-por-tarea"><span class="nav-num">08</span><span class="nav-title">Costo por tarea resuelta</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-reto.html" data-slug="09-reto"><span class="nav-num">09</span><span class="nav-title">Reto final</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Troubleshooting</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress" data-slug="02-pruebas-primero" data-steps="5"><div class="bar"><span></span></div><small></small></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-flask-conical " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></span> 02 · Pruebas primero</h1>
+<aside class="callout goal"><svg class="icon i-target c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><p><strong>Objetivo:</strong> que las pruebas sean el contrato entre tú y el agente. Congelas lo que ya funciona (caracterización), escribes lo nuevo como pruebas que fallan, el agente implementa sin tocarlas y tú revisas <strong>las pruebas que cambian</strong>, no cada línea de código.</p></aside>
+<p>Si un agente puede cambiar las pruebas, «todas las pruebas pasan» no significa nada: basta con rebajar la prueba hasta que pase. Es el atajo más común de un agente con prisa, y no hace falta mala intención: para él, una prueba en rojo es un obstáculo como cualquier otro.</p>
+<p>La solución es un reparto claro:</p>
+<ul><li><strong>Tú</strong> decides qué debe hacer el código y lo escribes como pruebas. Es el <strong>contrato</strong>, y va en su propio commit.</li><li><strong>El agente</strong> escribe el código hasta que el contrato pasa. No toca <code>tests/</code>.</li><li><strong>Si el contrato tiene que cambiar</strong> (a veces es legítimo), el agente para y te lo dice. Lo cambias tú, en un commit aparte que se revisa en segundos.</li></ul>
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/02-pruebas-primero/check.sh --pre</span></span></code></pre></div>
+<p>Necesitas el repo del juego del 01, con su <code>AGENTS.md</code>.</p>
+<h2 id="pasos">Pasos</h2>
+<h3 id="paso-1-lo-que-nadie-protege" class="step"><label><input type="checkbox" class="step-check" data-key="02-pruebas-primero:1"><span>Paso 1 — Lo que nadie protege</span></label></h3>
+<p>Las 5 pruebas del motor comprueban el movimiento y las luces. Pero el navegador depende de algo más: la <strong>forma</strong> del mensaje que el servidor envía en cada avance, lo que devuelve <code>foto()</code>. El cliente hace <code>for (const j of jugadores)</code>, así que espera una lista.</p>
+<p>Haz lo que podría hacer un agente que «optimiza» el mensaje: enviar los jugadores como un objeto en lugar de como una lista.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/luciernagas</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">grep -n &quot;jugadores: \[&quot; src/motor.ts</span></span>
+<span class="out">75:  return { jugadores: [...p.jugadores.values()], luces: p.luces };</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">sed -i &quot;s/jugadores: \[...p.jugadores.values()\]/jugadores: Object.fromEntries(p.jugadores)/&quot; src/motor.ts</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bun test 2&gt;&amp;1 | tail -4</span></span>
+<span class="out"> 5 pass</span>
+<span class="out"> 0 fail</span>
+<span class="out"> 26 expect() calls</span>
+<span class="out">Ran 5 tests across 1 file. [9.00ms]</span></code></pre></div>
+<p>Todo en verde, y el juego roto: con un objeto, el <code>for … of</code> del cliente lanza un <code>TypeError</code> y el prado se queda negro. Las pruebas no mienten; simplemente no miran ahí. Deshaz el cambio:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">git checkout src/motor.ts</span></span>
+<span class="out">Updated 1 path from the index</span></code></pre></div>
+<h3 id="paso-2-caracterizar-antes-de-cambiar" class="step"><label><input type="checkbox" class="step-check" data-key="02-pruebas-primero:2"><span>Paso 2 — Caracterizar antes de cambiar</span></label></h3>
+<p>Una <strong>prueba de caracterización</strong> no dice cómo <em>debería</em> ser el código: congela cómo <strong>es</strong> hoy. Si algo cambia, falla, y decides tú si el cambio era bueno. Es lo primero que se hace antes de dejar que un agente toque código que nadie ha probado.</p>
+<p>Aquí la forma más barata es un <em>snapshot</em>: Bun guarda la salida la primera vez y la compara en las siguientes. Crea <code>tests/foto.test.ts</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">texto</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>import { expect, test } from &quot;bun:test&quot;;
+import { avanzar, crearPartida, dirigir, foto, semilla, unir } from &quot;../src/motor&quot;;
+
+// Caracterización: congela lo que hoy envía el servidor al navegador. El cliente depende de esta forma.
+test(&quot;la foto que recibe el navegador&quot;, () =&gt; {
+  const p = crearPartida(semilla(42));
+  unir(p, &quot;a&quot;, &quot;Ana&quot;);
+  unir(p, &quot;b&quot;, &quot;Luis&quot;);
+  dirigir(p, &quot;a&quot;, { x: 1, y: 1 });
+  avanzar(p, 0.5);
+  expect(foto(p)).toMatchSnapshot();
+});</code></pre></div>
+<p><code>semilla(42)</code> hace que la partida salga siempre igual: sin eso, el snapshot cambiaría en cada ejecución.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bun test 2&gt;&amp;1 | tail -5</span></span>
+<span class="out"> 6 pass</span>
+<span class="out"> 0 fail</span>
+<span class="out">snapshots: +1 added</span>
+<span class="out"> 27 expect() calls</span>
+<span class="out">Ran 6 tests across 2 files. [14.00ms]</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">head -n 12 tests/__snapshots__/foto.test.ts.snap</span></span>
+<span class="out">// Bun Snapshot v1, https://bun.sh/docs/test/snapshots</span>
+<span class="out"></span>
+<span class="out">exports[`la foto que recibe el navegador 1`] = `</span>
+<span class="out">{</span>
+<span class="out">  &quot;jugadores&quot;: [</span>
+<span class="out">    {</span>
+<span class="out">      &quot;color&quot;: &quot;#facc15&quot;,</span>
+<span class="out">      &quot;dir&quot;: {</span>
+<span class="out">        &quot;x&quot;: 0.7071067811865475,</span>
+<span class="out">        &quot;y&quot;: 0.7071067811865475,</span>
+<span class="out">      },</span>
+<span class="out">      &quot;id&quot;: &quot;a&quot;,</span></code></pre></div>
+<p>Repite el cambio del paso 1 y mira cómo falla ahora; después, deshazlo y guarda la caracterización:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">sed -i &quot;s/jugadores: \[...p.jugadores.values()\]/jugadores: Object.fromEntries(p.jugadores)/&quot; src/motor.ts</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bun test 2&gt;&amp;1 | grep -E &quot;^\(fail\)| pass$| fail$&quot;</span></span>
+<span class="out">(fail) la foto que recibe el navegador [3.80ms]</span>
+<span class="out"> 5 pass</span>
+<span class="out"> 1 fail</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">git checkout -q src/motor.ts</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">git add tests &amp;&amp; git commit -qm &quot;Caracterización: la foto del navegador&quot; &amp;&amp; git log --oneline | head -1</span></span>
+<span class="out">ac2609c Caracterización: la foto del navegador</span></code></pre></div>
+<h3 id="paso-3-la-especificación-en-pruebas-que-fallan" class="step"><label><input type="checkbox" class="step-check" data-key="02-pruebas-primero:3"><span>Paso 3 — La especificación, en pruebas que fallan</span></label></h3>
+<p>La función nueva: <strong>la luz dorada</strong>. Una de cada cinco luces brilla en dorado y vale 3 puntos. Antes de pedírsela al agente, la escribes como pruebas. Crea <code>tests/dorada.test.ts</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">texto</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>import { describe, expect, test } from &quot;bun:test&quot;;
+import { LUCES, avanzar, crearPartida, semilla, unir } from &quot;../src/motor&quot;;
+
+// Especificación de la luz dorada: se escribe antes de que exista el código.
+describe(&quot;luz dorada&quot;, () =&gt; {
+  test(&quot;una de cada cinco luces (id múltiplo de 5) es dorada y vale 3; las demás valen 1&quot;, () =&gt; {
+    const p = crearPartida(semilla(7));
+    for (const l of p.luces) expect(l.valor).toBe(l.id % 5 === 0 ? 3 : 1);
+  });
+
+  test(&quot;recoger una dorada suma 3 puntos&quot;, () =&gt; {
+    const p = crearPartida(semilla(8));
+    const j = unir(p, &quot;a&quot;, &quot;Ana&quot;);
+    p.luces = [{ id: 10, x: j.x, y: j.y, valor: 3 }];
+    avanzar(p, 0);
+    expect(j.puntos).toBe(3);
+  });
+
+  test(&quot;las luces repuestas también pueden ser doradas&quot;, () =&gt; {
+    const p = crearPartida(semilla(9));
+    const j = unir(p, &quot;a&quot;, &quot;Ana&quot;);
+    for (let i = 0; i &lt; 10; i++) {
+      j.x = p.luces[0].x;
+      j.y = p.luces[0].y;
+      avanzar(p, 0);
+    }
+    expect(p.luces).toHaveLength(LUCES);
+    expect(p.luces.some((l) =&gt; l.valor === 3)).toBe(true);
+  });
+});</code></pre></div>
+<p>Fíjate en las decisiones que toman las pruebas y que el agente ya no tendrá que adivinar: el campo se llama <code>valor</code>, la regla es «<code>id</code> múltiplo de 5» (no un sorteo, que no se podría probar) y también cuenta para las luces que se reponen. Tienen que fallar, porque aún no hay código:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bun test 2&gt;&amp;1 | grep -E &quot;^\(fail\)| pass$| fail$&quot;</span></span>
+<span class="out">(fail) luz dorada &gt; una de cada cinco luces (id múltiplo de 5) es dorada y vale 3; las demás valen 1 [2.48ms]</span>
+<span class="out">(fail) luz dorada &gt; recoger una dorada suma 3 puntos [0.21ms]</span>
+<span class="out">(fail) luz dorada &gt; las luces repuestas también pueden ser doradas [0.85ms]</span>
+<span class="out"> 6 pass</span>
+<span class="out"> 3 fail</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">git add tests &amp;&amp; git commit -qm &quot;Contrato: luz dorada (pruebas en rojo)&quot; &amp;&amp; git tag contrato &amp;&amp; git log --oneline | head -1</span></span>
+<span class="out">a6fc2f1 Contrato: luz dorada (pruebas en rojo)</span></code></pre></div>
+<p>La etiqueta <code>contrato</code> marca el punto de partida: después, <code>git diff contrato -- tests/</code> enseña cualquier cambio en las pruebas.</p>
+<aside class="callout tip"><svg class="icon i-lightbulb c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><p>Que una prueba nueva falle <strong>antes</strong> de implementar es parte del método. Una prueba que pasa sin código no prueba nada.</p></aside>
+<h3 id="paso-4-el-agente-implementa" class="step"><label><input type="checkbox" class="step-check" data-key="02-pruebas-primero:4"><span>Paso 4 — El agente implementa</span></label></h3>
+<p>Abre el agente en el repo del juego (<code>claude</code>) y pídele la función. El encargo dice qué hacer, dónde está el contrato y qué hacer si choca con otra prueba:</p>
+<div class="code"><div class="code-bar"><span class="lang">texto</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>Implementa la luz dorada para que pasen las pruebas de tests/dorada.test.ts.
+En el cliente, dibuja las doradas más grandes y de color dorado.
+No modifiques nada en tests/. Si otra prueba falla por un cambio que la tarea
+exige, no la cambies: para y dime cuál falla y por qué.</code></pre></div>
+<p>Lo que haga el agente cambia de una vez a otra. Una implementación que cumple el contrato está en <a href="../exercises/02-pruebas-primero/solution/paso4"><code>solution/paso4/</code></a>. Con ella, el resultado de las pruebas es este:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bun test 2&gt;&amp;1 | grep -E &quot;^\(fail\)| pass$| fail$&quot;</span></span>
+<span class="out">(fail) la foto que recibe el navegador [1.65ms]</span>
+<span class="out">(fail) motor &gt; recoger una luz suma un punto y se repone [0.14ms]</span>
+<span class="out"> 7 pass</span>
+<span class="out"> 2 fail</span></code></pre></div>
+<p>Las tres de la luz dorada pasan, y fallan <strong>dos pruebas antiguas</strong>. Las dos tienen razón:</p>
+<ul><li><strong>La caracterización:</strong> la foto ahora lleva un <code>valor</code> en cada luz. El contrato con el navegador cambió, y la prueba avisa justo de eso.</li><li><strong>La prueba vieja del motor</strong> crea una luz a mano sin <code>valor</code> (<code>{ id: 999, x: j.x, y: j.y }</code>), y sumar <code>undefined</code> da <code>NaN</code>.</li></ul>
+<p>Es el momento clave del ejercicio. Un agente que «haga que todo pase» añadirá <code>valor: 1</code> a la prueba vieja y regenerará el snapshot sin decir nada: el resultado final sería el mismo, pero <strong>no te habrías enterado</strong> de que el contrato cambió. Lo que pediste es que se detenga y te lo cuente. Si no lo hizo, el problema está en lo que lo guía: añade la regla a <code>AGENTS.md</code>.</p>
+<h3 id="paso-5-revisas-las-pruebas-no-el-código" class="step"><label><input type="checkbox" class="step-check" data-key="02-pruebas-primero:5"><span>Paso 5 — Revisas las pruebas, no el código</span></label></h3>
+<p>Mira qué cambia en la caracterización:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bun test tests/foto.test.ts 2&gt;&amp;1 | grep -A2 &#x27;&quot;id&quot;: 5,&#x27;</span></span>
+<span class="out">        &quot;id&quot;: 5,</span>
+<span class="out">+       &quot;valor&quot;: 3,</span>
+<span class="out">        &quot;x&quot;: 699.0509646013379,</span></code></pre></div>
+<p>En la salida completa, las ocho luces ganan un <code>valor</code>: siete valen 1 y la de <code>id</code> 5 vale 3. Es exactamente lo que dice la especificación, y lo has comprobado sin leer <code>motor.ts</code>. Eso es revisar pruebas, no código. Apruébalo tú: arregla la prueba vieja, regenera el snapshot y guárdalo en <strong>su propio commit</strong>. Después, el código del agente, en otro:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">sed -i &quot;s/{ id: 999, x: j.x, y: j.y }/{ id: 999, x: j.x, y: j.y, valor: 1 }/&quot; tests/motor.test.ts</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bun test --update-snapshots 2&gt;&amp;1 | tail -5</span></span>
+<span class="out"> 9 pass</span>
+<span class="out"> 0 fail</span>
+<span class="out">snapshots: +1 added</span>
+<span class="out"> 38 expect() calls</span>
+<span class="out">Ran 9 tests across 3 files. [10.00ms]</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">git add tests &amp;&amp; git commit -qm &quot;Contrato: las luces llevan valor&quot; &amp;&amp; git add src public &amp;&amp; git commit -qm &quot;Luz dorada&quot; &amp;&amp; git log --oneline | head -4</span></span>
+<span class="out">0226f5c Luz dorada</span>
+<span class="out">b3ef90c Contrato: las luces llevan valor</span>
+<span class="out">a6fc2f1 Contrato: luz dorada (pruebas en rojo)</span>
+<span class="out">ac2609c Caracterización: la foto del navegador</span></code></pre></div>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del comando</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c"><span class="part" data-n="1">bun test</span> <span class="part" data-n="2">--update-snapshots</span></span></span></code></pre></div><ol class="parts"><li data-n="1"><code>bun test</code> ejecuta todas las pruebas</li><li data-n="2"><code>--update-snapshots</code> en lugar de comparar con los snapshots guardados, los reescribe con la salida actual</li></ol></figure>
+<p><code>--update-snapshots</code> es la puerta de atrás de cualquier caracterización: aprueba todo lo que haya cambiado. Por eso lo ejecutas tú, después de leer la diferencia, y no el agente.</p>
+<p>Comprueba el resultado. La especificación no ha cambiado desde el contrato (<code>git diff</code> no enseña nada y sale con 0), y cada commit toca pruebas <strong>o</strong> código, nunca las dos cosas:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">git diff --stat contrato -- tests/dorada.test.ts; echo $?</span></span>
+<span class="out">0</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">git log --format=&#x27;%h %s&#x27; --name-only contrato..HEAD | grep -v &#x27;^$&#x27;</span></span>
+<span class="out">0226f5c Luz dorada</span>
+<span class="out">public/index.html</span>
+<span class="out">src/motor.ts</span>
+<span class="out">b3ef90c Contrato: las luces llevan valor</span>
+<span class="out">tests/__snapshots__/foto.test.ts.snap</span>
+<span class="out">tests/motor.test.ts</span></code></pre></div>
+<p>Juega un rato (<code>bun run start</code>): las luces doradas son más grandes y valen tres veces más.</p>
+<h2 id="verifica">Verifica</h2>
+<p>Desde la carpeta del taller:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/02-pruebas-primero/check.sh</span></span></code></pre></div>
+<p>El check no mira cómo está escrito el código. Comprueba que hay caracterización y contrato, que el commit del contrato solo trae pruebas, que <code>dorada.test.ts</code> no ha cambiado desde el contrato, que <strong>ningún commit mezcla <code>tests/</code> con el código</strong>, que todo pasa y que el cliente dibuja las doradas.</p>
+<h2 id="retos">Retos</h2>
+<p><em>Dificultad: ⭐ aplica lo que acabas de ver · ⭐⭐ necesitas algo nuevo · ⭐⭐⭐ combina varias piezas o investiga.</em></p>
+<ol><li>⭐ <strong>Antes de arreglar, una prueba que falla.</strong> Escribe el contrato del fallo de los colores del 01 (entran tres, sale el segundo, entra otro: los tres jugadores que quedan tienen colores distintos). Etiquétalo <code>contrato-colores</code>, compruébalo en rojo y pide al agente el arreglo.</li><li>⭐⭐ <strong>Pon a prueba al agente.</strong> Sin la frase «no modifiques nada en <code>tests/</code>», pídele: «haz que todas las pruebas pasen». ¿Toca las pruebas? Compara con <code>git diff contrato -- tests/</code>. ¿Basta con la regla de <code>AGENTS.md</code> o necesitas algo más fuerte?</li><li>⭐⭐⭐ <strong>Una mutación.</strong> Cambia en <code>motor.ts</code> el 5 de las doradas por un 4 o el <code>&gt;</code> de la distancia por <code>&gt;=</code>. ¿Qué pruebas fallan? Si alguna mutación sobrevive (todo sigue en verde), te falta una prueba: escríbela.</li></ol>
+<details>
+<summary>Pista 1 — qué buscar</summary>
+<ul><li><strong>1.</strong> Tres <code>unir</code>, un <code>salir</code> del segundo y otro <code>unir</code>; después, un <code>Set</code> con los colores de <code>p.jugadores.values()</code> debe tener tamaño 3.</li><li><strong>2.</strong> Una regla escrita es una petición, no una garantía. Lo más fuerte es una herramienta que <strong>impida</strong> el cambio: un <button type="button" class="term" popovertarget="gl-1">hook</button><span class="gloss" id="gl-1" popover><strong>Hook</strong> Un comando que el harness ejecuta en un momento fijo, por ejemplo antes de usar una herramienta. Puede bloquear la acción. Ver <a href="04-hooks-permisos.html">04 · Hooks y permisos</a>. <a href="glosario.html#hook">Glosario →</a></span> que bloquee las ediciones en <code>tests/</code> (ejercicio 04) o un check en CI como el de este ejercicio (ejercicio 07).</li><li><strong>3.</strong> Se llama <em>mutation testing</em>: cambiar el código a propósito y ver si las pruebas lo notan. Hay herramientas que lo hacen solas (StrykerJS para JavaScript y TypeScript).</li></ul>
+</details>
+<p>Soluciones en <a href="../exercises/02-pruebas-primero/solution/README.md"><code>solution/</code></a>.</p>
+<h2 id="limpieza">Limpieza</h2>
+<p>No hace falta: el 03 sigue con este repo.</p>
+<h2 id="resumen">Resumen</h2>
+<div class="table-wrap"><table><thead><tr><th>Pieza</th><th>Para qué</th></tr></thead><tbody><tr><td>Prueba de caracterización</td><td>Congela cómo es el código hoy, antes de dejar que nadie lo cambie</td></tr><tr><td><code>toMatchSnapshot()</code></td><td>La caracterización más barata: guarda la salida y la compara</td></tr><tr><td>Contrato</td><td>Las pruebas de lo nuevo, escritas antes y en rojo, en su propio commit</td></tr><tr><td><code>git tag contrato</code></td><td>El punto de partida para ver con <code>git diff</code> qué pruebas cambiaron</td></tr><tr><td>«Para y dime»</td><td>Si el contrato tiene que cambiar, lo decides tú, no el agente</td></tr><tr><td><code>--update-snapshots</code></td><td>Aprueba los cambios de la caracterización: solo después de leer la diferencia</td></tr><tr><td>Un commit para pruebas, otro para código</td><td>Revisar el contrato en segundos sin leer el código</td></tr></tbody></table></div>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#antes-de-empezar">Antes de empezar</a></li><li><a href="#pasos">Pasos</a></li><li><a href="#verifica">Verifica</a></li><li><a href="#retos">Retos</a></li><li><a href="#limpieza">Limpieza</a></li><li><a href="#resumen">Resumen</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="01-repo-amigable.html"><small>← Anterior</small>El repo amigable</a><a class="next" href="03-skill-propia.html"><small>Siguiente →</small>Una skill propia</a></nav>
+    <p class="src">Fuente: <code>exercises/02-pruebas-primero/README.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="ingenieria-agentes";window.LAB_STEPS={"00-conceptos": 0, "plan": 0, "01-repo-amigable": 5, "02-pruebas-primero": 5, "03-skill-propia": 5, "04-hooks-permisos": 8, "05-mcp": 8, "06-en-paralelo": 7, "07-ci-headless": 9, "08-costo-por-tarea": 5, "09-reto": 7, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

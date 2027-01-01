@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El tick fijo en los juegos en red</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf9f7; --panel: #ffffff; --fg: #1c1917; --muted: #57534e; --line: #d6d3d1;
+    --accent: #a21caf; --ok: #15803d; --bad: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1917; --panel: #232220; --fg: #ece9e4; --muted: #a8a29e; --line: #44403c;
+      --accent: #e879f9; --ok: #4ade80; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 52rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  section { margin-top: 5rem; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.2; }
+  h1 { font-size: 2.6rem; margin: .5rem 0 1.5rem; }
+  h2 { font-size: 1.75rem; margin: .4rem 0 1.2rem; }
+  h3 { font-size: 1.2rem; margin: 2.5rem 0 .8rem; }
+  p, li, .prose { max-width: 70ch; }
+  a { color: var(--accent); }
+  .label { font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .lead { font-size: 1.15rem; }
+  strong { color: var(--accent); font-weight: 600; }
+  code { font: .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; font-size: .9rem; line-height: 1.5; }
+  .card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 1.5rem; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .tag { font: 600 .7rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; border: 1.5px solid currentColor; border-radius: 10px; padding: 0 .45em; margin-left: .35em; white-space: nowrap; }
+
+  /* Diagrama */
+  svg.diag { width: 100%; height: auto; display: block; }
+  svg.diag .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  svg.diag .axis { stroke: var(--muted); stroke-width: 1.5; }
+  svg.diag .mute { fill: var(--muted); }
+  svg.diag .txt { fill: var(--fg); font: 13px system-ui, sans-serif; }
+  svg.diag .lbl { fill: var(--fg); font: 600 12px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; }
+  svg.diag .acc { stroke: var(--accent); stroke-width: 2.5; }
+  svg.diag .accf { fill: var(--accent); }
+  svg.diag .ev { stroke: var(--fg); stroke-width: 2; }
+  svg.diag .dash { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+
+  /* Simulación */
+  .sim { display: grid; gap: 1.5rem; }
+  canvas { width: 100%; aspect-ratio: 8 / 5; display: block; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); }
+  canvas:focus-visible, button:focus-visible, input:focus-visible, .t:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9rem; color: var(--muted); margin-top: .6rem; }
+  .dot { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -.05em; margin-right: .35em; }
+  .dot.view { background: var(--accent); }
+  .dot.srv { border: 1.5px dashed var(--muted); }
+  .controls { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  fieldset { border: 1.5px solid var(--line); border-radius: 10px; margin: 0; padding: .8rem 1rem 1rem; }
+  legend { padding: 0 .3rem; }
+  .ctl label { display: flex; justify-content: space-between; gap: 1rem; }
+  .ctl output { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=radio], input[type=checkbox] { accent-color: var(--accent); }
+  .opts label { display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  button { font: inherit; font-size: .95rem; color: var(--fg); background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: .35rem .9rem; cursor: pointer; }
+  button.primary { border-color: var(--accent); color: var(--accent); }
+  .counters { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0; }
+  .counters div { border: 1.5px solid var(--line); border-radius: 10px; padding: .7rem 1rem; }
+  .counters dt { margin-bottom: .2rem; }
+  .counters dd { margin: 0; font: 600 1.4rem/1.3 ui-monospace, Menlo, Consolas, monospace; }
+  .counters dd small { font: .8rem system-ui, sans-serif; color: var(--muted); font-weight: 400; }
+  .note { font-size: .92rem; color: var(--muted); }
+
+  /* Tabla */
+  table { border-collapse: separate; border-spacing: 0; width: 100%; border: 1.5px solid var(--line); border-radius: 12px; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: .8rem 1rem; border-bottom: 1.5px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  thead th { background: var(--panel); border-radius: 0; }
+  thead th:first-child { border-top-left-radius: 12px; } thead th:last-child { border-top-right-radius: 12px; }
+  tbody th { font-weight: 600; width: 22%; }
+
+  /* Flujo del repo */
+  ol.flow { padding-left: 1.3rem; }
+  ol.flow li { margin: .6rem 0; }
+
+  /* Glosario */
+  .t { border-bottom: 1.5px dotted var(--accent); cursor: help; position: relative; }
+  .tip { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 10; width: max-content; max-width: min(20rem, 85vw);
+         background: var(--panel); color: var(--fg); border: 1.5px solid var(--accent); border-radius: 10px; padding: .6rem .8rem;
+         font: 400 .9rem/1.5 system-ui, sans-serif; text-transform: none; letter-spacing: 0; white-space: normal; }
+  .t:hover .tip, .t:focus .tip { display: block; }
+  .t.hide .tip { display: none; }
+  dl.glos dt { font-weight: 600; margin-top: 1rem; }
+  dl.glos dd { margin: .1rem 0 0; max-width: 70ch; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="label">Concepto · juegos en red · Luciérnagas</div>
+  <h1>El tick fijo</h1>
+  <p class="lead">Si el servidor mueve a cada jugador cuando le llega un mensaje, la velocidad depende del teclado, de la red y de la máquina de cada uno, y un paquete perdido es un paso que nunca ocurrió. Con un <span class="t" data-t="tick">tick</span> fijo, el servidor avanza el mundo en pasos de igual duración, aplica la última <span class="t" data-t="intención">intención</span> de cada jugador y envía a todos la misma <span class="t" data-t="foto">foto</span>: <strong>el ritmo lo marca el reloj, no el tráfico</strong>.</p>
+</header>
+
+<section aria-labelledby="h-idea">
+  <div class="label">01 · La idea</div>
+  <h2 id="h-idea">Dos formas de avanzar el mundo</h2>
+  <p>Arriba, cada mensaje mueve al personaje en cuanto llega: el mundo avanza a trompicones, al ritmo de la red. Abajo, los mensajes solo cambian la intención; el mundo avanza en los ticks, todos iguales, y siempre con el mismo <span class="t" data-t="dt">dt</span>.</p>
+  <div class="card" style="padding:1rem">
+    <svg class="diag" viewBox="0 0 760 262" role="img" aria-labelledby="diag-t">
+      <title id="diag-t">Línea de tiempo: con mover en cada evento, el mundo cambia cuando llegan los mensajes, de forma irregular; con tick fijo, los mensajes esperan y el mundo cambia cada 50 ms.</title>
+      <!-- Fila 1 -->
+      <rect class="box" x="8" y="10" width="744" height="108" rx="12"/>
+      <text class="lbl" x="28" y="58">CADA EVENTO</text>
+      <text class="txt mute" x="28" y="80">mueve al llegar</text>
+      <text class="txt" x="190" y="42">el mundo cambia al ritmo de la red</text>
+      <line class="axis" x1="190" y1="84" x2="730" y2="84"/>
+      <g class="ev">
+        <line x1="205" y1="66" x2="205" y2="100"/><line x1="236" y1="66" x2="236" y2="100"/>
+        <line x1="250" y1="66" x2="250" y2="100"/><line x1="342" y1="66" x2="342" y2="100"/>
+        <line x1="430" y1="66" x2="430" y2="100"/><line x1="441" y1="66" x2="441" y2="100"/>
+        <line x1="452" y1="66" x2="452" y2="100"/><line x1="611" y1="66" x2="611" y2="100"/>
+        <line x1="700" y1="66" x2="700" y2="100"/>
+      </g>
+      <!-- Fila 2 -->
+      <rect class="box" x="8" y="134" width="744" height="118" rx="12"/>
+      <text class="lbl" x="28" y="186">TICK FIJO</text>
+      <text class="txt mute" x="28" y="208">avanza cada 50 ms</text>
+      <text class="txt" x="190" y="164">las intenciones esperan al siguiente tick</text>
+      <line class="axis" x1="190" y1="204" x2="730" y2="204"/>
+      <g class="acc">
+        <line x1="200" y1="180" x2="200" y2="226"/><line x1="260" y1="180" x2="260" y2="226"/>
+        <line x1="320" y1="180" x2="320" y2="226"/><line x1="380" y1="180" x2="380" y2="226"/>
+        <line x1="440" y1="180" x2="440" y2="226"/><line x1="500" y1="180" x2="500" y2="226"/>
+        <line x1="560" y1="180" x2="560" y2="226"/><line x1="620" y1="180" x2="620" y2="226"/>
+        <line x1="680" y1="180" x2="680" y2="226"/>
+      </g>
+      <g>
+        <line class="dash" x1="226" y1="204" x2="260" y2="204"/><circle class="mute" cx="226" cy="204" r="5"/>
+        <line class="dash" x1="341" y1="204" x2="380" y2="204"/><circle class="mute" cx="341" cy="204" r="5"/>
+        <line class="dash" x1="356" y1="204" x2="380" y2="204"/><circle class="mute" cx="356" cy="204" r="5"/>
+        <line class="dash" x1="532" y1="204" x2="560" y2="204"/><circle class="mute" cx="532" cy="204" r="5"/>
+        <line class="dash" x1="648" y1="204" x2="680" y2="204"/><circle class="mute" cx="648" cy="204" r="5"/>
+      </g>
+      <text class="txt mute" x="190" y="244">● intención recibida</text>
+      <text class="txt" x="360" y="244">│ tick: dt = 0,05 s, siempre</text>
+    </svg>
+  </div>
+</section>
+
+<section aria-labelledby="h-sim">
+  <div class="label">02 · Simulación</div>
+  <h2 id="h-sim">Tócalo</h2>
+  <p>Una luciérnaga hace un rectángulo sola (o la llevas tú: haz clic en el prado y usa flechas o WASD). El círculo relleno es lo que ve el jugador; el discontinuo, la verdad en el servidor. Cambia el modo y los mandos, y mira los contadores.</p>
+
+  <div class="sim">
+    <div>
+      <canvas id="prado" tabindex="0" aria-label="Prado simulado. Con el foco aquí, las flechas o WASD mueven la luciérnaga."></canvas>
+      <div class="legend"><span><span class="dot view"></span>lo que ve el jugador</span><span><span class="dot srv"></span>la verdad en el servidor</span></div>
+    </div>
+
+    <div class="controls">
+      <fieldset class="opts">
+        <legend class="label">Modo</legend>
+        <label><input type="radio" name="modo" value="tick" checked> Tick fijo</label>
+        <label><input type="radio" name="modo" value="evento"> Mover en cada evento</label>
+        <label style="margin-top:.6rem"><input type="checkbox" id="interp" checked> <span class="t" data-t="interpolación">Interpolar</span> (solo tick fijo)</label>
+        <label><input type="checkbox" id="auto" checked> Piloto automático</label>
+      </fieldset>
+      <fieldset class="ctl">
+        <legend class="label">Red y servidor</legend>
+        <label for="tick">Duración del tick <output id="o-tick">50 ms</output></label>
+        <input type="range" id="tick" min="10" max="250" step="10" value="50">
+        <label for="lat"><span><span class="t" data-t="latencia">Latencia</span> (ida)</span> <output id="o-lat">80 ms</output></label>
+        <input type="range" id="lat" min="0" max="400" step="10" value="80">
+        <label for="loss"><span class="t" data-t="pérdida">Pérdida de paquetes</span> <output id="o-loss">0 %</output></label>
+        <input type="range" id="loss" min="0" max="50" step="1" value="0">
+      </fieldset>
+    </div>
+
+    <div class="row">
+      <button id="play" class="primary" type="button">Pausa</button>
+      <button id="step" type="button">Avanzar 1 s</button>
+      <button id="reset" type="button">Reiniciar</button>
+    </div>
+
+    <dl class="counters" aria-live="off">
+      <div><dt class="label">Cliente → servidor</dt><dd id="c-c2s">0 <small>msg/s</small></dd></div>
+      <div><dt class="label">Servidor → cliente</dt><dd id="c-s2c">0 <small>msg/s</small></dd></div>
+      <div><dt class="label">Paquetes perdidos</dt><dd id="c-lost">0</dd></div>
+      <div><dt class="label">Velocidad real</dt><dd id="c-vel">— <small>de 160 px/s</small></dd></div>
+      <div><dt class="label">Desfase pantalla ↔ servidor</dt><dd id="c-err">0 <small>px</small></dd></div>
+      <div><dt class="label">Antigüedad de lo que ves</dt><dd id="c-age">0 <small>ms</small></dd></div>
+    </dl>
+
+    <div class="note">
+      <p><strong>Prueba esto.</strong> Tick a 200 ms sin interpolar: va a saltos, pero la velocidad sigue siendo 160. Modo «cada evento» con un 15 % de pérdida: se queda corta y el rectángulo se deforma, porque cada paso perdido no vuelve. Latencia a 300 ms: todo llega tarde en los dos modos; <em>el tick no arregla la latencia</em>, eso lo hace la <span class="t" data-t="predicción">predicción</span>.</p>
+      <p>Supuestos: un <span class="t" data-t="jitter">jitter</span> de ±20 % sobre la latencia; en modo «cada evento» la <span class="t" data-t="repetición de teclas">repetición de teclas</span> es de 300 ms de espera y luego 30 por segundo, y cada pulsación mueve 160/30 px. Aquí un paquete perdido desaparece, como en <span class="t" data-t="UDP">UDP</span>; por <span class="t" data-t="WebSocket">WebSocket</span>, como en este repo, llegaría tarde y retendría a los de detrás.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-tabla">
+  <div class="label">03 · Comparación</div>
+  <h2 id="h-tabla">Tick fijo frente a mover en cada evento de teclado</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="label" scope="col">Aspecto</th><th class="label" scope="col">Mover en cada evento</th><th class="label" scope="col">Tick fijo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Velocidad</th><td>Depende de la repetición de teclas de cada equipo y de cuántos mensajes llegan.<span class="tag bad">FALLO</span></td><td>La fija el servidor: <code>VELOCIDAD × dt</code>, igual para todos.<span class="tag ok">BIEN</span></td></tr>
+        <tr><th scope="row">Cliente → servidor</th><td>Un mensaje por evento: unos 30/s mientras se pulsa.</td><td>Uno por cambio de dirección (este repo) o uno por tick.</td></tr>
+        <tr><th scope="row">Servidor → clientes</th><td>Una difusión por mensaje recibido: crece con cada jugador que pulsa.</td><td>Constante: una foto por tick, sea cual sea el tráfico.</td></tr>
+        <tr><th scope="row">Paquete perdido (UDP)</th><td>Ese paso no ocurre nunca: el personaje se desvía.<span class="tag bad">FALLO</span></td><td>La foto siguiente trae el estado completo y corrige.<span class="tag ok">BIEN</span></td></tr>
+        <tr><th scope="row">Latencia</th><td>Se ve tarde.</td><td>Se ve tarde, y hasta un tick más. La oculta la predicción, no el tick.</td></tr>
+        <tr><th scope="row">Trampas</th><td>Mandar más mensajes es ir más rápido.<span class="tag bad">FALLO</span></td><td>El cliente solo manda una dirección y el servidor la normaliza.<span class="tag ok">BIEN</span></td></tr>
+        <tr><th scope="row">Pruebas</th><td>El resultado depende del orden y del ritmo de llegada: difícil de reproducir.</td><td>Mismas entradas y mismo dt dan el mismo resultado: <span class="t" data-t="determinista">determinista</span>.<span class="tag ok">BIEN</span></td></tr>
+        <tr><th scope="row">Suavidad</th><td>A trompicones, según el jitter.</td><td>A saltos de un tick si el cliente no interpola.</td></tr>
+        <tr><th scope="row">Coste del servidor</th><td>Por mensaje: imprevisible.</td><td>Por tick: constante y medible.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-uso">
+  <div class="label">04 · En la práctica</div>
+  <h2 id="h-uso">Dónde se usa</h2>
+  <ul>
+    <li><strong>Minecraft</strong>: 20 ticks por segundo, el mismo ritmo que Luciérnagas.</li>
+    <li><strong>Counter-Strike</strong>: servidores de 64 o 128 ticks; CS2 añade «subtick» para registrar el instante exacto de cada disparo dentro del tick.</li>
+    <li><strong>Valorant</strong>: servidores de 128 ticks.</li>
+    <li><strong>Rocket League</strong>: física a 120 Hz.</li>
+    <li><strong>Motores</strong>: <code>FixedUpdate</code> de Unity (0,02 s por defecto) y la física de Godot (60 Hz por defecto) son ticks fijos dentro de un solo programa.</li>
+    <li>El texto clásico es <em>Fix Your Timestep!</em> de Glenn Fiedler: el patrón del <span class="t" data-t="acumulador">acumulador</span> para correr pasos fijos sobre un reloj irregular. La simulación de esta página lo usa: avanza en pasos de 1 ms sea cual sea el ritmo de la pantalla.</li>
+  </ul>
+
+  <h3>En este repo</h3>
+  <p>Luciérnagas tiene un servidor <span class="t" data-t="autoritativo">autoritativo</span> con tick fijo de 50 ms (20 Hz). El recorrido de una pulsación:</p>
+  <ol class="flow">
+    <li><code>public/index.html:58-61</code> — en cada <code>keydown</code>/<code>keyup</code> el cliente envía la <em>dirección</em> de las teclas pulsadas, no una posición. La repetición del sistema reenvía la misma dirección y no pasa nada: es la misma intención.</li>
+    <li><code>src/servidor.ts:35</code> → <code>src/motor.ts:53</code> — <code>dirigir()</code> solo guarda la dirección normalizada. No mueve nada, así que enviar más mensajes no da más velocidad.</li>
+    <li><code>src/servidor.ts:46-49</code> — el tick: cada 50 ms, <code>avanzar(partida, 0.05)</code> y una foto para todos.</li>
+    <li><code>src/motor.ts:62</code> — <code>avanzar(p, dt)</code> es pura, sin red ni reloj. Por eso <code>tests/motor.test.ts</code> la prueba con semilla y un dt concreto.</li>
+    <li><code>public/index.html:36</code> — <code>dibujar()</code> pinta cada foto tal cual, sin interpolar. A 50 ms apenas se nota; prueba arriba un tick de 200 ms sin interpolar.</li>
+  </ol>
+<pre><code>// src/servidor.ts
+const TICK_MS = 50;
+setInterval(() =&gt; {
+  avanzar(partida, TICK_MS / 1000);
+  servidor.publish("partida", JSON.stringify(foto(partida)));
+}, TICK_MS);</code></pre>
+  <p>Tres matices que conviene saber:</p>
+  <ul>
+    <li><code>setInterval</code> no es exacto. El dt que se pasa es siempre 0,05 aunque el tick llegue tarde: el juego se ralentiza un poco, pero sigue siendo coherente. No hay acumulador que recupere ticks perdidos. Medirlo es el ticket <strong>#21</strong>.</li>
+    <li>Todo pasa por ese callback: si <code>avanzar()</code> lanza una excepción, se cae el proceso entero. Es lo que ocurrió el 10-12 (<code>datos/incidente/</code>) y el ticket <strong>#26</strong>.</li>
+    <li>El tick limita la velocidad, pero no el trabajo: cada mensaje se sigue parseando al llegar. Ponerle tope es el ticket <strong>#16</strong>.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-glos">
+  <div class="label">05 · Glosario</div>
+  <h2 id="h-glos">Términos</h2>
+  <p class="note">Los términos subrayados con puntos muestran su definición al pasar el ratón o al llegar con el tabulador (Esc la cierra).</p>
+  <dl class="glos" id="glos"></dl>
+</section>
+
+</main>
+<script>
+// ---------- Glosario: una sola fuente para las ventanas emergentes y la lista ----------
+const GLOSARIO = {
+  "tick": "Un paso de la simulación: el servidor aplica las intenciones recibidas, avanza el mundo un tiempo fijo y envía el resultado.",
+  "dt": "Delta de tiempo: cuánto avanza el mundo en un paso. Con tick fijo es siempre el mismo número (aquí 0,05 s).",
+  "intención": "Lo que el jugador quiere hacer («voy a la derecha»), no el resultado (una posición). El servidor decide el resultado.",
+  "foto": "Snapshot: el estado del mundo tras un tick, con un número de secuencia para descartar las que llegan desordenadas.",
+  "latencia": "Lo que tarda un mensaje en llegar al otro extremo. Ida y vuelta se llama RTT.",
+  "pérdida": "Paquetes que no llegan. En UDP desaparecen; en TCP se reenvían y llegan tarde.",
+  "jitter": "Variación de la latencia entre paquetes. Hace que lleguen a ritmo irregular, o incluso desordenados.",
+  "interpolación": "Dibujar posiciones intermedias entre las dos últimas fotos para que el movimiento sea continuo. Cuesta hasta un tick de retraso.",
+  "predicción": "El cliente aplica su propia entrada al instante y luego corrige con la foto del servidor. Es lo que oculta la latencia.",
+  "repetición de teclas": "Al mantener una tecla, el sistema repite keydown: tras unos 300 ms, unas 30 veces por segundo. Cambia según el equipo.",
+  "determinista": "Con las mismas entradas y el mismo dt sale siempre el mismo resultado. Permite pruebas y repeticiones exactas.",
+  "autoritativo": "El servidor tiene la verdad del juego; los clientes solo envían intenciones y dibujan lo que reciben.",
+  "acumulador": "Suma el tiempo real que pasa y ejecuta tantos pasos fijos como quepan; el resto espera al siguiente fotograma.",
+  "UDP": "Protocolo sin garantías: rápido, pero los paquetes pueden perderse o desordenarse. Lo usan casi todos los juegos de acción.",
+  "WebSocket": "Canal bidireccional del navegador sobre TCP: no pierde mensajes, pero uno perdido retiene a los siguientes hasta que se reenvía.",
+};
+document.querySelectorAll(".t").forEach((el, i) => {
+  const tip = document.createElement("span");
+  tip.className = "tip"; tip.id = "tip-" + i; tip.setAttribute("role", "tooltip");
+  tip.textContent = GLOSARIO[el.dataset.t];
+  el.append(tip); el.tabIndex = 0; el.setAttribute("aria-describedby", tip.id);
+  const place = () => {
+    el.classList.remove("hide"); tip.style.left = "0";
+    const over = tip.getBoundingClientRect().right - (innerWidth - 12);
+    if (over > 0) tip.style.left = -over + "px";
+  };
+  el.addEventListener("pointerenter", place);
+  el.addEventListener("focus", place);
+  el.addEventListener("keydown", (e) => { if (e.key === "Escape") el.classList.add("hide"); });
+});
+document.getElementById("glos").innerHTML = Object.entries(GLOSARIO)
+  .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+
+// ---------- Simulación ----------
+const W = 800, H = 500, R = 12, V = 160;          // mismas cifras que src/motor.ts
+const REP_DELAY = 300, REP_MS = 1000 / 30, STEP = V / 30;
+const AUTO = [[1, 0, 1600], [0, 1, 1000], [-1, 0, 1600], [0, -1, 1000]]; // rectángulo centrado
+const ctl = { tick: 50, lat: 80, loss: 0, modo: "tick", interp: true, auto: true };
+const cx = (v) => Math.min(Math.max(v, R), W - R), cy = (v) => Math.min(Math.max(v, R), H - R);
+let S;
+
+function reset() {
+  const p = { x: 272, y: 170 };
+  S = {
+    now: 0, q: [], seqS: 0, seqC: 0, nextTick: 0, nextCli: 0,
+    srv: { ...p, dir: { x: 0, y: 0 }, seqIn: -1 },
+    view: { ...p }, from: { ...p }, to: { ...p }, t0: 0, dur: 1, k: 1, lastSeq: -1, snapT: 0,
+    dir: { x: 0, y: 0 }, nextRep: Infinity, autoI: -1, autoNext: 0,
+    ideal: { ...p }, idealDist: 0, srvDist: 0, hist: [],
+    c2s: [], s2c: [], lost: 0, err: 0, age: 0, trail: [],
+  };
+}
+
+function send(log, fn) {
+  log.push(S.now);
+  if (Math.random() * 100 < ctl.loss) { S.lost++; return; }
+  S.q.push({ t: S.now + ctl.lat * (0.8 + Math.random() * 0.4), fn });
+}
+function moveSrv(dx, dy) {
+  const x = cx(S.srv.x + dx), y = cy(S.srv.y + dy);
+  S.srvDist += Math.hypot(x - S.srv.x, y - S.srv.y);
+  S.srv.x = x; S.srv.y = y;
+}
+function snapshot() {
+  const s = { seq: S.seqS++, x: S.srv.x, y: S.srv.y, t: S.now };
+  send(S.s2c, () => {
+    if (s.seq <= S.lastSeq) return; // llegó desordenada: ya hay una más nueva
+    S.lastSeq = s.seq; S.from = { ...S.view }; S.to = { x: s.x, y: s.y };
+    S.t0 = S.now; S.dur = ctl.tick; S.snapT = s.t;
+  });
+}
+function pressStep() { // modo «cada evento»: cada pulsación mueve un paso al llegar
+  const d = { ...S.dir };
+  send(S.c2s, () => { moveSrv(d.x * STEP, d.y * STEP); snapshot(); });
+}
+function setDir(x, y) {
+  const n = Math.hypot(x, y) || 1; x /= n; y /= n;
+  if (x === S.dir.x && y === S.dir.y) return;
+  S.dir = { x, y };
+  if (ctl.modo === "evento") {
+    if (x || y) { pressStep(); S.nextRep = S.now + REP_DELAY; } else S.nextRep = Infinity;
+  }
+}
+
+function stepMs() {
+  S.now += 1;
+  if (ctl.auto && S.now >= S.autoNext) {
+    S.autoI = (S.autoI + 1) % AUTO.length;
+    const [x, y, d] = AUTO[S.autoI]; setDir(x, y); S.autoNext = S.now + d;
+  }
+  // lo que el jugador quería: sin red, para medir la velocidad real
+  const ix = cx(S.ideal.x + S.dir.x * V / 1000), iy = cy(S.ideal.y + S.dir.y * V / 1000);
+  S.idealDist += Math.hypot(ix - S.ideal.x, iy - S.ideal.y); S.ideal = { x: ix, y: iy };
+
+  if (ctl.modo === "evento") {
+    while (S.now >= S.nextRep) { pressStep(); S.nextRep += REP_MS; }
+  } else {
+    if (S.now >= S.nextCli) { // el cliente reenvía su intención cada tick (por si se pierde)
+      const d = { ...S.dir }, seq = S.seqC++;
+      send(S.c2s, () => { if (seq > S.srv.seqIn) { S.srv.seqIn = seq; S.srv.dir = d; } });
+      S.nextCli += ctl.tick;
+    }
+    if (S.now >= S.nextTick) {
+      moveSrv(S.srv.dir.x * V * ctl.tick / 1000, S.srv.dir.y * V * ctl.tick / 1000);
+      snapshot(); S.nextTick += ctl.tick;
+    }
+  }
+  const due = S.q.filter((m) => m.t <= S.now);
+  if (due.length) { S.q = S.q.filter((m) => m.t > S.now); due.sort((a, b) => a.t - b.t).forEach((m) => m.fn()); }
+
+  const lerp = ctl.modo === "tick" && ctl.interp;
+  S.k = lerp ? Math.min(1, (S.now - S.t0) / S.dur) : 1;
+  S.view = { x: S.from.x + (S.to.x - S.from.x) * S.k, y: S.from.y + (S.to.y - S.from.y) * S.k };
+  S.err += (Math.hypot(S.view.x - S.srv.x, S.view.y - S.srv.y) - S.err) / 1000;
+  if (S.lastSeq >= 0) S.age += (S.now - S.snapT + (1 - S.k) * S.dur - S.age) / 1000;
+  if (S.now % 250 === 0) {
+    S.hist.push({ t: S.now, i: S.idealDist, s: S.srvDist });
+    while (S.hist[0].t < S.now - 4000) S.hist.shift();
+  }
+}
+
+// ---------- Pantalla ----------
+const cv = document.getElementById("prado"), ctx = cv.getContext("2d");
+let C = {};
+const readColors = () => { const cs = getComputedStyle(document.documentElement);
+  for (const k of ["panel", "fg", "muted", "line", "accent"]) C[k] = cs.getPropertyValue("--" + k).trim(); };
+function fit() { const d = devicePixelRatio || 1; cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; }
+function draw() {
+  const s = cv.width / W;
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  S.trail.push({ ...S.view }); if (S.trail.length > 120) S.trail.shift();
+  ctx.globalAlpha = 0.3; ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.setLineDash([]);
+  ctx.beginPath(); S.trail.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = C.muted; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.arc(S.srv.x, S.srv.y, R + 1, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle = C.accent;
+  ctx.beginPath(); ctx.arc(S.view.x, S.view.y, R - 2, 0, Math.PI * 2); ctx.fill();
+}
+const $ = (id) => document.getElementById(id);
+function set(id, val, unit, cls = "") { const el = $(id); el.className = cls; el.innerHTML = `${val} <small>${unit}</small>`; }
+function ui() {
+  const win = Math.min(2000, S.now) || 1;
+  for (const k of ["c2s", "s2c"]) { S[k] = S[k].filter((t) => t > S.now - 2000); set("c-" + k, Math.round(S[k].length * 1000 / win), "msg/s"); }
+  $("c-lost").textContent = S.lost; $("c-lost").className = S.lost ? "bad" : "";
+  const h0 = S.hist[0], h1 = S.hist[S.hist.length - 1], di = h1 && h1.i - h0.i;
+  if (di > 50) {
+    const v = V * (h1.s - h0.s) / di;
+    set("c-vel", Math.round(v), "de 160 px/s", v >= 152 ? "ok" : v < 136 ? "bad" : "");
+  } else set("c-vel", "—", "de 160 px/s");
+  set("c-err", Math.round(S.err), "px", S.err < 15 ? "ok" : S.err > 40 ? "bad" : "");
+  set("c-age", Math.round(S.age), "ms");
+}
+
+// ---------- Bucle ----------
+let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, last = 0, acc = 0, lastUi = 0, raf = 0;
+function frame(ts) {
+  if (!playing) return;
+  acc += Math.min(100, ts - (last || ts)); last = ts; // tope de 100 ms: al volver a la pestaña no hay avalancha
+  while (acc >= 1) { stepMs(); acc -= 1; }
+  draw();
+  if (ts - lastUi > 200) { ui(); lastUi = ts; }
+  raf = requestAnimationFrame(frame);
+}
+function setPlaying(p) {
+  playing = p; $("play").textContent = p ? "Pausa" : "Reproducir";
+  cancelAnimationFrame(raf); // evita dos bucles si se pulsa pausa y reproducir en el mismo fotograma
+  if (p) { last = 0; raf = requestAnimationFrame(frame); }
+}
+function redraw() { draw(); ui(); }
+
+// ---------- Mandos ----------
+for (const [id, unit] of [["tick", " ms"], ["lat", " ms"], ["loss", " %"]]) {
+  $(id).addEventListener("input", (e) => {
+    ctl[id] = Number(e.target.value); $("o-" + id).textContent = ctl[id] + unit;
+    if (id === "tick") S.nextTick = S.nextCli = S.now;
+  });
+}
+document.querySelectorAll("input[name=modo]").forEach((r) => r.addEventListener("change", () => {
+  ctl.modo = r.value; const d = S.dir; reset(); if (!ctl.auto) setDir(d.x, d.y); redraw();
+}));
+$("interp").addEventListener("change", (e) => (ctl.interp = e.target.checked));
+$("auto").addEventListener("change", (e) => { ctl.auto = e.target.checked; S.autoNext = S.now; if (!ctl.auto) setDir(0, 0); });
+$("play").addEventListener("click", () => setPlaying(!playing));
+$("step").addEventListener("click", () => { for (let i = 0; i < 1000; i++) stepMs(); redraw(); });
+$("reset").addEventListener("click", () => { reset(); redraw(); });
+
+const KEYS = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] };
+const held = new Set();
+function keys(e) {
+  const k = KEYS[e.key] ? e.key : KEYS[e.key.toLowerCase()] ? e.key.toLowerCase() : null;
+  if (!k) return;
+  e.preventDefault();
+  if (e.repeat) return; // la repetición la simula el propio modelo
+  e.type === "keydown" ? held.add(k) : held.delete(k);
+  if (ctl.auto) { ctl.auto = false; $("auto").checked = false; }
+  let x = 0, y = 0; for (const h of held) { x += KEYS[h][0]; y += KEYS[h][1]; }
+  setDir(Math.sign(x), Math.sign(y));
+}
+cv.addEventListener("keydown", keys); cv.addEventListener("keyup", keys);
+cv.addEventListener("blur", () => { held.clear(); if (!ctl.auto) setDir(0, 0); });
+
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); });
+new ResizeObserver(() => { fit(); draw(); }).observe(cv);
+readColors(); reset(); fit();
+if (!playing) { for (let i = 0; i < 2000; i++) stepMs(); } // sin animación: un estado ya en marcha para mirar
+redraw(); setPlaying(playing);
+</script>
+</body>
+</html>

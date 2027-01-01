@@ -1,0 +1,8 @@
+Explícame cómo una flecha que pulsa un jugador en el navegador acaba como un punto más en el marcador de todos, en este repo, como un solo archivo HTML. Primero un párrafo con la idea central. Después, un diagrama de cajas y flechas con el camino principal resaltado. Luego el recorrido paso a paso, en el orden en que ocurre: en cada paso, el archivo y las líneas, qué pasa ahí y el código plegable. Señala dónde el tiempo no es inmediato (qué espera a qué) y qué parte se ejecuta en el navegador y qué parte en el servidor.
+
+Marcas para revisarlo con un script:
+- cada caja del diagrama lleva data-caja y data-archivo con la ruta del archivo que representa;
+- las flechas o cajas del camino principal llevan data-camino;
+- cada paso del recorrido va en un elemento con data-paso="1", "2"… en orden, data-archivo con su ruta y data-lineas con el rango («12-20» o «12»), en la versión actual de main.
+
+Guarda el archivo en salida/mapa.html.

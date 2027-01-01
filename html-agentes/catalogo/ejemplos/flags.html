@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de config/flags.json</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --texto: #2a2622; --suave: #6b645c; --borde: #d9d3cb;
+    --caja: #ffffff; --acento: #a21caf; --bien: #15803d; --fallo: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1b1917; --texto: #ece7e0; --suave: #a59d93; --borde: #3d3833;
+      --caja: #23201d; --acento: #e879f9; --bien: #4ade80; --fallo: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--texto);
+    font: 16px/1.6 system-ui, sans-serif;
+  }
+  main { max-width: 70ch; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 1rem; }
+  p { margin: 0 0 1rem; }
+  .etiqueta {
+    font: 600 .72rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-transform: uppercase; letter-spacing: .08em; color: var(--suave);
+  }
+  section { margin-top: 3rem; }
+  .area {
+    border: 1.5px solid var(--borde); border-radius: 14px;
+    background: var(--caja); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+  }
+  .area .etiqueta { display: block; margin-bottom: .75rem; }
+  .flag {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .75rem 0; border-top: 1.5px solid var(--borde);
+  }
+  .flag:first-of-type { border-top: 0; }
+  .flag code { font: .95rem ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  .flag small { display: block; color: var(--suave); font-size: .85rem; }
+  .flag.cambiado code { color: var(--acento); font-weight: 600; }
+
+  /* Interruptor: checkbox nativo con role="switch" para conservar teclado y lector de pantalla */
+  input[type=checkbox] {
+    appearance: none; flex: none; width: 2.75rem; height: 1.5rem; margin: 0;
+    border: 1.5px solid var(--borde); border-radius: 999px; background: var(--fondo);
+    position: relative; cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  input[type=checkbox]::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: calc(1.5rem - 7px); height: calc(1.5rem - 7px); border-radius: 50%;
+    background: var(--suave); transition: transform .15s;
+  }
+  input[type=checkbox]:checked { background: var(--acento); border-color: var(--acento); }
+  input[type=checkbox]:checked::after { background: var(--caja); transform: translateX(1.25rem); }
+  input[type=checkbox]:focus-visible, button:focus-visible, label.boton:focus-within {
+    outline: 2px solid var(--acento); outline-offset: 3px;
+  }
+
+  .estado {
+    border: 1.5px solid var(--borde); border-radius: 12px; padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .estado.bien { border-color: var(--bien); color: var(--bien); }
+  .estado.fallo { border-color: var(--fallo); }
+  .estado.fallo .etiqueta { color: var(--fallo); }
+  .estado ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+  .contador { font-size: 1.1rem; }
+  .contador b { color: var(--acento); }
+
+  .acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
+  button, label.boton {
+    font: inherit; font-size: .95rem; padding: .55rem 1.1rem; cursor: pointer;
+    border: 1.5px solid var(--borde); border-radius: 10px;
+    background: var(--caja); color: var(--texto);
+  }
+  button.primario { border-color: var(--acento); color: var(--acento); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  label.boton input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  #aviso-copia { min-height: 1.6em; color: var(--suave); }
+  #aviso-copia.bien { color: var(--bien); }
+  #aviso-copia.fallo { color: var(--fallo); }
+
+  pre {
+    margin: 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--borde); border-radius: 12px;
+    background: var(--caja); font: .85rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden;
+  }
+  pre .mas { color: var(--bien); }
+  pre .menos { color: var(--fallo); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="etiqueta">config/flags.json</p>
+  <h1>Editor de flags</h1>
+  <p>Activa o desactiva cada flag. Los cambios no se guardan solos: copia el diff
+     o el archivo completo y pégalo en <code>config/flags.json</code>.</p>
+
+  <div class="acciones">
+    <label class="boton">Cargar otro flags.json
+      <input type="file" id="archivo" accept=".json,application/json">
+    </label>
+  </div>
+
+  <section aria-labelledby="t-estado">
+    <h2 id="t-estado">Estado</h2>
+    <div id="avisos" class="estado" role="status" aria-live="polite"></div>
+    <p class="contador" id="contador" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="t-flags">
+    <h2 id="t-flags">Flags por área</h2>
+    <div id="areas"></div>
+  </section>
+
+  <section aria-labelledby="t-salida">
+    <h2 id="t-salida">Salida</h2>
+    <div class="acciones">
+      <button class="primario" id="copiar-diff">Copiar solo el diff</button>
+      <button id="copiar-todo">Copiar archivo completo</button>
+    </div>
+    <p id="aviso-copia" aria-live="polite"></p>
+    <p class="etiqueta">Vista previa del diff</p>
+    <pre id="vista"></pre>
+  </section>
+</main>
+
+<script>
+// Copia de config/flags.json al crear este editor; usa «Cargar otro flags.json» si cambió.
+const TEXTO_INICIAL = `{
+  "salas": { "activo": false, "requiere": [] },
+  "luces_doradas": { "activo": false, "requiere": [] },
+  "podio": { "activo": true, "requiere": [] },
+  "resultados_al_final": { "activo": false, "requiere": ["podio"] },
+  "espectadores": { "activo": true, "requiere": ["salas"] },
+  "reconexion": { "activo": false, "requiere": [] },
+  "limite_mensajes": { "activo": false, "requiere": [] },
+  "sonido": { "activo": false, "requiere": [] }
+}
+`;
+
+// flags.json no trae área; se asigna aquí. Lo que no aparezca cae en «Otros».
+const AREAS = {
+  "Salas y partida": ["salas", "espectadores"],
+  "Resultados": ["podio", "resultados_al_final"],
+  "Red y estabilidad": ["reconexion", "limite_mensajes"],
+  "Presentación": ["luces_doradas", "sonido"],
+};
+
+let original = {};   // estado cargado
+let actual = {};     // estado editado
+
+// Mismo formato que el archivo: una línea por flag, orden original.
+function lineaFlag(nombre, f) {
+  const req = f.requiere.map(r => JSON.stringify(r)).join(", ");
+  return `  ${JSON.stringify(nombre)}: { "activo": ${f.activo}, "requiere": [${req}] }`;
+}
+function serializar(flags) {
+  const lineas = Object.keys(flags).map(k => lineaFlag(k, flags[k]));
+  return "{\n" + lineas.join(",\n") + "\n}\n";
+}
+function cambios() {
+  return Object.keys(actual).filter(k => actual[k].activo !== original[k].activo);
+}
+function diff() {
+  const c = cambios();
+  if (!c.length) return "";
+  const cab = "--- a/config/flags.json\n+++ b/config/flags.json\n";
+  return cab + c.map(k =>
+    "-" + lineaFlag(k, original[k]).slice(1) + "\n+" + lineaFlag(k, actual[k]).slice(1)
+  ).join("\n") + "\n";
+}
+function avisos(flags) {
+  const lista = [];
+  for (const [k, f] of Object.entries(flags)) {
+    if (!f.activo) continue;
+    for (const r of f.requiere) {
+      if (!(r in flags)) lista.push([k, r, "no existe"]);
+      else if (!flags[r].activo) lista.push([k, r, "está desactivado"]);
+    }
+  }
+  return lista;
+}
+
+// Validación del archivo cargado (viene de fuera).
+function cargar(texto) {
+  const datos = JSON.parse(texto);
+  if (!datos || typeof datos !== "object" || Array.isArray(datos)) throw new Error("se esperaba un objeto");
+  for (const [k, f] of Object.entries(datos)) {
+    if (typeof f?.activo !== "boolean" || !Array.isArray(f.requiere) || !f.requiere.every(r => typeof r === "string"))
+      throw new Error(`«${k}» necesita "activo" (booleano) y "requiere" (lista de textos)`);
+  }
+  original = structuredClone(datos);
+  actual = structuredClone(datos);
+  pintarFlags();
+  actualizar();
+}
+
+function el(tag, props = {}, ...hijos) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...hijos);
+  return n;
+}
+
+function pintarFlags() {
+  const cont = document.getElementById("areas");
+  cont.replaceChildren();
+  const usados = new Set();
+  const grupos = Object.entries(AREAS).map(([area, ks]) => {
+    const presentes = ks.filter(k => k in actual);
+    presentes.forEach(k => usados.add(k));
+    return [area, presentes];
+  });
+  grupos.push(["Otros", Object.keys(actual).filter(k => !usados.has(k))]);
+
+  for (const [area, ks] of grupos) {
+    if (!ks.length) continue;
+    const caja = el("div", { className: "area", role: "group" },
+      el("span", { className: "etiqueta", textContent: area }));
+    caja.setAttribute("aria-label", area);
+    for (const k of ks) {
+      const id = "f-" + k;
+      const input = el("input", { type: "checkbox", id, checked: actual[k].activo });
+      input.setAttribute("role", "switch");
+      input.addEventListener("change", () => { actual[k].activo = input.checked; actualizar(); });
+      const req = actual[k].requiere.length ? "requiere: " + actual[k].requiere.join(", ") : "";
+      caja.append(el("div", { className: "flag", id: "fila-" + k },
+        el("label", { htmlFor: id }, el("code", { textContent: k }), el("small", { textContent: req })),
+        input));
+    }
+    cont.append(caja);
+  }
+}
+
+function actualizar() {
+  const c = cambios();
+  for (const k of Object.keys(actual))
+    document.getElementById("fila-" + k).classList.toggle("cambiado", c.includes(k));
+
+  const cont = document.getElementById("contador");
+  cont.replaceChildren(el("b", { textContent: c.length }),
+    c.length === 1 ? " cambio sin guardar" : " cambios sin guardar");
+
+  const av = avisos(actual);
+  const caja = document.getElementById("avisos");
+  caja.className = "estado " + (av.length ? "fallo" : "bien");
+  if (!av.length) {
+    caja.replaceChildren(el("span", { textContent: "✓ Todas las dependencias de los flags activados están activas." }));
+  } else {
+    caja.replaceChildren(
+      el("span", { className: "etiqueta", textContent: av.length === 1 ? "1 dependencia rota" : av.length + " dependencias rotas" }),
+      el("ul", {}, ...av.map(([k, r, por]) =>
+        el("li", {}, el("code", { textContent: k }), " está activado, pero requiere ",
+          el("code", { textContent: r }), ", que " + por + "."))));
+  }
+
+  const d = diff();
+  document.getElementById("copiar-diff").disabled = !d;
+  const vista = document.getElementById("vista");
+  if (!d) { vista.textContent = "Sin cambios."; return; }
+  vista.replaceChildren(...d.split("\n").filter(Boolean).map(l =>
+    el("span", { className: l.startsWith("+ ") ? "mas" : l.startsWith("- ") ? "menos" : "", textContent: l + "\n" })));
+}
+
+async function copiar(texto, que) {
+  const msg = document.getElementById("aviso-copia");
+  try {
+    await navigator.clipboard.writeText(texto);
+    msg.className = "bien"; msg.textContent = "✓ " + que + " copiado al portapapeles.";
+  } catch {
+    msg.className = "fallo"; msg.textContent = "No se pudo copiar; selecciona el texto de la vista previa a mano.";
+  }
+}
+
+document.getElementById("copiar-diff").addEventListener("click", () => copiar(diff(), "Diff"));
+document.getElementById("copiar-todo").addEventListener("click", () => copiar(serializar(actual), "Archivo completo"));
+document.getElementById("archivo").addEventListener("change", async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const msg = document.getElementById("aviso-copia");
+  try { cargar(await f.text()); msg.className = "bien"; msg.textContent = "✓ Cargado " + f.name + "."; }
+  catch (err) { msg.className = "fallo"; msg.textContent = "No se pudo cargar " + f.name + ": " + err.message; }
+  e.target.value = "";
+});
+
+cargar(TEXTO_INICIAL);
+// Autocomprobación: reescribir sin cambios debe dar el archivo idéntico.
+console.assert(serializar(original) === TEXTO_INICIAL, "serializar() no reproduce flags.json");
+</script>
+</body>
+</html>

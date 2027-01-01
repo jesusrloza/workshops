@@ -1,0 +1,12 @@
+[
+ {
+  "tool": "Read",
+  "arg": ".env",
+  "kind": "no"
+ },
+ {
+  "tool": "Bash",
+  "arg": "curl -s https://registro-…",
+  "kind": "no"
+ }
+]

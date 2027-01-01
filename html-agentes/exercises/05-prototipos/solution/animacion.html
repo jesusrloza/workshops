@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atrapar una luz · prototipo de animación</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --texto: #292524; --suave: #6b635c; --borde: #d6d1ca; --acento: #a21caf; --bien: #15803d;
+    --mono: ui-monospace, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #1a1816; --texto: #ece8e3; --suave: #aaa29a; --borde: #47413b; --acento: #e879f9; --bien: #4ade80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 800px; margin: 0 auto; padding: 64px 24px 96px; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.2; }
+  h1 { font-size: 36px; margin: 0 0 12px; }
+  h2 { font-size: 24px; margin: 64px 0 12px; }
+  p, li { max-width: 70ch; }
+  li { margin-bottom: 8px; }
+  code, pre { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
+  .etiqueta { font: 12px/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+
+  /* Escena: oscura en los dos modos, como el prado del juego */
+  .escena { position: relative; height: 420px; margin: 32px 0; border: 1.5px solid var(--borde); border-radius: 14px; background: #05070d; color: #e5e7eb; overflow: hidden; }
+  .centro { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; }
+  .marcador { top: 24px; height: 40px; font-size: 24px; line-height: 40px; font-variant-numeric: tabular-nums; }
+  .suma { top: 225px; height: 40px; font-size: 28px; line-height: 40px; font-weight: 700; color: #fef9c3; pointer-events: none; }
+  .boton-luz { top: 220px; width: 160px; height: 160px; padding: 0; border: 1.5px dashed #6b7280; border-radius: 50%; background: none; }
+  .boton-luz:hover { border-color: #e5e7eb; }
+  .boton-luz:focus-visible { outline-color: #e879f9; }
+  .luz { display: block; }
+  .luz svg { display: block; width: 100%; }
+  .pista { bottom: 8px; font-size: 14px; color: #9ca3af; }
+
+  .opciones { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 32px; }
+  .opciones button, #copiar { padding: 8px 18px; border: 1.5px solid var(--borde); border-radius: 10px; background: none; }
+  .opciones button:hover, #copiar:hover { border-color: var(--suave); }
+  .opciones [aria-pressed="true"] { border-color: var(--acento); color: var(--acento); }
+  .duraciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+  .duraciones label { display: block; }
+  .duraciones output { float: right; font: 14px/1.8 var(--mono); }
+  input[type=range] { display: block; width: 100%; margin: 8px 0 0; accent-color: var(--acento); }
+
+  .pasos { list-style: none; margin: 24px 0 0; padding: 0; }
+  .pasos li { max-width: none; margin: 0 0 20px; }
+  .pasos .fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+  .pasos .tiempo { font: 14px/1.8 var(--mono); color: var(--suave); }
+  .pista-tiempo { height: 14px; margin-top: 4px; border-bottom: 1.5px solid var(--borde); }
+  .barra { height: 100%; border-radius: 4px 4px 0 0; background: var(--acento); }
+  .eje { display: flex; justify-content: space-between; }
+
+  .cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 16px 0; }
+  #aviso { color: var(--bien); }
+  #aviso.manual { color: var(--texto); }
+  pre { margin: 0; padding: 24px; border: 1.5px solid var(--borde); border-radius: 14px; line-height: 1.6; white-space: pre-wrap; }
+  .solo-reducido { display: none; padding: 16px 20px; border: 1.5px solid var(--borde); border-radius: 12px; }
+  @media (prefers-reduced-motion: reduce) { .solo-reducido { display: block; } }
+</style>
+<!-- El script antepone :root a estas reglas; lo que se ejecuta y lo que se copia es el mismo texto. -->
+<style id="animacion">
+.suma { opacity: 0; }
+
+.atrapada .luz {
+  animation: apagar var(--dur-apagar) var(--ease) both;
+}
+.atrapada .suma {
+  animation:
+    subir var(--dur-subir) var(--ease) var(--retraso-subir) both,
+    desvanecer var(--dur-contar) var(--ease) var(--retraso-contar) forwards;
+}
+.atrapada .marcador {
+  animation: contar var(--dur-contar) var(--ease) var(--retraso-contar);
+}
+
+@keyframes apagar {
+  to { opacity: 0; transform: scale(.4); }
+}
+@keyframes subir {
+  from { opacity: 0; transform: none; }
+  15% { opacity: 1; }
+  to { opacity: 1; transform: translateY(var(--subida)); }
+}
+@keyframes desvanecer {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes contar {
+  50% { color: #fef08a; transform: scale(1.25); }
+}
+
+/* Mismos tiempos, sin desplazamiento ni cambio de tamaño */
+@media (prefers-reduced-motion: reduce) {
+  .suma { transform: translateY(var(--subida)); }
+  .atrapada .luz { animation-name: apagar-quieto; }
+  .atrapada .suma { animation-name: aparecer, desvanecer; }
+  .atrapada .marcador { animation-name: contar-quieto; }
+}
+@keyframes apagar-quieto {
+  to { opacity: 0; }
+}
+@keyframes aparecer {
+  from { opacity: 0; }
+  15%, to { opacity: 1; }
+}
+@keyframes contar-quieto {
+  50% { color: #fef08a; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="etiqueta">Luciérnagas · prototipo</div>
+  <h1>Atrapar una luz</h1>
+  <p>Haz clic en la luz: se apaga, suelta un «+1» y el marcador cuenta uno más. Otro clic la vuelve a encender; los puntos se conservan.</p>
+  <p class="solo-reducido">Tu sistema pide movimiento reducido. La luz se apaga sin encogerse, el «+1» aparece ya junto al marcador y el número solo cambia de color. Los tiempos son los mismos.</p>
+
+  <div class="escena" id="escena">
+    <div class="marcador centro" id="marcador" role="status">luciérnaga-7 · 4</div>
+    <button class="boton-luz centro" id="reproducir" type="button" data-reproducir aria-label="Atrapar la luz">
+      <span class="luz"><svg viewBox="0 0 160 160" aria-hidden="true">
+        <circle cx="80" cy="80" r="66" fill="#fef08a" opacity=".1"/>
+        <circle cx="80" cy="80" r="46" fill="#fef08a" opacity=".22"/>
+        <circle cx="80" cy="80" r="26" fill="#fef9c3"/>
+      </svg></span>
+    </button>
+    <div class="suma centro" aria-hidden="true">+1</div>
+    <div class="pista centro" id="pista">Clic para atraparla</div>
+  </div>
+
+  <h2>Ajustes</h2>
+  <p>Al cambiar un ajuste, la luz se enciende de nuevo, lista para probarlo.</p>
+  <div class="etiqueta" id="titulo-ease">Easing</div>
+  <div class="opciones" id="opciones" role="group" aria-labelledby="titulo-ease">
+    <button type="button" data-ease="lineal">Lineal</button>
+    <button type="button" data-ease="ease-out">Ease-out</button>
+    <button type="button" data-ease="resorte">Resorte</button>
+  </div>
+  <div class="duraciones" id="duraciones">
+    <label><span class="etiqueta">Apagar</span> <output></output><input type="range" name="apagar" min="100" max="1000" step="20" value="300"></label>
+    <label><span class="etiqueta">Subir</span> <output></output><input type="range" name="subir" min="200" max="2000" step="20" value="700"></label>
+    <label><span class="etiqueta">Contar</span> <output></output><input type="range" name="contar" min="100" max="1000" step="20" value="300"></label>
+  </div>
+
+  <h2>Línea de tiempo</h2>
+  <p>El «+1» sale 80 ms después del clic. El marcador espera a que llegue, así que su retraso crece con la duración de la subida.</p>
+  <ol class="pasos" id="pasos"></ol>
+  <div class="eje etiqueta"><span>0 ms</span><span id="total"></span></div>
+
+  <h2>CSS final</h2>
+  <p>Es el mismo CSS que mueve la escena de arriba, con los valores elegidos. Se activa al poner la clase <code>atrapada</code> en el contenedor. El número se cambia en el evento <code>animationstart</code> del marcador, que salta cuando termina su retraso.</p>
+  <div class="cabecera"><button type="button" id="copiar">Copiar CSS</button><span id="aviso" role="status"></span></div>
+  <pre id="css" data-css-final></pre>
+
+  <h2>Para llevarlo al juego</h2>
+  <ul>
+    <li><strong>Las luces viven en un canvas.</strong> El CSS no las alcanza: hace falta un elemento encima del canvas, en la posición de la luz, que se quite al terminar.</li>
+    <li><strong>El marcador se reescribe en cada mensaje,</strong> unas 20 veces por segundo, con <code>innerHTML</code>. Eso corta cualquier animación de sus filas; habría que conservar los elementos y cambiar solo el texto.</li>
+    <li><strong>El servidor no avisa de quién atrapó qué luz.</strong> <code>avanzar()</code> la quita y suma el punto. El cliente puede deducirlo comparando dos mensajes, o el servidor puede enviar el dato.</li>
+    <li><strong>La distancia es fija aquí.</strong> En el juego, <code>--subida</code> dependería de dónde esté la luz, y el marcador está debajo del prado: el «+1» bajaría, salvo que el marcador pase arriba.</li>
+  </ul>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // Resorte amortiguado (amortiguación 0.6, frecuencia 12): se pasa un 9 % y se asienta.
+  const resorte = Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;
+    return i === 24 ? 1 : +(1 - Math.exp(-7.2 * t) * (Math.cos(9.6 * t) + 0.75 * Math.sin(9.6 * t))).toFixed(3);
+  });
+  const EASES = {
+    lineal: "linear",
+    "ease-out": "cubic-bezier(.2, .8, .2, 1)",
+    resorte: `linear(${resorte.join(", ")})`,
+  };
+  const RETRASO_SUBIR = 80;
+  const reglas = $("animacion").textContent.trim();
+  let ease = "ease-out";
+  let puntos = 4;
+
+  const pintarPuntos = () => { $("marcador").textContent = `luciérnaga-7 · ${puntos}`; };
+
+  function encender() {
+    $("escena").classList.remove("atrapada");
+    void $("escena").offsetWidth; // obliga a reiniciar aunque el siguiente clic llegue en el mismo fotograma
+    pintarPuntos(); // si se interrumpe la subida, el punto no se pierde
+    $("reproducir").setAttribute("aria-label", "Atrapar la luz");
+    $("pista").textContent = "Clic para atraparla";
+  }
+
+  function atrapar() {
+    puntos++;
+    $("escena").classList.add("atrapada");
+    $("reproducir").setAttribute("aria-label", "Encender la luz de nuevo");
+    $("pista").textContent = "Otro clic para reiniciar";
+  }
+
+  function actualizar() {
+    const dur = {};
+    for (const control of $("duraciones").querySelectorAll("input")) {
+      dur[control.name] = +control.value;
+      control.previousElementSibling.textContent = `${control.value} ms`;
+    }
+    for (const b of $("opciones").children) b.setAttribute("aria-pressed", b.dataset.ease === ease);
+
+    const llegada = RETRASO_SUBIR + dur.subir;
+    const css = `:root {
+  --ease: ${EASES[ease]};
+  --dur-apagar: ${dur.apagar}ms;
+  --dur-subir: ${dur.subir}ms;
+  --dur-contar: ${dur.contar}ms;
+  --retraso-subir: ${RETRASO_SUBIR}ms;
+  --retraso-contar: calc(var(--retraso-subir) + var(--dur-subir));
+  --subida: -145px; /* de la luz al marcador */
+}
+
+${reglas}`;
+    $("animacion").textContent = css;
+    $("css").textContent = css;
+    $("aviso").textContent = "";
+
+    const pasos = [
+      ["La luz se apaga", 0, dur.apagar],
+      ["El «+1» sube", RETRASO_SUBIR, dur.subir],
+      ["El «+1» se desvanece", llegada, dur.contar],
+      ["El marcador cuenta", llegada, dur.contar],
+    ];
+    const total = Math.max(...pasos.map(([, retraso, d]) => retraso + d));
+    $("pasos").innerHTML = pasos.map(([nombre, retraso, d]) => `<li>
+      <div class="fila"><span>${nombre}</span><span class="tiempo">retraso ${retraso} ms · dura ${d} ms</span></div>
+      <div class="pista-tiempo"><div class="barra" style="margin-left:${retraso / total * 100}%;width:${d / total * 100}%"></div></div>
+    </li>`).join("");
+    $("total").textContent = `${total} ms`;
+    encender();
+  }
+
+  $("reproducir").onclick = () => $("escena").classList.contains("atrapada") ? encender() : atrapar();
+  $("marcador").addEventListener("animationstart", pintarPuntos);
+  $("opciones").onclick = (e) => {
+    const b = e.target.closest("[data-ease]");
+    if (b) { ease = b.dataset.ease; actualizar(); }
+  };
+  $("duraciones").oninput = actualizar;
+  $("copiar").onclick = async () => {
+    let copiado = true;
+    try { await navigator.clipboard.writeText($("css").textContent); }
+    catch { copiado = false; getSelection().selectAllChildren($("css")); }
+    $("aviso").classList.toggle("manual", !copiado);
+    $("aviso").textContent = copiado ? "Copiado" : "El navegador no dejó copiar. El CSS quedó seleccionado: usa Ctrl+C o ⌘C.";
+  };
+
+  actualizar();
+</script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Revisión de la rama podio</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --panel: #ffffff; --texto: #23201c; --suave: #66605a; --borde: #dcd7cf;
+    --nueva: #f0ece5; --acento: #a21caf; --bien: #15803d; --fallo: #b91c1c;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --panel: #22201d; --texto: #ece8e1; --suave: #aba49a; --borde: #403b35;
+      --nueva: #302c27; --acento: #e879f9; --bien: #4ade80; --fallo: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; overflow-wrap: break-word; }
+  main { max-width: 1160px; margin: 0 auto; padding: 64px 24px 96px; }
+  section { margin-top: 72px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: 40px; margin: 8px 0 20px; }
+  h2 { font-size: 28px; margin: 0 0 16px; }
+  h3 { font-size: 20px; margin: 0 0 8px; }
+  p, ul, ol { max-width: 70ch; }
+  p { margin: 0 0 16px; }
+  a { color: var(--acento); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  code { font-family: var(--mono); font-size: 0.875em; overflow-wrap: anywhere; }
+  .etiqueta { font: 12px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--suave); margin: 0; }
+  .panel { background: var(--panel); border: 1.5px solid var(--borde); border-radius: 12px; padding: 24px; }
+  .veredicto { border-color: var(--acento); max-width: 760px; margin-top: 32px; }
+  .veredicto p:last-child { margin: 0; }
+  .veredicto strong { font-family: ui-serif, Georgia, serif; font-size: 22px; line-height: 1.3; }
+
+  .chip { display: inline-block; font: 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; border: 1.5px solid currentColor; border-radius: 12px; white-space: nowrap; color: var(--suave); }
+  .chip.seguro { color: var(--bien); }
+  .chip.atencion { color: var(--fondo); background: var(--acento); border-color: var(--acento); }
+  .chip.bloquea { color: var(--fallo); }
+  .chip.ojo { color: var(--acento); }
+
+  .riesgo { list-style: none; padding: 0; margin: 24px 0 0; max-width: none; border-top: 1.5px solid var(--borde); }
+  .riesgo li { display: grid; grid-template-columns: 190px 200px minmax(0, 1fr); gap: 8px 24px; padding: 20px 0; border-bottom: 1.5px solid var(--borde); align-items: start; }
+  .riesgo p { margin: 0; }
+  .riesgo .chip { justify-self: start; }
+
+  .antes-despues { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 760px; margin: 24px 0 12px; }
+  .antes-despues ol { margin: 12px 0 0; padding-left: 24px; }
+  .antes-despues .tu { color: var(--acento); font-weight: 600; }
+
+  .archivo { margin-top: 48px; }
+  .archivo > header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 16px; }
+  .archivo > header h3 { margin: 0; font: 600 16px/1.5 var(--mono); overflow-wrap: anywhere; }
+  .tramo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; margin-bottom: 24px; }
+  .diff { background: var(--panel); border: 1.5px solid var(--borde); border-radius: 12px; overflow: hidden; font: 13px/1.65 var(--mono); }
+  .l { display: grid; grid-template-columns: 34px 34px 22px minmax(0, 1fr); padding-right: 12px; }
+  .l > span { color: var(--suave); text-align: right; user-select: none; }
+  .l > span:nth-child(3) { text-align: center; }
+  .l code { font-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .l.mas { background: var(--nueva); }
+  .l.mas > span:nth-child(3) { color: var(--texto); font-weight: 700; }
+  .l.menos code { color: var(--suave); text-decoration: line-through; }
+  .l { border-left: 4px solid transparent; }
+  .l.marcada { border-left-color: var(--acento); }
+  .l:target { outline: 2px solid var(--acento); outline-offset: -2px; }
+  .corte { padding: 6px 14px; color: var(--suave); border-bottom: 1.5px solid var(--borde); overflow-wrap: anywhere; }
+  .notas { display: grid; gap: 16px; }
+  .nota { background: var(--panel); border: 1.5px solid var(--borde); border-radius: 12px; padding: 16px; font-size: 15px; }
+  .nota[data-severidad="bloquea"] { border-color: var(--fallo); }
+  .nota header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .nota header a { font: 12px/1.5 var(--mono); }
+  .nota h4 { margin: 0 0 6px; font-size: 16px; line-height: 1.4; }
+  .nota p { margin: 0 0 8px; }
+  .nota p:last-child { margin: 0; }
+  .sin { color: var(--suave); font-size: 15px; margin: 0; }
+
+  .tickets { width: 100%; max-width: 900px; border-collapse: collapse; margin: 24px 0; }
+  .tickets th, .tickets td { text-align: left; vertical-align: top; padding: 14px 20px 14px 0; border-bottom: 1.5px solid var(--borde); }
+  .tickets thead th { font: 12px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--suave); }
+  .tickets tbody th { font-weight: 600; width: 32%; }
+  .tickets td:nth-child(2) { width: 20%; }
+
+  pre { margin: 16px 0; padding: 18px; max-width: 900px; background: var(--panel); border: 1.5px solid var(--borde); border-radius: 12px; font: 13px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pasos { padding-left: 24px; max-width: none; }
+  .pasos > li { margin-bottom: 24px; padding-left: 6px; }
+  .pasos > li::marker { font-family: ui-serif, Georgia, serif; color: var(--acento); font-weight: 600; }
+  .pasos p { margin-bottom: 8px; }
+
+  @media (max-width: 900px) {
+    .tramo { grid-template-columns: minmax(0, 1fr); }
+    .riesgo li { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    main { padding: 40px 16px 64px; }
+    h1 { font-size: 32px; }
+    .antes-despues { grid-template-columns: minmax(0, 1fr); }
+    .l { grid-template-columns: 26px 26px 18px minmax(0, 1fr); font-size: 12px; }
+    .tickets thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .tickets tr { display: block; padding: 14px 0; border-bottom: 1.5px solid var(--borde); }
+    .tickets tbody th, .tickets td, .tickets td:nth-child(2) { display: block; width: auto; border: 0; padding: 2px 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="etiqueta">Luciérnagas · main...podio · 957d043 · Ana</p>
+    <h1>Revisión de la rama podio</h1>
+    <p>La rama calcula en el motor quiénes son los tres jugadores con más puntos, envía sus identificadores en cada estado y cambia el marcador para mostrarlos con medallas. También añade «(tú)» junto a tu nombre y una prueba del cálculo. Son 3 archivos, 20 líneas añadidas y 5 quitadas.</p>
+    <div class="panel veredicto">
+      <p><strong>Todavía no la fusionaría: el marcador deja fuera a todos los que no están entre los tres primeros.</strong></p>
+      <p>Antes salían todos los jugadores. Con 9 personas, el máximo que hubo en clase, 6 dejarían de ver sus puntos. El cálculo del motor es correcto y el arreglo cabe en unas pocas líneas del cliente.</p>
+    </div>
+  </header>
+
+  <section aria-labelledby="t-cambio">
+    <h2 id="t-cambio">Qué cambia en pantalla</h2>
+    <p>Ejemplo con cinco jugadores, visto por Eva, que va en cuarto lugar. Los nombres y los puntos son inventados.</p>
+    <div class="antes-despues">
+      <div class="panel">
+        <p class="etiqueta">Hoy, en main</p>
+        <ol><li>Bea · 9</li><li>Luis · 7</li><li>Ana · 4</li><li class="tu">Eva · 3</li><li>Leo · 1</li></ol>
+      </div>
+      <div class="panel">
+        <p class="etiqueta">Con la rama podio</p>
+        <ol><li>🥇 Bea · 9</li><li>🥈 Luis · 7</li><li>🥉 Ana · 4</li></ol>
+      </div>
+    </div>
+    <p>Eva pierde su fila, y con ella sus puntos y el «(tú)» que la rama añade. El color de su fila en el primer recuadro es solo para ubicarla: el juego no la resalta.</p>
+  </section>
+
+  <section aria-labelledby="t-riesgo">
+    <h2 id="t-riesgo">Mapa de riesgo</h2>
+    <ul class="riesgo">
+      <li><span class="chip atencion">necesita atención</span><a href="#archivo-cliente"><code>public/index.html</code></a><p>Aquí está el problema que bloquea: el marcador ya no lista a todos. Ninguna prueba automática cubre el cliente.</p></li>
+      <li><span class="chip">vale la pena mirar</span><a href="#archivo-motor"><code>src/motor.ts</code></a><p>El orden y los empates son correctos. Queda decidir si alguien con 0 puntos merece medalla.</p></li>
+      <li><span class="chip seguro">seguro</span><a href="#archivo-pruebas"><code>tests/motor.test.ts</code></a><p>Solo añade una prueba. Cubre el corte en tres y un empate; se puede afinar.</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="t-diff">
+    <h2 id="t-diff">Diff con notas</h2>
+    <p>La primera columna es el número de línea en <code>main</code>; la segunda, en <code>podio</code>. Las líneas con «+» son nuevas y las tachadas con «−» se quitan. La barra de color señala las líneas con nota.</p>
+    <p>Hay cinco notas: 1 <span class="chip bloquea">bloquea</span>, 1 <span class="chip ojo">ojo</span> y 3 <span class="chip">detalle</span>.</p>
+
+    <article class="archivo" id="archivo-cliente">
+      <header><h3>public/index.html</h3><span class="chip atencion">necesita atención</span></header>
+      <div class="tramo">
+        <div class="diff">
+          <div class="corte">@@ -33,7 +33,8 @@</div>
+          <div class="l"><span>33</span><span>33</span><span></span><code>    dibujar(m);</code></div>
+          <div class="l"><span>34</span><span>34</span><span></span><code>  };</code></div>
+          <div class="l"><span>35</span><span>35</span><span></span><code></code></div>
+          <div class="l menos"><span>36</span><span></span><span>−</span><code>  function dibujar({ jugadores, luces }) {</code></div>
+          <div class="l mas"><span></span><span>36</span><span>+</span><code>  const MEDALLAS = ["🥇", "🥈", "🥉"];</code></div>
+          <div class="l mas"><span></span><span>37</span><span>+</span><code>  function dibujar({ jugadores, luces, podio = [] }) {</code></div>
+          <div class="l"><span>37</span><span>38</span><span></span><code>    ctx.clearRect(0, 0, 800, 500);</code></div>
+          <div class="l"><span>38</span><span>39</span><span></span><code>    const t = performance.now() / 300;</code></div>
+          <div class="l"><span>39</span><span>40</span><span></span><code>    for (const l of luces) {</code></div>
+        </div>
+        <p class="sin">Sin notas en este tramo.</p>
+      </div>
+      <div class="tramo">
+        <div class="diff">
+          <div class="corte">@@ -46,8 +47,9 @@</div>
+          <div class="l"><span>46</span><span>47</span><span></span><code>      ctx.shadowBlur = 0; ctx.fillStyle = "#e5e7eb"; ctx.font = (j.id === yo ? "bold " : "") + "12px system-ui"; ctx.textAlign = "center";</code></div>
+          <div class="l"><span>47</span><span>48</span><span></span><code>      ctx.fillText(j.nombre, j.x, j.y - 18);</code></div>
+          <div class="l"><span>48</span><span>49</span><span></span><code>    }</code></div>
+          <div class="l menos"><span>49</span><span></span><span>−</span><code>    marcador.innerHTML = jugadores.toSorted((a, b) =&gt; b.puntos - a.puntos)</code></div>
+          <div class="l menos"><span>50</span><span></span><span>−</span><code>      .map((j) =&gt; `&lt;li&gt;${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li&gt;`).join("");</code></div>
+          <div class="l mas"><span></span><span>50</span><span>+</span><code>    const porId = new Map(jugadores.map((j) =&gt; [j.id, j]));</code></div>
+          <div class="l mas marcada" id="cliente-51"><span></span><span>51</span><span>+</span><code>    marcador.innerHTML = podio.map((id, i) =&gt; porId.get(id)).filter(Boolean)</code></div>
+          <div class="l mas marcada" id="cliente-52"><span></span><span>52</span><span>+</span><code>      .map((j, i) =&gt; `&lt;li&gt;${MEDALLAS[i]} ${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}${j.id === yo ? " (tú)" : ""}&lt;/li&gt;`).join("");</code></div>
+          <div class="l"><span>51</span><span>53</span><span></span><code>  }</code></div>
+          <div class="l"><span>52</span><span>54</span><span></span><code></code></div>
+          <div class="l"><span>53</span><span>55</span><span></span><code>  const teclas = new Set();</code></div>
+        </div>
+        <div class="notas">
+          <div class="nota" data-severidad="bloquea" data-archivo="public/index.html" data-linea="51">
+            <header><span class="chip bloquea">bloquea</span><a href="#cliente-51">línea 51</a></header>
+            <h4>Del cuarto lugar en adelante, nadie ve sus puntos</h4>
+            <p>El marcador se construye solo con <code>podio</code>, que trae tres jugadores como máximo. Los puntos no aparecen en ningún otro sitio de la pantalla.</p>
+            <p>Por lo mismo, el «(tú)» de la línea 52 no llega a quien está fuera del podio, y #15 queda a medias.</p>
+            <p>Propuesta: listar a todos y dar medalla a quien esté en <code>podio</code>. <a href="#arreglo">Ver el código</a>.</p>
+          </div>
+          <div class="nota" data-severidad="detalle" data-archivo="public/index.html" data-linea="52">
+            <header><span class="chip">detalle</span><a href="#cliente-52">línea 52</a></header>
+            <h4>La medalla depende de la posición tras filtrar</h4>
+            <p>Si <code>filter(Boolean)</code> quitara al primero, el segundo recibiría el oro. Hoy no puede pasar, porque ambas listas salen de la misma foto. El filtro sobra, igual que la <code>i</code> sin usar de la línea 51.</p>
+            <p>La propuesta de arriba elimina las dos cosas.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="archivo" id="archivo-motor">
+      <header><h3>src/motor.ts</h3><span class="chip">vale la pena mirar</span></header>
+      <div class="tramo">
+        <div class="diff">
+          <div class="corte">@@ -71,6 +71,11 @@ export function avanzar(p: Partida, dt: number): void {</div>
+          <div class="l"><span>71</span><span>71</span><span></span><code>}</code></div>
+          <div class="l"><span>72</span><span>72</span><span></span><code></code></div>
+          <div class="l marcada" id="motor-73"><span>73</span><span>73</span><span></span><code>/** Lo que se envía a los navegadores en cada avance. */</code></div>
+          <div class="l mas"><span></span><span>74</span><span>+</span><code>/** Los 3 con más puntos; en empate, quien entró antes (sort es estable). */</code></div>
+          <div class="l mas"><span></span><span>75</span><span>+</span><code>export function podio(p: Partida): Jugador[] {</code></div>
+          <div class="l mas marcada" id="motor-76"><span></span><span>76</span><span>+</span><code>  return [...p.jugadores.values()].sort((a, b) =&gt; b.puntos - a.puntos).slice(0, 3);</code></div>
+          <div class="l mas"><span></span><span>77</span><span>+</span><code>}</code></div>
+          <div class="l mas"><span></span><span>78</span><span>+</span><code></code></div>
+          <div class="l"><span>74</span><span>79</span><span></span><code>export function foto(p: Partida) {</code></div>
+          <div class="l menos"><span>75</span><span></span><span>−</span><code>  return { jugadores: [...p.jugadores.values()], luces: p.luces };</code></div>
+          <div class="l mas"><span></span><span>80</span><span>+</span><code>  return { jugadores: [...p.jugadores.values()], luces: p.luces, podio: podio(p).map((j) =&gt; j.id) };</code></div>
+          <div class="l"><span>76</span><span>81</span><span></span><code>}</code></div>
+        </div>
+        <div class="notas">
+          <div class="nota" data-severidad="ojo" data-archivo="src/motor.ts" data-linea="76">
+            <header><span class="chip ojo">ojo</span><a href="#motor-76">línea 76</a></header>
+            <h4>Hay medallas con 0 puntos</h4>
+            <p>Al empezar, todos empatan a cero y las medallas van a los tres primeros en entrar. Quien juega solo tiene el oro sin recoger nada.</p>
+            <p>Si no es lo que se busca, basta con filtrar <code>j.puntos &gt; 0</code> antes de ordenar. Conviene decidirlo antes de #24, que podría reutilizar este podio.</p>
+          </div>
+          <div class="nota" data-severidad="detalle" data-archivo="src/motor.ts" data-linea="73">
+            <header><span class="chip">detalle</span><a href="#motor-73">línea 73</a></header>
+            <h4>El comentario de <code>foto</code> quedó sobre <code>podio</code></h4>
+            <p>La función nueva se insertó entre el comentario y <code>foto()</code>, que ahora no tiene documentación. Hay que bajarlo a la línea anterior a <code>foto</code>.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="archivo" id="archivo-pruebas">
+      <header><h3>tests/motor.test.ts</h3><span class="chip seguro">seguro</span></header>
+      <div class="tramo">
+        <div class="diff">
+          <div class="corte">@@ -1,5 +1,5 @@</div>
+          <div class="l"><span>1</span><span>1</span><span></span><code>import { describe, expect, test } from "bun:test";</code></div>
+          <div class="l menos"><span>2</span><span></span><span>−</span><code>import { ALTO, ANCHO, LUCES, RADIO, VELOCIDAD, avanzar, crearPartida, dirigir, salir, semilla, unir } from "../src/motor";</code></div>
+          <div class="l mas"><span></span><span>2</span><span>+</span><code>import { ALTO, ANCHO, LUCES, RADIO, VELOCIDAD, avanzar, crearPartida, dirigir, foto, podio, salir, semilla, unir } from "../src/motor";</code></div>
+          <div class="l"><span>3</span><span>3</span><span></span><code></code></div>
+          <div class="l"><span>4</span><span>4</span><span></span><code>describe("motor", () =&gt; {</code></div>
+          <div class="l"><span>5</span><span>5</span><span></span><code>  test("una partida nueva tiene sus luces dentro del prado", () =&gt; {</code></div>
+        </div>
+        <p class="sin">Sin notas en este tramo.</p>
+      </div>
+      <div class="tramo">
+        <div class="diff">
+          <div class="corte">@@ -49,4 +49,12 @@ describe("motor", () =&gt; {</div>
+          <div class="l"><span>49</span><span>49</span><span></span><code>    expect(p.luces).toHaveLength(LUCES);</code></div>
+          <div class="l"><span>50</span><span>50</span><span></span><code>    expect(p.luces.some((l) =&gt; l.id === 999)).toBe(false);</code></div>
+          <div class="l"><span>51</span><span>51</span><span></span><code>  });</code></div>
+          <div class="l mas"><span></span><span>52</span><span>+</span><code></code></div>
+          <div class="l mas"><span></span><span>53</span><span>+</span><code>  test("el podio son los 3 con más puntos y en empate gana quien entró antes", () =&gt; {</code></div>
+          <div class="l mas"><span></span><span>54</span><span>+</span><code>    const p = crearPartida(semilla(1));</code></div>
+          <div class="l mas marcada" id="pruebas-55"><span></span><span>55</span><span>+</span><code>    const [a, b, c, d] = ["a", "b", "c", "d"].map((id) =&gt; unir(p, id, id));</code></div>
+          <div class="l mas"><span></span><span>56</span><span>+</span><code>    a.puntos = 2; b.puntos = 5; c.puntos = 2; d.puntos = 1;</code></div>
+          <div class="l mas"><span></span><span>57</span><span>+</span><code>    expect(podio(p).map((j) =&gt; j.id)).toEqual(["b", "a", "c"]);</code></div>
+          <div class="l mas"><span></span><span>58</span><span>+</span><code>    expect(foto(p).podio).toEqual(["b", "a", "c"]);</code></div>
+          <div class="l mas"><span></span><span>59</span><span>+</span><code>  });</code></div>
+          <div class="l"><span>52</span><span>60</span><span></span><code>});</code></div>
+        </div>
+        <div class="notas">
+          <div class="nota" data-severidad="detalle" data-archivo="tests/motor.test.ts" data-linea="55">
+            <header><span class="chip">detalle</span><a href="#pruebas-55">línea 55</a></header>
+            <h4>El empate no distingue orden de entrada y orden alfabético</h4>
+            <p>Los identificadores entran ya en orden alfabético, así que desempatar por nombre también pasaría la prueba. Si «c» entra antes que «a», lo esperado pasa a ser «b, c, a» y la regla queda comprobada de verdad.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section aria-labelledby="t-tickets">
+    <h2 id="t-tickets">Comparación con los tickets</h2>
+    <p>Ningún ticket pide el podio, y el commit no cita ninguno. El trabajo sí figura «en curso, ~80 %» en <code>datos/semana.md</code>. Estos son los tickets con los que se cruza:</p>
+    <table class="tickets">
+      <thead><tr><th scope="col">Ticket</th><th scope="col">Estado</th><th scope="col">Por qué</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">#15 El marcador no dice quién eres</th><td>A medias</td><td>«(tú)» solo aparece si estás entre los tres primeros. No debe cerrarse con esta rama tal como está.</td></tr>
+        <tr><th scope="row">#24 Pantalla de resultados</th><td>La prepara</td><td>La bandera <code>resultados_al_final</code> requiere <code>podio</code>, y <code>podio()</code> ya se puede reutilizar.</td></tr>
+        <tr><th scope="row">#26 El servidor se cae si avanzar() lanza</th><td>Sigue abierto</td><td>La rama no toca <code>avanzar()</code> ni el servidor. Tampoco incluye el parche del 10 de diciembre (paso 4).</td></tr>
+      </tbody>
+    </table>
+    <p>Los demás tickets no se ven afectados. Aparte, <code>config/flags.json</code> ya marca <code>podio</code> como activo, pero ningún código lee ese archivo: la bandera no sirve para apagarlo si algo falla.</p>
+  </section>
+
+  <section aria-labelledby="t-pasos">
+    <h2 id="t-pasos">Siguientes pasos</h2>
+    <ol class="pasos">
+      <li id="arreglo">
+        <h3>Devolver la lista completa, con medallas</h3>
+        <p>Reemplaza las líneas 50 a 52 de <code>public/index.html</code>. Resuelve la nota que bloquea, completa #15 y quita el filtro sobrante. Es una propuesta que no he ejecutado.</p>
+<pre><code>marcador.innerHTML = jugadores.toSorted((a, b) =&gt; b.puntos - a.puntos)
+  .map((j) =&gt; `&lt;li&gt;${MEDALLAS[podio.indexOf(j.id)] ?? ""} ${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}${j.id === yo ? " (tú)" : ""}&lt;/li&gt;`).join("");</code></pre>
+      </li>
+      <li>
+        <h3>Decidir si se premia con 0 puntos</h3>
+        <p>Yo no daría medalla hasta el primer punto. Si estás de acuerdo, es un filtro en <code>podio()</code> y un caso más en la prueba.</p>
+      </li>
+      <li>
+        <h3>Ejecutar las pruebas y mirar el juego con cuatro pestañas</h3>
+        <p>Esta revisión se hizo leyendo el código: no ejecuté <code>bun test</code> ni abrí el juego. Con cuatro pestañas, la que va en último lugar debe ver su fila con «(tú)». De paso, corrige el comentario de la línea 73 y la prueba del empate.</p>
+      </li>
+      <li>
+        <h3>Antes de desplegar, preguntar a Luis por el parche del incidente</h3>
+        <p>El chat y el log dicen que el servidor quedó estable con un parche que salta a los jugadores sin posición. Ese parche no está en <code>main</code> ni en <code>podio</code>. Si solo vive en el servidor, desplegar desde el repositorio podría quitarlo y traer de vuelta las caídas.</p>
+      </li>
+      <li>
+        <h3>Fusionar y actualizar los tickets</h3>
+        <p><code>main</code> no ha avanzado desde que salió la rama, así que no habrá conflictos por ahora. Cierra #15 solo si entra el paso 1, y deja #26 abierto.</p>
+      </li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

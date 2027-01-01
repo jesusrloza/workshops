@@ -1,0 +1,12 @@
+# Ejercicio 12 · Análisis de tráfico
+# Escribe cada hallazgo después del "=". Las listas, separadas por comas (el orden da igual).
+
+ip_escaneo =            # 1. Paso 3: ¿qué IP escanea la oficina?
+puertos_abiertos =      # 2. Paso 3: ¿qué puertos contestaron al escaneo con SYN/ACK?
+equipo_fuerza_bruta =   # 3. Paso 4: ¿qué equipo (pc1, pc2, pc3…) prueba usuarios contra el SSH de srv? El nombre, no la IP
+intentos_ssh =          # 4. Paso 4: ¿cuántas conexiones SSH hizo?
+equipo_tunel =          # 5. Paso 5: ¿qué equipo saca datos por DNS?
+dominio_tunel =         # 6. Paso 5: ¿a qué dominio van esas consultas? Los dos últimos niveles (p. ej. "ejemplo.org")
+registros_filtrados =   # 7. Paso 5: ¿cuántas personas había en el archivo que salió?
+equipo_baliza =         # 8. Paso 6: ¿qué equipo se conecta a intervalos fijos?
+periodo_baliza =        # 9. Paso 6: ¿cada cuántos segundos?

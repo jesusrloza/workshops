@@ -1,0 +1,71 @@
+use std::env;
+use std::error::Error;
+use std::fs;
+
+struct Peticion {
+    ip: String,
+    ruta: String,
+    estado: u16,
+    bytes: u64,
+}
+
+enum ErrorLinea {
+    Corta(usize),
+    Estado(String),
+    Bytes(String),
+}
+
+impl ErrorLinea {
+    fn descripcion(&self) -> String {
+        match self {
+            ErrorLinea::Corta(n) => format!("faltan campos (tiene {n} de 10)"),
+            ErrorLinea::Estado(texto) => format!("el estado no es un número: {texto}"),
+            ErrorLinea::Bytes(texto) => format!("los bytes no son un número: {texto}"),
+        }
+    }
+}
+
+impl Peticion {
+    fn desde_linea(linea: &str) -> Result<Peticion, ErrorLinea> {
+        let campos: Vec<&str> = linea.split_whitespace().collect();
+        if campos.len() < 10 {
+            return Err(ErrorLinea::Corta(campos.len()));
+        }
+        let estado = campos[8]
+            .parse::<u16>()
+            .map_err(|_| ErrorLinea::Estado(campos[8].to_string()))?;
+        let bytes = campos[9]
+            .parse::<u64>()
+            .map_err(|_| ErrorLinea::Bytes(campos[9].to_string()))?;
+        Ok(Peticion {
+            ip: campos[0].to_string(),
+            ruta: campos[6].to_string(),
+            estado,
+            bytes,
+        })
+    }
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let archivo = env::args().nth(1).ok_or("falta el archivo del log")?;
+    let texto = fs::read_to_string(&archivo).map_err(|e| format!("{archivo}: {e}"))?;
+    let mut peticiones: Vec<Peticion> = Vec::new();
+    let mut invalidas = 0;
+    for (i, linea) in texto.lines().enumerate() {
+        match Peticion::desde_linea(linea) {
+            Ok(p) => peticiones.push(p),
+            Err(e) => {
+                eprintln!("línea {}: {}", i + 1, e.descripcion());
+                invalidas += 1;
+            }
+        }
+    }
+    println!("peticiones: {}", peticiones.len());
+    println!("inválidas:  {invalidas}");
+    if let Some(p) = peticiones.last() {
+        println!("la última:  {} {} {} {}", p.ip, p.ruta, p.estado, p.bytes);
+    }
+    let bytes = peticiones.iter().map(|p| p.bytes).sum();
+    println!("bytes:      {bytes}");
+    Ok(())
+}

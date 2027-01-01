@@ -1,0 +1,16 @@
+# El «switch» de la LAN: el bridge de Podman que une rl-lan, visto como un switch gestionable.
+# Dos defensas que en un switch real se llaman inspección ARP y DHCP snooping:
+#   solo el router puede hablar en nombre de la puerta de enlace y solo el router puede ofrecer DHCP.
+# Se carga en el espacio de red de Podman (rootless, sin sudo), con dos valores de tu máquina:
+#   podman unshare --rootless-netns nft -D LAN=<bridge de rl-lan> -D ROUTER=<MAC de lan del router> -f switch.nft
+table bridge rl_switch
+delete table bridge rl_switch
+
+table bridge rl_switch {
+  chain reenvio {
+    type filter hook forward priority 0; policy accept;
+    meta ibrname != $LAN accept                                    # las otras redes de Podman, sin tocar
+    arp saddr ip 10.10.1.254 arp saddr ether != $ROUTER counter drop # inspección ARP
+    udp sport 67 udp dport 68 ether saddr != $ROUTER counter drop    # DHCP snooping
+  }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=lab · Redis
+
+[Container]
+ContainerName=lab-redis
+Image=docker.io/library/redis:8-alpine
+Network=lab-red.network
+Volume=lab-redis-data:/data
+HealthCmd=redis-cli ping
+HealthInterval=5s
+Notify=healthy
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

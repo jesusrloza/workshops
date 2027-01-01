@@ -1,0 +1,9 @@
+Dibuja qué le pasa a una conexión al servidor de este repo, desde que el navegador pide /ws hasta que se cierra, sacándolo de src/servidor.ts y src/motor.ts. Un solo archivo HTML con un diagrama de flujo en SVG: formas con significado (proceso, decisión, inicio y fin), los caminos de fallo en otro color y una leyenda. Al hacer clic en un paso, un panel muestra qué código se ejecuta (archivo:líneas), cada cuánto ocurre y el fragmento de código. Incluye lo que pasa si llega un mensaje mal formado y si un tick lanza un error (ver datos/incidente/).
+
+Marcas para revisarlo con un script:
+- cada paso es un <g> con data-nodo (un identificador), data-tipo="proceso", "decision", "inicio" o "fin", y dentro su forma (rect, polygon, ellipse o circle) y su texto;
+- los caminos de fallo llevan data-fallo;
+- la leyenda lleva data-leyenda;
+- el panel de cada paso es un elemento con data-detalle igual al data-nodo de su paso.
+
+Guarda el archivo en salida/diagrama.html.

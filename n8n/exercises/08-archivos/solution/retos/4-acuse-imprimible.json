@@ -1,0 +1,317 @@
+{
+  "id": "CapturaHtml0084",
+  "name": "Captura de ventanilla (acuse imprimible)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000001",
+      "name": "POST /captura",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "captura-html",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "b5c1d3e0-0084-4000-8000-000000000001"
+    },
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000002",
+      "name": "Leer CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "binaryPropertyName": "archivo",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000003",
+      "name": "Normalizar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nombre",
+              "name": "nombre",
+              "type": "string",
+              "value": "={{ $json.nombre.trim().replace(/\\s+/g, ' ').toLowerCase().toTitleCase() }}"
+            },
+            {
+              "id": "colonia",
+              "name": "colonia",
+              "type": "string",
+              "value": "={{ $json.colonia.trim() }}"
+            },
+            {
+              "id": "tipo",
+              "name": "tipo",
+              "type": "string",
+              "value": "={{ $json.tipo.trim() }}"
+            },
+            {
+              "id": "area",
+              "name": "area",
+              "type": "string",
+              "value": "={{ $json.area.trim().toUpperCase() }}"
+            },
+            {
+              "id": "prioridad",
+              "name": "prioridad",
+              "type": "string",
+              "value": "={{ $json.prioridad.trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000004",
+      "name": "Quitar duplicados",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "nombre,colonia,tipo",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000005",
+      "name": "Registrar en la API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://n8n-lab-api:8080/api/solicitudes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CredApiVilla0001",
+          "name": "API Villa Ejemplo"
+        }
+      }
+    },
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000006",
+      "name": "Datos del acuse",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "folio",
+              "name": "folio",
+              "type": "string",
+              "value": "={{ $json.folio }}"
+            },
+            {
+              "id": "fecha",
+              "name": "fecha",
+              "type": "string",
+              "value": "={{ $json.fecha }}"
+            },
+            {
+              "id": "nombre",
+              "name": "nombre",
+              "type": "string",
+              "value": "={{ $json.ciudadano.nombre }}"
+            },
+            {
+              "id": "tipo",
+              "name": "tipo",
+              "type": "string",
+              "value": "={{ $json.tipo }}"
+            },
+            {
+              "id": "area",
+              "name": "area",
+              "type": "string",
+              "value": "={{ $json.area }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000008",
+      "name": "Responder acuse",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000020",
+      "name": "Juntar",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "acuse",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0084-4000-8000-000000000021",
+      "name": "Acuse en HTML",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<title>Acuse de recepción</title>\n<style>\n  body { font-family: sans-serif; margin: 2cm; }\n  table { border-collapse: collapse; width: 100%; }\n  th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; }\n</style>\n</head>\n<body>\n<h1>Acuse de recepción</h1>\n<p>Dirección de Trámites de Villa Ejemplo · Oficialía de partes · {{ $now.toFormat('dd/MM/yyyy HH:mm') }}</p>\n<table>\n<tr><th>Folio</th><th>Nombre</th><th>Tipo</th><th>Área</th></tr>\n{{ $json.acuse.map(s => `<tr><td>${s.folio}</td><td>${s.nombre.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[c])}</td><td>${s.tipo}</td><td>${s.area}</td></tr>`).join('\\n') }}\n</table>\n<p>Solicitudes registradas: {{ $json.acuse.length }}</p>\n</body>\n</html>"
+      }
+    }
+  ],
+  "connections": {
+    "POST /captura": {
+      "main": [
+        [
+          {
+            "node": "Leer CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer CSV": {
+      "main": [
+        [
+          {
+            "node": "Normalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar": {
+      "main": [
+        [
+          {
+            "node": "Quitar duplicados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quitar duplicados": {
+      "main": [
+        [
+          {
+            "node": "Registrar en la API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar en la API": {
+      "main": [
+        [
+          {
+            "node": "Datos del acuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del acuse": {
+      "main": [
+        [
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar": {
+      "main": [
+        [
+          {
+            "node": "Acuse en HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acuse en HTML": {
+      "main": [
+        [
+          {
+            "node": "Responder acuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

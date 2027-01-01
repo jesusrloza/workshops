@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · cuatro direcciones para la pantalla de espera</title>
+<style>
+  /* Dos paletas: la página sigue al sistema; cada marco fuerza la suya para comparar. */
+  :root, .claro {
+    --fondo: #faf9f7; --tinta: #1c1917; --suave: #6b6560; --borde: #d6d3d1;
+    --acento: #a21caf; --bien: #15803d; --mal: #b91c1c; --luz: #a8a29e;
+  }
+  .oscuro {
+    --fondo: #141216; --tinta: #f5f5f4; --suave: #a8a29e; --borde: #3f3a44;
+    --acento: #e879f9; --bien: #4ade80; --mal: #f87171; --luz: #6b6570;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #141216; --tinta: #f5f5f4; --suave: #a8a29e; --borde: #3f3a44;
+      --acento: #e879f9; --bien: #4ade80; --mal: #f87171; --luz: #6b6570;
+    }
+  }
+  :root { color-scheme: light dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--tinta);
+    font: 16px/1.6 system-ui, sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 72px 24px 96px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 500; line-height: 1.25; margin: 0; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 28px; }
+  h3 { font-size: 22px; }
+  p { max-width: 70ch; margin: 0; }
+  .etiqueta {
+    font: 500 12px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    text-transform: uppercase; letter-spacing: .08em; color: var(--suave);
+  }
+  code, pre { font: 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  pre {
+    margin: 0; padding: 12px 14px; border: 1.5px solid var(--borde); border-radius: 10px;
+    white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden;
+  }
+
+  .intro { display: grid; gap: 16px; margin-bottom: 72px; }
+  .intro .etiqueta { color: var(--acento); }
+
+  section.direccion { display: grid; gap: 20px; padding: 56px 0; border-top: 1.5px solid var(--borde); }
+  .cabeza { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  .num { color: var(--acento); }
+  .pares { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .par { display: grid; gap: 8px; }
+  .frase { color: var(--suave); }
+  .frase strong { color: var(--tinta); font-weight: 600; }
+
+  /* El marco es la «pantalla»: lleva su propio fondo y tinta. */
+  .marco {
+    background: var(--fondo); color: var(--tinta);
+    border: 1.5px solid var(--borde); border-radius: 14px;
+    padding: 24px; display: grid; gap: 16px; align-content: start; min-height: 100%;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .prado { border: 1.5px solid var(--borde); border-radius: 10px; }
+  .prado .luz { fill: var(--luz); }
+  .prado .yo { fill: var(--acento); }
+  .prado .halo { fill: none; stroke: var(--acento); stroke-width: 2; }
+  .prado .nombre { fill: var(--tinta); font: 26px system-ui, sans-serif; }
+
+  /* 1 · Silencio */
+  .silencio { gap: 20px; text-align: center; }
+  .silencio .prado { border: 0; }
+  .silencio h3 { font-size: 24px; }
+  .silencio .etiqueta { justify-self: center; }
+
+  /* 2 · Panel */
+  .panel dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; align-items: baseline; }
+  .panel dd { margin: 0; }
+  .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--bien); margin-right: 8px; vertical-align: 1px; }
+  .bien { color: var(--bien); }
+  .importante { color: var(--acento); font-weight: 600; }
+  .panel .fila { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: start; }
+  .panel .fila svg { width: 140px; }
+
+  /* 3 · Juego */
+  .hud { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .marcador { font-family: ui-serif, Georgia, serif; font-size: 40px; line-height: 1; color: var(--acento); }
+  .aviso { border: 1.5px solid var(--borde); border-radius: 10px; padding: 10px 14px; }
+
+  /* 4 · Mapa */
+  .mapa .caja { fill: none; stroke: var(--borde); stroke-width: 1.5; }
+  .mapa .caja.tu { stroke: var(--acento); }
+  .mapa .caja.vacia { stroke-dasharray: 6 5; }
+  .mapa .rot { fill: var(--suave); font: 500 12px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
+  .mapa .val { fill: var(--tinta); font: 16px system-ui, sans-serif; }
+  .mapa .val.tu { fill: var(--acento); font-weight: 600; }
+  .mapa .pie { fill: var(--suave); font: 14px system-ui, sans-serif; }
+  .mapa .linea { stroke: var(--bien); stroke-width: 1.5; }
+  .mapa .linea.espera { stroke: var(--borde); stroke-dasharray: 4 5; }
+  .mapa .paquete { fill: var(--bien); }
+  .mapa .paquete { animation: viaje 1.2s linear infinite; }
+  @keyframes viaje { from { transform: translateX(0); } to { transform: translateX(24px); } }
+
+  .halo { animation: latido 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes latido { 0%, 100% { opacity: .15; transform: scale(1); } 50% { opacity: .6; transform: scale(1.35); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .halo, .mapa .paquete { animation: none; }
+    .halo { opacity: .35; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <span class="etiqueta">Luciérnagas · exploración visual</span>
+    <h1>Solo en el prado</h1>
+    <p>Cuatro maneras de dibujar la pantalla de espera: entraste, el servidor
+      te tiene, pero aún no llega nadie más. Las cuatro leen el mismo estado en
+      vivo (tu nombre, tus puntos, las ocho luces del prado y el tiempo de
+      espera) y cada una aparece en fondo claro y oscuro, una junto a otra.</p>
+  </header>
+
+  <!-- Cada dirección es una plantilla; el script la clona en un marco claro y uno oscuro. -->
+
+  <section class="direccion">
+    <div class="cabeza"><span class="etiqueta num">01</span><h2>Silencio</h2></div>
+    <template>
+      <div class="marco silencio">
+        <svg class="prado" viewBox="0 0 800 500" role="img" aria-label="El prado casi vacío: solo tu luciérnaga y las luces"></svg>
+        <h3>Esperando a otra luciérnaga…</h3>
+        <span class="etiqueta" data-campo="espera">0:00</span>
+      </div>
+    </template>
+    <div class="pares"></div>
+    <p class="frase"><strong>Transmite calma y atmósfera:</strong> casi nada que leer,
+      solo tú y la noche. La elegiría si las esperas suelen durar segundos y el
+      juego quiere sentirse contemplativo.</p>
+  </section>
+
+  <section class="direccion">
+    <div class="cabeza"><span class="etiqueta num">02</span><h2>Panel</h2></div>
+    <template>
+      <div class="marco panel">
+        <h3>Sala abierta</h3>
+        <div class="fila">
+          <dl>
+            <dt class="etiqueta">Tú</dt><dd class="importante" data-campo="nombre"></dd>
+            <dt class="etiqueta">Servidor</dt><dd class="bien"><span class="punto"></span>conectado</dd>
+            <dt class="etiqueta">En el prado</dt><dd><span data-campo="enLinea"></span> jugador</dd>
+            <dt class="etiqueta">Esperando</dt><dd data-campo="espera"></dd>
+            <dt class="etiqueta">Luces</dt><dd><span data-campo="luces"></span> en el prado</dd>
+          </dl>
+          <svg class="prado" viewBox="0 0 800 500" role="img" aria-label="Miniatura del prado"></svg>
+        </div>
+        <span class="etiqueta">Invita a alguien con este enlace</span>
+        <pre data-campo="enlace"></pre>
+      </div>
+    </template>
+    <div class="pares"></div>
+    <p class="frase"><strong>Transmite control y transparencia:</strong> sabes qué pasa
+      y qué hacer. La elegiría si las esperas son largas, durante pruebas con
+      amigos o cuando conviene empujar a compartir el enlace.</p>
+  </section>
+
+  <section class="direccion">
+    <div class="cabeza"><span class="etiqueta num">03</span><h2>Juego</h2></div>
+    <template>
+      <div class="marco">
+        <div class="hud">
+          <div><span class="etiqueta">Luces recogidas</span><div class="marcador" data-campo="puntos">0</div></div>
+          <span class="etiqueta" data-campo="espera"></span>
+        </div>
+        <svg class="prado" viewBox="0 0 800 500" role="img" aria-label="El prado: tu luciérnaga recoge luces mientras esperas"></svg>
+        <p class="aviso">Por ahora el prado es solo tuyo. Sigue recogiendo: tus
+          puntos se quedan cuando llegue alguien.</p>
+      </div>
+    </template>
+    <div class="pares"></div>
+    <p class="frase"><strong>Transmite que no hay nada bloqueado:</strong> la espera ya
+      es partida. La elegiría si jugar solo es divertido por sí mismo y no
+      queremos que nadie cierre la pestaña por aburrimiento.</p>
+  </section>
+
+  <section class="direccion">
+    <div class="cabeza"><span class="etiqueta num">04</span><h2>Mapa</h2></div>
+    <template>
+      <div class="marco">
+        <h3>Así funciona el prado</h3>
+        <svg class="mapa" viewBox="0 0 520 230" role="img" aria-label="Diagrama: tú estás conectado al servidor; falta otra luciérnaga">
+          <rect class="caja tu" x="16" y="56" width="140" height="84" rx="12"/>
+          <text class="rot" x="32" y="86">TÚ</text>
+          <text class="val tu" x="32" y="116" data-campo="nombre"></text>
+
+          <line class="linea" x1="160" y1="98" x2="186" y2="98"/>
+          <circle class="paquete" cx="160" cy="98" r="3"/>
+
+          <rect class="caja" x="190" y="56" width="140" height="84" rx="12"/>
+          <text class="rot" x="206" y="86">SERVIDOR</text>
+          <text class="val" x="206" y="116">tick 50 ms</text>
+
+          <line class="linea espera" x1="334" y1="98" x2="360" y2="98"/>
+
+          <rect class="caja vacia" x="364" y="56" width="140" height="84" rx="12"/>
+          <text class="rot" x="380" y="86">¿OTRA?</text>
+          <text class="val" x="380" y="116">sin conectar</text>
+
+          <text class="pie" x="260" y="190" text-anchor="middle"><tspan data-campo="enLinea"></tspan> en el prado · esperando <tspan data-campo="espera"></tspan></text>
+        </svg>
+        <p>El servidor ya te envía el prado 20 veces por segundo. Cuando entre
+          otra luciérnaga con el mismo enlace, aparecerá aquí sin recargar.</p>
+        <pre data-campo="enlace"></pre>
+      </div>
+    </template>
+    <div class="pares"></div>
+    <p class="frase"><strong>Transmite cómo funciona por dentro:</strong> enseña el
+      modelo antes que el juego. La elegiría para la primera visita, una demo
+      del curso o cuando hay que explicar por qué el prado está vacío.</p>
+  </section>
+</main>
+
+<script>
+  // Mismas constantes y generador que src/motor.ts, para que el prado sea el real.
+  const ANCHO = 800, ALTO = 500, RADIO = 12, VELOCIDAD = 160, LUCES = 8;
+  function semilla(n) { let s = n >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+  const azar = semilla(7);
+  const dentro = (v, max) => Math.min(Math.max(v, RADIO), max - RADIO);
+  const nuevaLuz = () => ({ x: dentro(azar() * ANCHO, ANCHO), y: dentro(azar() * ALTO, ALTO) });
+
+  // El único estado: las cuatro direcciones lo leen sin copiarlo.
+  const estado = {
+    nombre: "luciérnaga-42", enLinea: 1, puntos: 0,
+    enlace: "http://localhost:4321/?nombre=amiga",
+    inicio: Date.now() - 47_000,
+    x: 400, y: 250, luces: Array.from({ length: LUCES }, nuevaLuz),
+  };
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Clona cada plantilla en un marco claro y uno oscuro.
+  for (const sec of document.querySelectorAll("section.direccion")) {
+    const plantilla = sec.querySelector("template"), pares = sec.querySelector(".pares");
+    for (const [tema, nombre] of [["claro", "Fondo claro"], ["oscuro", "Fondo oscuro"]]) {
+      const par = document.createElement("div");
+      par.className = "par " + tema;
+      par.innerHTML = `<span class="etiqueta">${nombre}</span>`;
+      par.append(plantilla.content.cloneNode(true));
+      pares.append(par);
+    }
+  }
+  const NS = "http://www.w3.org/2000/svg";
+  const prados = [...document.querySelectorAll("svg.prado")].map((svg) => {
+    const c = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return svg.appendChild(e); };
+    const luces = estado.luces.map(() => c("circle", { class: "luz", r: 5 }));
+    const halo = c("circle", { class: "halo", r: RADIO + 8 });
+    const yo = c("circle", { class: "yo", r: RADIO });
+    const nombre = c("text", { class: "nombre", "text-anchor": "middle" });
+    nombre.textContent = estado.nombre;
+    return { luces, halo, yo, nombre };
+  });
+  const campos = [...document.querySelectorAll("[data-campo]")];
+
+  // Piloto automático: va hacia la luz más cercana, como si jugaras tú.
+  function avanzar(dt) {
+    const meta = estado.luces.reduce((a, b) => Math.hypot(a.x - estado.x, a.y - estado.y) < Math.hypot(b.x - estado.x, b.y - estado.y) ? a : b);
+    const dx = meta.x - estado.x, dy = meta.y - estado.y, d = Math.hypot(dx, dy) || 1;
+    const paso = Math.min(d, VELOCIDAD * 0.6 * dt);
+    estado.x = dentro(estado.x + dx / d * paso, ANCHO);
+    estado.y = dentro(estado.y + dy / d * paso, ALTO);
+    const antes = estado.luces.length;
+    estado.luces = estado.luces.filter((l) => Math.hypot(l.x - estado.x, l.y - estado.y) > RADIO * 2);
+    estado.puntos += antes - estado.luces.length;
+    while (estado.luces.length < LUCES) estado.luces.push(nuevaLuz());
+  }
+
+  function dibujar() {
+    const s = Math.floor((Date.now() - estado.inicio) / 1000);
+    const valores = { ...estado, espera: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, luces: estado.luces.length };
+    for (const el of campos) {
+      const v = String(valores[el.dataset.campo]);
+      if (el.textContent !== v) el.textContent = v;
+    }
+    // La etiqueta del nombre nunca sale del prado: se ajusta en x y baja si no cabe arriba.
+    const nx = Math.min(Math.max(estado.x, 100), ANCHO - 100);
+    const ny = estado.y < 70 ? estado.y + RADIO + 34 : estado.y - RADIO - 16;
+    for (const p of prados) {
+      p.luces.forEach((c, i) => { c.setAttribute("cx", estado.luces[i].x); c.setAttribute("cy", estado.luces[i].y); });
+      for (const c of [p.yo, p.halo]) { c.setAttribute("cx", estado.x); c.setAttribute("cy", estado.y); }
+      p.nombre.setAttribute("x", nx); p.nombre.setAttribute("y", ny);
+    }
+  }
+
+  let antes = performance.now();
+  function cuadro(ahora) {
+    if (!quieto.matches) avanzar(Math.min((ahora - antes) / 1000, 0.1));
+    antes = ahora;
+    dibujar();
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+</script>
+</body>
+</html>

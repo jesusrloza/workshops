@@ -1,0 +1,17 @@
+#!/usr/sbin/nft -f
+# Firewall de host de pc1 (ejercicio 14): dentro de la LAN tampoco se confía en nadie por estar cerca.
+# Cargar:  nft -f /etc/pc1.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+table inet filtro
+delete table inet filtro
+table inet filtro {
+	chain entrada {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept   # respuestas a lo que pc1 inició (navegar, DNS, SSH a srv)
+		ct state invalid drop
+		iifname "lo" accept
+		icmp type echo-request accept
+		meta l4proto ipv6-icmp accept          # IPv6 no funciona sin Neighbor Discovery
+		ip saddr 10.10.2.10 tcp dport 22 accept   # SSH, solo desde el bastión (ejercicio 06)
+		log prefix "pc1-descarta " group 1
+	}
+}

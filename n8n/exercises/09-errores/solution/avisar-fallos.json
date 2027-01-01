@@ -1,0 +1,59 @@
+{
+  "id": "AvisarFallos0009",
+  "name": "Avisar fallos",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0009-4000-8000-000000000001",
+      "name": "Cuando falle un workflow",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1a5e0b2-0009-4000-8000-000000000002",
+      "name": "Correo a soporte",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "CredCorreoOfic01",
+          "name": "Correo de la oficialía"
+        }
+      },
+      "parameters": {
+        "fromEmail": "n8n@villa-ejemplo.example",
+        "toEmail": "soporte@villa-ejemplo.example",
+        "subject": "=Falló «{{ $json.workflow.name }}»",
+        "emailFormat": "text",
+        "text": "=Falló el workflow «{{ $json.workflow.name }}» (ejecución {{ $json.execution.id }}, modo {{ $json.execution.mode }}).\n\nNodo: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\n{{ $json.execution.error.description ?? '' }}\n\nDetalle: {{ $json.execution.url }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cuando falle un workflow": {
+      "main": [
+        [
+          {
+            "node": "Correo a soporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

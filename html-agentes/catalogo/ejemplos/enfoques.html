@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · tres formas de hacer el podio</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --tinta: #1c1917; --suave: #57534e; --borde: #d6d3d1; --caja: #ffffff; --codigo: #f3f1ee;
+    --acento: #a21caf; --bien: #15803d; --mal: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --tinta: #ece9e4; --suave: #a8a29e; --borde: #44403c; --caja: #221f1c; --codigo: #2a2622;
+      --acento: #e879f9; --bien: #4ade80; --mal: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.6 system-ui, sans-serif; }
+  main { padding: 64px 24px 96px; display: grid; gap: 72px; }
+  .texto { max-width: 70ch; margin: 0 auto; width: 100%; }
+  .ancho { max-width: 1240px; margin: 0 auto; width: 100%; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; margin: 0 0 16px; }
+  h1 { font-size: 40px; } h2 { font-size: 28px; } h3 { font-size: 22px; }
+  p { margin: 0 0 16px; }
+  .etiqueta { font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  .acento { color: var(--acento); }
+  code { font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  p code, li code, td code { background: var(--codigo); padding: 1px 5px; border-radius: 6px; }
+  pre { margin: 0 0 16px; padding: 16px; background: var(--codigo); border: 1.5px solid var(--borde); border-radius: 10px;
+        white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+  pre .archivo { display: block; margin-bottom: 8px; }
+  .columnas { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
+  .enfoque { background: var(--caja); border: 1.5px solid var(--borde); border-radius: 14px; padding: 28px; transition: border-color .2s; }
+  .enfoque:hover { border-color: var(--suave); }
+  .enfoque.elegido { border-color: var(--acento); }
+  .enfoque > .etiqueta { display: block; margin-bottom: 8px; }
+  .enfoque .resumen { color: var(--suave); }
+  ul { margin: 0 0 16px; padding: 0; list-style: none; }
+  li { padding-left: 24px; position: relative; margin-bottom: 8px; }
+  li::before { position: absolute; left: 0; font-family: ui-monospace, monospace; }
+  .pros li::before { content: "+"; color: var(--bien); font-weight: 700; }
+  .contras li::before { content: "–"; color: var(--suave); }
+  svg { width: 100%; height: auto; display: block; margin: 8px 0 24px; }
+  svg .caja { fill: var(--caja); stroke: var(--borde); stroke-width: 1.5; }
+  svg .caja.cambia { stroke: var(--acento); }
+  svg .nombre { fill: var(--tinta); font: 600 14px ui-monospace, monospace; }
+  svg .nota { fill: var(--suave); font: 12px system-ui, sans-serif; }
+  svg .nota.cambia { fill: var(--acento); }
+  svg .flecha { stroke: var(--suave); stroke-width: 1.5; fill: none; }
+  svg .punta { fill: var(--suave); }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1.5px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; vertical-align: top; padding: 14px 18px; border-bottom: 1.5px solid var(--borde); }
+  tr:last-child td { border-bottom: 0; }
+  thead th { background: var(--codigo); }
+  .bien { color: var(--bien); font-weight: 600; }
+  .mal { color: var(--mal); font-weight: 600; }
+  .recomendacion { border: 1.5px solid var(--acento); border-radius: 14px; padding: 32px; }
+  .pie { color: var(--suave); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<section class="texto">
+  <span class="etiqueta">Luciérnagas · comparativa</span>
+  <h1>Tres formas de mostrar el podio</h1>
+  <p>Queremos un marcador con los <strong class="acento">3 mejores jugadores</strong> de la partida. Antes de escribir nada, lo que ya hay:</p>
+  <ul class="contras">
+    <li><code>foto()</code> en <code>src/motor.ts</code> ya envía <em>todos</em> los jugadores con sus <code>puntos</code>, 20 veces por segundo.</li>
+    <li><code>public/index.html</code> ya ordena esa lista y la pinta entera en <code>&lt;ol id="marcador" aria-live="polite"&gt;</code> en cada tick.</li>
+    <li>Las pruebas (<code>bun test</code>) solo cubren <code>motor.ts</code>; el cliente es un script en línea sin pruebas.</li>
+  </ul>
+  <p>Así que la pregunta real es <em>dónde</em> se recorta a tres: en el navegador, en el motor o en el servidor.</p>
+</section>
+
+<section class="ancho">
+  <div class="columnas">
+
+    <!-- A -->
+    <article class="enfoque elegido">
+      <span class="etiqueta">Enfoque A · recomendado</span>
+      <h3>Recortar en el cliente</h3>
+      <p class="resumen">El dato ya llega; solo se pinta menos y solo cuando cambia.</p>
+      <svg viewBox="0 0 620 100" role="img" aria-label="Solo cambia index.html; motor.ts y servidor.ts quedan igual">
+        <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="caja" x="10" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="95" y="46" text-anchor="middle">motor.ts</text>
+        <text class="nota" x="95" y="68" text-anchor="middle">sin cambios</text>
+        <line class="flecha" x1="186" y1="50" x2="216" y2="50" marker-end="url(#pa)"/>
+        <rect class="caja" x="225" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="310" y="46" text-anchor="middle">servidor.ts</text>
+        <text class="nota" x="310" y="68" text-anchor="middle">sin cambios</text>
+        <line class="flecha" x1="401" y1="50" x2="431" y2="50" marker-end="url(#pa)"/>
+        <rect class="caja cambia" x="440" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="525" y="46" text-anchor="middle">index.html</text>
+        <text class="nota cambia" x="525" y="68" text-anchor="middle">slice(0, 3)</text>
+      </svg>
+<pre><code><span class="etiqueta archivo">public/index.html</span>let ultimo = "";
+// … dentro de dibujar():
+const html = jugadores.toSorted((a, b) =&gt; b.puntos - a.puntos).slice(0, 3)
+  .map((j) =&gt; `&lt;li&gt;${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li&gt;`).join("");
+if (html !== ultimo) marcador.innerHTML = ultimo = html; // aria-live solo avisa al cambiar</code></pre>
+      <span class="etiqueta">Pros</span>
+      <ul class="pros">
+        <li>Cero coste en el servidor y cero bytes extra por la red.</li>
+        <li>El cambio más pequeño: el código existente ya hacía casi todo.</li>
+        <li>Arregla de paso que <code>aria-live</code> se anunciara 20 veces por segundo.</li>
+      </ul>
+      <span class="etiqueta">Contras</span>
+      <ul class="contras">
+        <li>No lo cubre <code>bun test</code>: se prueba a mano en el navegador.</li>
+        <li>Cada cliente ordena por su cuenta (trivial con ≤ 8 jugadores).</li>
+        <li>Deja de servir si algún día el servidor no manda a todos los jugadores.</li>
+      </ul>
+    </article>
+
+    <!-- B -->
+    <article class="enfoque">
+      <span class="etiqueta">Enfoque B</span>
+      <h3>Función pura en el motor</h3>
+      <p class="resumen"><code>podio()</code> en <code>motor.ts</code>; <code>foto()</code> manda los tres ids.</p>
+      <svg viewBox="0 0 620 100" role="img" aria-label="Cambian motor.ts e index.html; servidor.ts queda igual">
+        <defs><marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="caja cambia" x="10" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="95" y="46" text-anchor="middle">motor.ts</text>
+        <text class="nota cambia" x="95" y="68" text-anchor="middle">+ podio() + prueba</text>
+        <line class="flecha" x1="186" y1="50" x2="216" y2="50" marker-end="url(#pb)"/>
+        <rect class="caja" x="225" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="310" y="46" text-anchor="middle">servidor.ts</text>
+        <text class="nota" x="310" y="68" text-anchor="middle">sin cambios</text>
+        <line class="flecha" x1="401" y1="50" x2="431" y2="50" marker-end="url(#pb)"/>
+        <rect class="caja cambia" x="440" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="525" y="46" text-anchor="middle">index.html</text>
+        <text class="nota cambia" x="525" y="68" text-anchor="middle">pinta los ids</text>
+      </svg>
+<pre><code><span class="etiqueta archivo">src/motor.ts</span>/** Los 3 con más puntos; en empate, quien llegó antes (sort es estable). */
+export function podio(p: Partida): Jugador[] {
+  return [...p.jugadores.values()].sort((a, b) =&gt; b.puntos - a.puntos).slice(0, 3);
+}
+
+export function foto(p: Partida) {
+  return { jugadores: [...p.jugadores.values()], luces: p.luces,
+           podio: podio(p).map((j) =&gt; j.id) };
+}</code></pre>
+<pre><code><span class="etiqueta archivo">public/index.html</span>function dibujar({ jugadores, luces, podio }) {
+  // …
+  marcador.innerHTML = podio.map((id) =&gt; jugadores.find((j) =&gt; j.id === id))
+    .map((j) =&gt; `&lt;li&gt;${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li&gt;`).join("");</code></pre>
+<pre><code><span class="etiqueta archivo">tests/motor.test.ts</span>test("podio: los 3 mejores, empates por orden de llegada", () =&gt; {
+  const p = crearPartida(semilla(6));
+  for (const [id, n] of [["a", 2], ["b", 5], ["c", 5], ["d", 1]] as const) unir(p, id, id).puntos = n;
+  expect(podio(p).map((j) =&gt; j.id)).toEqual(["b", "c", "a"]);
+});</code></pre>
+      <span class="etiqueta">Pros</span>
+      <ul class="pros">
+        <li>La regla (orden, empates) vive en un sitio y tiene prueba.</li>
+        <li>Sigue el patrón del repo: lógica pura en el motor, el servidor solo la llama.</li>
+      </ul>
+      <span class="etiqueta">Contras</span>
+      <ul class="contras">
+        <li>Manda en cada tick algo que el cliente ya podía deducir de <code>jugadores</code>.</li>
+        <li>Toca tres archivos y cambia el formato del mensaje.</li>
+        <li>Sigue repintando la lista (y avisando a lectores de pantalla) 20 veces por segundo.</li>
+      </ul>
+    </article>
+
+    <!-- C -->
+    <article class="enfoque">
+      <span class="etiqueta">Enfoque C</span>
+      <h3>Mensaje aparte, solo al cambiar</h3>
+      <p class="resumen">El servidor publica <code>{ podio }</code> cuando el podio cambia.</p>
+      <svg viewBox="0 0 620 100" role="img" aria-label="Cambian los tres archivos: motor.ts, servidor.ts e index.html">
+        <defs><marker id="pc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="caja cambia" x="10" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="95" y="46" text-anchor="middle">motor.ts</text>
+        <text class="nota cambia" x="95" y="68" text-anchor="middle">+ podio() + prueba</text>
+        <line class="flecha" x1="186" y1="50" x2="216" y2="50" marker-end="url(#pc)"/>
+        <rect class="caja cambia" x="225" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="310" y="46" text-anchor="middle">servidor.ts</text>
+        <text class="nota cambia" x="310" y="68" text-anchor="middle">publica si cambia</text>
+        <line class="flecha" x1="401" y1="50" x2="431" y2="50" marker-end="url(#pc)"/>
+        <rect class="caja cambia" x="440" y="16" width="170" height="68" rx="10"/>
+        <text class="nombre" x="525" y="46" text-anchor="middle">index.html</text>
+        <text class="nota cambia" x="525" y="68" text-anchor="middle">nuevo mensaje</text>
+      </svg>
+<pre><code><span class="etiqueta archivo">src/motor.ts</span>// la misma podio() del enfoque B, sin tocar foto()</code></pre>
+<pre><code><span class="etiqueta archivo">src/servidor.ts</span>let marcador = "";
+setInterval(() =&gt; {
+  avanzar(partida, TICK_MS / 1000);
+  servidor.publish("partida", JSON.stringify(foto(partida)));
+  const nuevo = JSON.stringify({ podio: podio(partida).map(({ nombre, puntos }) =&gt; ({ nombre, puntos })) });
+  if (nuevo !== marcador) servidor.publish("partida", (marcador = nuevo));
+}, TICK_MS);
+// en open(), tras subscribe: quien llega tarde recibe el podio actual
+if (marcador) ws.send(marcador);</code></pre>
+<pre><code><span class="etiqueta archivo">public/index.html</span>// en onmessage, antes de dibujar(m); y se borra el marcador de dibujar()
+if (m.podio) { marcador.innerHTML = m.podio.map((j) =&gt; `&lt;li&gt;${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li&gt;`).join(""); return; }</code></pre>
+      <span class="etiqueta">Pros</span>
+      <ul class="pros">
+        <li>Por la red solo viaja cuando cambia el podio.</li>
+        <li><code>aria-live</code> solo avisa cuando hay algo nuevo.</li>
+        <li>Prepara el terreno si algún día <code>foto()</code> deja de llevar a todos.</li>
+      </ul>
+      <span class="etiqueta">Contras</span>
+      <ul class="contras">
+        <li>Estado nuevo en el servidor (<code>marcador</code>) y un caso especial al entrar.</li>
+        <li>La detección de cambios y el envío inicial viven en <code>servidor.ts</code>, que no tiene pruebas.</li>
+        <li>Dos tipos de mensaje que el cliente debe distinguir.</li>
+      </ul>
+    </article>
+
+  </div>
+</section>
+
+<section class="ancho">
+  <div class="texto" style="margin-bottom:24px">
+    <span class="etiqueta">Las mismas cifras</span>
+    <h2>Comparación</h2>
+    <p>Líneas contadas sobre el código de arriba. El coste por tick es una <strong>estimación</strong> para 8 jugadores: no se midió.</p>
+  </div>
+  <table>
+    <thead>
+      <tr><th class="etiqueta">Cifra</th><th>A · cliente</th><th>B · motor</th><th>C · mensaje aparte</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="etiqueta">Líneas nuevas</td>
+        <td><span class="bien">+2</span>, 1 cambiada · 1 archivo</td>
+        <td>+9, 4 cambiadas · 3 archivos</td>
+        <td>+14, 2 cambiadas, −2 · 4 archivos</td>
+      </tr>
+      <tr>
+        <td class="etiqueta">Facilidad de prueba</td>
+        <td><span class="mal">Sin prueba automática</span>; a mano en el navegador</td>
+        <td><span class="bien">Alta</span>: función pura con <code>bun test</code></td>
+        <td>Media: <code>podio()</code> sí; el «solo si cambia» y el envío al entrar, no</td>
+      </tr>
+      <tr>
+        <td class="etiqueta">Efecto en el tick</td>
+        <td><span class="bien">Ninguno</span> en el servidor; ningún byte extra</td>
+        <td>Ordenar 8 jugadores (≪ 1 ms de 50 ms) y ~120 B más por mensaje (~+8 %): ~2,4 KB/s por cliente</td>
+        <td>Ordenar + comparar un texto en cada tick; ~100 B solo cuando el podio cambia</td>
+      </tr>
+      <tr>
+        <td class="etiqueta">Avisos de aria-live</td>
+        <td><span class="bien">Solo al cambiar</span></td>
+        <td>20 por segundo, como ahora</td>
+        <td><span class="bien">Solo al cambiar</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="texto">
+  <div class="recomendacion">
+    <span class="etiqueta acento">Recomendación</span>
+    <h2>Enfoque A</h2>
+    <p>El podio es una <em>vista</em> de datos que cada navegador ya recibe completos en cada tick. Calcularlo en el servidor (B) es mandar otra vez lo que ya está en el mensaje; mandarlo aparte (C) añade estado y un caso especial en el archivo que no tiene pruebas, para ahorrar unos bytes que hoy no importan.</p>
+    <p>A son dos líneas en un archivo, no toca el tick y, con la comparación <code>html !== ultimo</code>, corrige además un problema real: hoy la lista con <code>aria-live</code> se reescribe 20 veces por segundo y un lector de pantalla no para de hablar.</p>
+    <p>Lo que se pierde es la prueba automática. Pasaría a <strong>B</strong> cuando la regla del podio crezca (desempates por tiempo, excluir a quien se fue) y merezca prueba, y a <strong>C</strong> solo si <code>foto()</code> deja de llevar a todos los jugadores.</p>
+  </div>
+  <p class="pie" style="margin-top:24px">Opcional y fuera de alcance: con tres puestos, la regla <code>ol { columns: 2 }</code> del cliente deja uno suelto en la segunda columna; quitarla es una línea.</p>
+</section>
+
+</main>
+</body>
+</html>

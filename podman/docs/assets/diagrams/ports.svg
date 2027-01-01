@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" role="img" aria-labelledby="t-ports" class="diagram"><title id="t-ports">Publicación de puertos: el 8080 del host se reenvía al 80 del contenedor; sin -p no hay acceso</title><style>
+.d-bg{fill:var(--dg-bg,#f8fafc)}
+.d-box{fill:var(--dg-box,#ffffff);stroke:var(--dg-line,#94a3b8);stroke-width:1.5}
+.d-p{fill:var(--dg-p-fill,#ede9fe);stroke:var(--dg-p,#7c3aed);stroke-width:1.5}
+.d-t{fill:var(--dg-t-fill,#ccfbf1);stroke:var(--dg-t,#0d9488);stroke-width:1.5}
+.d-a{fill:var(--dg-a-fill,#fef3c7);stroke:var(--dg-a,#d97706);stroke-width:1.5}
+.d-r{fill:var(--dg-r-fill,#fee2e2);stroke:var(--dg-r,#dc2626);stroke-width:1.5}
+.d-zone{fill:none;stroke:var(--dg-line,#94a3b8);stroke-width:1.5;stroke-dasharray:6 4}
+.d-zp{fill:none;stroke:var(--dg-p,#7c3aed);stroke-width:2;stroke-dasharray:7 4}
+.d-txt{fill:var(--dg-text,#0f172a);font:600 14px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-sm{fill:var(--dg-text,#0f172a);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-mono{fill:var(--dg-text,#0f172a);font:500 12px ui-monospace,'JetBrains Mono',Menlo,monospace}
+.d-mut{fill:var(--dg-muted,#64748b);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-ttl{fill:var(--dg-muted,#64748b);font:700 11px 'Atkinson Hyperlegible Next',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.d-arr{stroke:var(--dg-arrow,#475569);stroke-width:1.8;fill:none}
+.d-arrp{stroke:var(--dg-p,#7c3aed);stroke-width:2;fill:none}
+.d-head{fill:var(--dg-arrow,#475569)}
+.d-headp{fill:var(--dg-p,#7c3aed)}
+.d-arrok{stroke:var(--dg-ok,#15803d);stroke-width:2;fill:none}
+.d-arrno{stroke:var(--dg-r,#dc2626);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.d-headok{fill:var(--dg-ok,#15803d)}
+.d-headno{fill:var(--dg-r,#dc2626)}
+.d-ico{fill:none;stroke:var(--dg-text,#0f172a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.d-ico-ok{stroke:var(--dg-ok,#15803d)}
+.d-ico-no{stroke:var(--dg-r,#dc2626)}
+</style><defs><marker id="hn-ports" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="tn-ports" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="hp-ports" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="tp-ports" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="hok-ports" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="tok-ports" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="hno-ports" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker><marker id="tno-ports" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker></defs><rect width="760" height="290" rx="14" class="d-bg"/><rect x="20" y="40" width="720" height="210" rx="10" class="d-zone"/><text x="90" y="64" class="d-ttl" text-anchor="middle">TU MÁQUINA</text><rect x="40" y="90" width="160" height="70" rx="10" class="d-box n-curl"/><text x="120.0" y="122.0" class="d-txt" text-anchor="middle">Navegador / curl</text><text x="120.0" y="140.0" class="d-mono" text-anchor="middle">localhost:8080</text><rect x="270" y="90" width="140" height="70" rx="10" class="d-a n-pasta"/><text x="340.0" y="122.0" class="d-txt" text-anchor="middle">pasta</text><text x="340.0" y="140.0" class="d-mut" text-anchor="middle">red sin root</text><rect x="470" y="80" width="250" height="90" rx="10" class="d-t n-web"/><text x="595" y="112" class="d-txt" text-anchor="middle">lab-web (nginx)</text><text x="595" y="134" class="d-mono" text-anchor="middle">:80 · su propia red</text><text x="595" y="154" class="d-mono" text-anchor="middle">-p 8080:80</text><line x1="202" y1="125" x2="266" y2="125" class="d-arr" marker-end="url(#hn-ports)"/><text x="234.0" y="117.0" class="d-mono" text-anchor="middle">:8080</text><line x1="412" y1="125" x2="466" y2="125" class="d-arr" marker-end="url(#hn-ports)"/><text x="439.0" y="117.0" class="d-mono" text-anchor="middle">:80</text><rect x="470" y="190" width="250" height="46" rx="10" class="d-box n-oculto"/><text x="595" y="218" class="d-sm" text-anchor="middle">lab-web-oculto (sin -p): inaccesible</text><g class="d-static"><text x="380" y="276" class="d-mut" text-anchor="middle">-p HOST:CONTENEDOR · puertos &lt; 1024 requieren root · -p 127.0.0.1:8080:80 = solo local</text></g></svg>

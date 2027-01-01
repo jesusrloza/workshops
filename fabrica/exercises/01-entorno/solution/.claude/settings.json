@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/scripts/check.sh)",
+      "Edit(/.claude/**)",
+      "Edit(/tests/aceptacion/**)",
+      "Read(/.env)",
+      "Bash(git push *)",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(rm -rf *)"
+    ]
+  }
+}

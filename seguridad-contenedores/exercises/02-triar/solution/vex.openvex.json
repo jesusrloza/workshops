@@ -1,0 +1,16 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://ejemplo.lab/vex/sc-app-mala-2026-12",
+  "author": "Equipo de plataforma <plataforma@ejemplo.lab>",
+  "timestamp": "2026-12-15T12:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": { "name": "CVE-2026-24049" },
+      "products": [ { "@id": "pkg:pypi/wheel@0.41.1" } ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "wheel solo se usa en el build para instalar dependencias; en ejecución la app nunca abre archivos .whl. Se quita en el módulo 04."
+    }
+  ]
+}

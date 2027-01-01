@@ -1,0 +1,4 @@
+# Extensiones de un certificado de cliente para mTLS (ejercicio 07). Uso: openssl x509 -req … -extfile cliente.ext
+extendedKeyUsage = clientAuth
+keyUsage = critical, digitalSignature
+basicConstraints = critical, CA:FALSE

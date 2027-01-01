@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La migración · Fundamentos de Rust</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--accent:light-dark(#b7410e,#fb923c);--accent-soft:light-dark(#fdebe1,#3a2114);--accent-text:light-dark(#9a3412,#fdba74);--code-prompt:light-dark(#fb923c,#fb923c);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-anvil " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/></svg></span> Fundamentos de Rust</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="01-instalacion.html" data-slug="01-instalacion"><span class="nav-num">01</span><span class="nav-title">Instalación</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-hola-cargo.html" data-slug="02-hola-cargo"><span class="nav-num">02</span><span class="nav-title">Hola, Cargo</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">El lenguaje</p><ul><li><a href="03-variables-tipos.html" data-slug="03-variables-tipos"><span class="nav-num">03</span><span class="nav-title">Variables y tipos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-funciones.html" data-slug="04-funciones"><span class="nav-num">04</span><span class="nav-title">Funciones y control de flujo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-ownership.html" data-slug="05-ownership"><span class="nav-num">05</span><span class="nav-title">Ownership y borrowing</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-structs-enums.html" data-slug="06-structs-enums"><span class="nav-num">06</span><span class="nav-title">Structs, enums y `match`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-errores.html" data-slug="07-errores"><span class="nav-num">07</span><span class="nav-title">Errores: `Option` y `Result`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-colecciones.html" data-slug="08-colecciones"><span class="nav-num">08</span><span class="nav-title">Colecciones e iteradores</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-traits.html" data-slug="09-traits"><span class="nav-num">09</span><span class="nav-title">Traits y genéricos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="10-modulos.html" data-slug="10-modulos"><span class="nav-num">10</span><span class="nav-title">Módulos, crates y pruebas</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">La migración</p><ul><li><a href="11-migracion.html" aria-current="page" data-slug="11-migracion"><span class="nav-num">11</span><span class="nav-title">La migración</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="12-reto-final.html" data-slug="12-reto-final"><span class="nav-num">12</span><span class="nav-title">Reto final</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Troubleshooting</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress" data-slug="11-migracion" data-steps="6"><div class="bar"><span></span></div><small></small></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-arrow-left-right " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span> 11 · La migración</h1>
+<aside class="callout goal"><svg class="icon i-target c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><p><strong>Objetivo:</strong> dar por buena la migración de <code>logstats</code> solo con pruebas, no a ojo: una <strong><button type="button" class="term" popovertarget="gl-1">prueba diferencial</button><span class="gloss" id="gl-1" popover><strong>Prueba diferencial</strong> Dar las mismas entradas a dos programas (el viejo y el nuevo) y comparar las salidas. Encuentra lo que no se te ocurrió probar, sobre todo con entradas raras. Ver <a href="11-migracion.html">11 · La migración</a>. <a href="glosario.html#prueba-diferencial">Glosario →</a></span></strong> contra el script de Python con logs normales, raros y enormes; arreglar las diferencias que aparezcan; y <strong>medir</strong> tiempo y memoria con un millón de líneas, hasta que Rust gane en las dos cosas.</p></aside>
+<p><strong>Tiempo:</strong> 60 min · <strong>Conceptos:</strong> prueba diferencial y <span class="nw"><button type="button" class="term" popovertarget="gl-2">oráculo</button><span class="gloss" id="gl-2" popover><strong>Oráculo</strong> El programa que dice cuál es la respuesta correcta en una prueba. En una migración, el programa viejo es el oráculo del nuevo. Ver <a href="08-colecciones.html">08, paso 7</a>. <a href="glosario.html#oráculo">Glosario →</a></span>,</span> semántica frente a sintaxis, <span class="nw"><button type="button" class="term" popovertarget="gl-3">diferencias conocidas</button><span class="gloss" id="gl-3" popover><strong>Diferencia conocida</strong> Un caso en el que el programa nuevo se comporta distinto del viejo a propósito, porque igualarlo no vale la pena. Se decide y se deja por escrito (en una prueba, un comentario o las notas de la migración). Ver <a href="11-migracion.html">11, paso 4</a>. <a href="glosario.html#diferencia-conocida">Glosario →</a></span>,</span> el <button type="button" class="term" popovertarget="gl-4">crate</button><span class="gloss" id="gl-4" popover><strong>Crate</strong> La unidad de compilación y de distribución de Rust: un binario o una biblioteca. Los públicos están en crates.io, como los paquetes de npm o PyPI. Ver <a href="02-hola-cargo.html">02 · Hola, Cargo</a>. <a href="glosario.html#crate">Glosario →</a></span> <code>regex</code>, <code>LazyLock</code>, <code>cargo build --release</code>, <em>debug</em> frente a <em><button type="button" class="term" popovertarget="gl-5">release</button><span class="gloss" id="gl-5" popover><strong>Perfil</strong> La configuración con la que Cargo compila: <code>dev</code> (rápido de compilar, con chequeos, sin optimizar) o <code>release</code> (optimizado). Se ajustan en <code>[profile.*]</code> de <code>Cargo.toml</code>. Ver <a href="02-hola-cargo.html">02, paso 9</a>. <a href="glosario.html#perfil">Glosario →</a></span></em>, <code>/usr/bin/time</code>, memoria máxima (RSS), <code>BufRead</code> y <code>read_line</code>, <code>io::Result</code>, procesar en <em>streaming</em></p>
+<p>En el 08 y el 10 comparaste tu programa con Python usando el log sintético, que está siempre bien formado. Un log real no: tiene líneas cortadas, espacios de más, números raros. Una migración es correcta cuando el programa nuevo hace <strong>lo mismo</strong> que el viejo con cualquier entrada, no solo con la que tú esperabas.</p>
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/11-migracion/check.sh --pre</span></span></code></pre></div>
+<h2 id="pasos">Pasos</h2>
+<h3 id="paso-1-el-proyecto-y-tres-logs" class="step"><label><input type="checkbox" class="step-check" data-key="11-migracion:1"><span>Paso 1 — El proyecto y tres logs</span></label></h3>
+<p>Este ejercicio sigue con <code>lab/logstats</code> del 10. Este comando lo recupera de la solución del 10 si ya no lo tienes:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">test -d lab/logstats || { cargo new -q lab/logstats &amp;&amp; cp exercises/10-modulos/solution/Cargo.toml lab/logstats/ &amp;&amp; cp exercises/10-modulos/solution/src/*.rs lab/logstats/src/; }</span></span></code></pre></div>
+<p>Si <code>lab/logstats</code> existe, <code>test -d</code> es verdadero y no se ejecuta nada más (tu trabajo no se toca); si no, <code>||</code> ejecuta lo que hay entre llaves: crea el proyecto y copia la solución del 10.</p>
+<p>Copia el log de casos raros (nueve líneas preparadas a mano) y genera uno de <strong>un millón</strong> de líneas:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cp exercises/11-migracion/casos.log lab/</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">python3 referencia/genera-log.py 1000000 &gt; lab/grande.log</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">wc -l lab/grande.log</span></span>
+<span class="out">1000000 lab/grande.log</span></code></pre></div>
+<p>Ocupa unos 95 MB. Los tres logs (<code>casos.log</code>, <code>grande.log</code> y el vacío, <code>/dev/null</code>) son la batería de la prueba.</p>
+<h3 id="paso-2-la-prueba-diferencial" class="step"><label><input type="checkbox" class="step-check" data-key="11-migracion:2"><span>Paso 2 — La prueba diferencial</span></label></h3>
+<p><a href="../exercises/11-migracion/diferencial.sh"><code>diferencial.sh</code></a> compila tu programa en modo <em>release</em> y lo compara con el script de Python, salida contra salida, en siete casos. Míralo por dentro: son un <code>diff</code> por caso, como el del 08. Ejecútalo desde <code>rust/</code>:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/11-migracion/diferencial.sh</span></span>
+<span class="out">  ✔ log vacío</span>
+<span class="out">  ✘ casos raros</span>
+<span class="out">      1,5c1,5</span>
+<span class="out">      &lt; peticiones: 2</span>
+<span class="out">      &lt; inválidas:  7</span>
+<span class="out">      &lt; ips únicas: 2</span>
+<span class="out">      &lt; bytes:      5273</span>
+<span class="out">      &lt; errores:    1 (50.0 %)</span>
+<span class="out">      ---</span>
+<span class="out">      &gt; peticiones: 5</span>
+<span class="out">      &gt; inválidas:  4</span>
+<span class="out">      &gt; ips únicas: 3</span>
+<span class="out">      &gt; bytes:      7094</span>
+<span class="out">      &gt; errores:    1 (20.0 %)</span>
+<span class="out">      7,8c7,8</span>
+<span class="out">      &lt;          1  /</span>
+<span class="out">      &lt;          1  /mis</span>
+<span class="out">      ---</span>
+<span class="out">      &gt;          3  /</span>
+<span class="out">      &gt;          2  /login</span>
+<span class="out">  ✘ casos raros, --top 1</span>
+<span class="out">      1,5c1,5</span>
+<span class="out">      &lt; peticiones: 2</span>
+<span class="out">      &lt; inválidas:  7</span>
+<span class="out">      &lt; ips únicas: 2</span>
+<span class="out">      &lt; bytes:      5273</span>
+<span class="out">      &lt; errores:    1 (50.0 %)</span>
+<span class="out">      ---</span>
+<span class="out">      &gt; peticiones: 5</span>
+<span class="out">      &gt; inválidas:  4</span>
+<span class="out">      &gt; ips únicas: 3</span>
+<span class="out">      &gt; bytes:      7094</span>
+<span class="out">      &gt; errores:    1 (20.0 %)</span>
+<span class="out">      7c7</span>
+<span class="out">      &lt;          1  /</span>
+<span class="out">      ---</span>
+<span class="out">      &gt;          3  /</span>
+<span class="out">  ✔ redondeo (0.25 %)</span>
+<span class="out">  ✔ un millón de líneas</span>
+<span class="out">  ✔ un millón, --top 0</span>
+<span class="out">  ✔ un millón, --top 20</span>
+<span class="out">2 caso(s) distintos</span></code></pre></div>
+<p>Con el millón de líneas sintéticas, todo igual, como en el 08. Con nueve líneas raras, no: Python ve 2 peticiones válidas y tu programa, 5. Las líneas <code>&lt;</code> son de Python (el oráculo) y las <code>&gt;</code>, tuyas.</p>
+<p>El caso del redondeo pasa: un error en 400 peticiones es justo 0.25 %, un empate. Python (<code>round</code>) y Rust (<code>{:.1}</code>) lo resuelven igual, hacia la cifra par: <code>0.2 %</code>. Vale la pena probarlo, porque muchos lenguajes redondean los empates hacia arriba.</p>
+<h3 id="paso-3-qué-líneas-y-por-qué" class="step"><label><input type="checkbox" class="step-check" data-key="11-migracion:3"><span>Paso 3 — Qué líneas, y por qué</span></label></h3>
+<p>Con <code>--lineas</code>, el script pasa <strong>cada línea por separado</strong> por los dos programas y dice en cuáles no están de acuerdo:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/11-migracion/diferencial.sh --lineas lab/casos.log</span></span>
+<span class="out">línea 5: Python dice inválida, Rust dice válida</span>
+<span class="out">línea 6: Python dice inválida, Rust dice válida</span>
+<span class="out">línea 7: Python dice inválida, Rust dice válida</span>
+<span class="out">línea 8: Python dice inválida, Rust dice válida</span>
+<span class="out">línea 9: Python dice válida, Rust dice inválida</span></code></pre></div>
+<p>Abre <code>lab/casos.log</code> y compáralas con la primera, que es correcta:</p>
+<div class="table-wrap"><table><thead><tr><th>Línea</th><th>Qué tiene de raro</th><th>Python (expresión regular)</th><th>Rust (<code>split_whitespace</code>)</th></tr></thead><tbody><tr><td>5</td><td>un espacio <strong>antes</strong> de la IP</td><td>exige que la línea empiece por la IP (<code>^(\S+)</code>)</td><td>ignora los espacios del principio</td></tr><tr><td>6</td><td><strong>dos</strong> espacios después de la IP</td><td>exige un solo espacio</td><td>junta los espacios seguidos</td></tr><tr><td>7</td><td>estado <code>+200</code></td><td>exige tres cifras (<code>\d{3}</code>)</td><td><code>&quot;+200&quot;.parse::&lt;u16&gt;()</code> acepta el signo</td></tr><tr><td>8</td><td>estado <code>4040</code></td><td>exige tres cifras</td><td><code>4040</code> cabe en un <code>u16</code></td></tr><tr><td>9</td><td>una ruta con un espacio: <code>/mis fotos</code></td><td>se queda con <code>/mis</code> y la línea vale</td><td>los campos se desplazan y el estado sería <code>HTTP/1.1&quot;</code></td></tr></tbody></table></div>
+<p>Ninguna de las dos versiones es «la buena» en abstracto. Pero en una migración, el comportamiento del programa viejo <strong>es</strong> la especificación: hay informes, alertas y personas que dependen de cómo cuenta hoy las líneas inválidas. La traducción del 06 copiaba la <strong>sintaxis</strong> (partir por espacios, tomar el campo 8) y no la <strong>semántica</strong> (qué líneas acepta).</p>
+<h3 id="paso-4-la-misma-regla-regex" class="step"><label><input type="checkbox" class="step-check" data-key="11-migracion:4"><span>Paso 4 — La misma regla: <code>regex</code></span></label></h3>
+<p>La forma más fiable de aceptar exactamente las mismas líneas es usar <strong>la misma expresión regular</strong>. Rust no trae expresiones regulares en la biblioteca estándar; el crate <code>regex</code> es el de referencia:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/logstats</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo add regex</span></span>
+<span class="out">    Updating crates.io index</span>
+<span class="out">      Adding regex v1.13.2 to dependencies</span>
+<span class="out">             Features:</span>
+<span class="out">             + perf</span>
+<span class="out">             + perf-backtrack</span>
+<span class="out">             + perf-cache</span>
+<span class="out">             + perf-dfa</span>
+<span class="out">             + perf-inline</span>
+<span class="out">             + perf-literal</span>
+<span class="out">             + perf-onepass</span>
+<span class="out">             + std</span>
+<span class="out">             + unicode</span>
+<span class="out">             + unicode-age</span>
+<span class="out">             + unicode-bool</span>
+<span class="out">             + unicode-case</span>
+<span class="out">             + unicode-gencat</span>
+<span class="out">             + unicode-perl</span>
+<span class="out">             + unicode-script</span>
+<span class="out">             + unicode-segment</span>
+<span class="out">             - logging</span>
+<span class="out">             - pattern</span>
+<span class="out">             - perf-dfa-full</span>
+<span class="out">             - unstable</span>
+<span class="out">             - use_std</span>
+<span class="out">    Updating crates.io index</span>
+<span class="out">     Locking 5 packages to highest Rust 1.100.1 compatible versions</span>
+<span class="out">      Adding aho-corasick v1.1.5</span>
+<span class="out">      Adding memchr v2.8.4</span>
+<span class="out">      Adding regex v1.13.2</span>
+<span class="out">      Adding regex-automata v0.4.19</span>
+<span class="out">      Adding regex-syntax v0.8.12</span></code></pre></div>
+<p>En <code>src/peticion.rs</code>, cambia los <code>use</code> del principio por estos, con la expresión de <code>referencia/logstats.py</code> copiada tal cual:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>use regex::Regex;
+use std::error::Error;
+use std::fmt;
+use std::sync::LazyLock;
+
+/// La misma expresión regular que `referencia/logstats.py`
+static LINEA: LazyLock&lt;Regex&gt; = LazyLock::new(|| {
+    Regex::new(r#&quot;^(\S+) \S+ \S+ \[[^\]]+\] &quot;(\S+) (\S+) [^&quot;]*&quot; (\d{3}) (\d+)&quot;#).unwrap()
+});</code></pre></div>
+<p>El cuerpo de <code>desde_linea</code> usa los grupos de la expresión en lugar de los campos:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>    pub fn desde_linea(linea: &amp;str) -&gt; Result&lt;Peticion, ErrorLinea&gt; {
+        let c = LINEA.captures(linea).ok_or(ErrorLinea::Formato)?;
+        let estado = c[4]
+            .parse::&lt;u16&gt;()
+            .map_err(|_| ErrorLinea::Estado(c[4].to_string()))?;
+        let bytes = c[5]
+            .parse::&lt;u64&gt;()
+            .map_err(|_| ErrorLinea::Bytes(c[5].to_string()))?;
+        Ok(Peticion {
+            ip: c[1].to_string(),
+            ruta: c[3].to_string(),
+            estado,
+            bytes,
+        })
+    }</code></pre></div>
+<p>Ya no se cuentan campos, así que la variante <code>Corta(usize)</code> de <code>ErrorLinea</code> pasa a ser <code>Formato</code> (sin datos), con este brazo en el <code>Display</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>            ErrorLinea::Formato =&gt; write!(f, &quot;no tiene el formato de un log de accesos&quot;),</code></pre></div>
+<p>Las pruebas del 10 se quejarían, y con razón: describen el comportamiento viejo. En el <button type="button" class="term" popovertarget="gl-6">módulo</button><span class="gloss" id="gl-6" popover><strong>Módulo</strong> Una parte con nombre de un <em>crate</em>, normalmente un archivo (<code>mod peticion;</code> → <code>src/peticion.rs</code>). Todo lo de dentro es privado salvo lo marcado con <code>pub</code>. Ver <a href="10-modulos.html">10, paso 4</a>. <a href="glosario.html#módulo">Glosario →</a></span> <code>tests</code>, cambia el nombre de la constante <code>LINEA</code> por <code>BUENA</code> (para no taparla con la expresión regular) y sustituye las dos pruebas de errores por estas:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>    #[test]
+    fn linea_sin_formato() {
+        let error = Peticion::desde_linea(&quot;basura&quot;).err();
+        assert_eq!(error, Some(ErrorLinea::Formato));
+    }
+
+    #[test]
+    fn bytes_que_no_caben_en_u64() {
+        let linea = BUENA.replace(&quot; 39055 &quot;, &quot; 99999999999999999999 &quot;);
+        let error = Peticion::desde_linea(&amp;linea).err();
+        let esperado = ErrorLinea::Bytes(&quot;99999999999999999999&quot;.to_string());
+        assert_eq!(error, Some(esperado));
+    }</code></pre></div>
+<p>La versión completa está en <a href="../exercises/11-migracion/solution/paso4/src"><code>solution/paso4/src/</code></a>.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo test -q 2&gt;&amp;1 | grep -E &#x27;^running|^test result&#x27;</span></span>
+<span class="out">running 5 tests</span>
+<span class="out">test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="out">running 0 tests</span>
+<span class="out">test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="out">running 2 tests</span>
+<span class="out">test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/11-migracion/diferencial.sh</span></span>
+<span class="out">  ✔ log vacío</span>
+<span class="out">  ✔ casos raros</span>
+<span class="out">  ✔ casos raros, --top 1</span>
+<span class="out">  ✔ redondeo (0.25 %)</span>
+<span class="out">  ✔ un millón de líneas</span>
+<span class="out">  ✔ un millón, --top 0</span>
+<span class="out">  ✔ un millón, --top 20</span>
+<span class="out">Todo igual que Python</span></code></pre></div>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c"><span class="part" data-n="1">static LINEA</span>: <span class="part" data-n="2">LazyLock&lt;Regex&gt;</span> = <span class="part" data-n="3">LazyLock::new(|| {</span></span></span></code></pre></div><ol class="parts"><li data-n="1"><code>static LINEA</code> un valor global, que existe durante todo el programa</li><li data-n="2"><code>LazyLock&lt;Regex&gt;</code> «una <code>Regex</code> que se crea la primera vez que alguien la usa, y solo esa vez»</li><li data-n="3"><code>LazyLock::new(|| {</code> la <em>closure</em> que la crea; <code>LazyLock</code> la llama una vez y guarda el resultado</li></ol></figure>
+<ul><li>Compilar una expresión regular es caro (se convierte en un autómata). Con <code>LazyLock</code> se compila <strong>una vez</strong>, en la primera línea, y las otras 999 999 la reutilizan. Escrita dentro de <code>desde_linea</code>, se compilaría un millón de veces.</li><li><code>c[4]</code> es el cuarto grupo entre paréntesis, como <code>m.groups()</code> en Python; <code>c[0]</code> sería la coincidencia entera.</li><li><code>.unwrap()</code> en <code>Regex::new</code>: la expresión está escrita en el código y es correcta; si no lo fuera, el programa fallaría al arrancar y lo verías en la primera prueba. Es el caso de «<code>unwrap</code> que vale» del 07.</li><li>La prueba <code>bytes_que_no_caben_en_u64</code> documenta una <strong>diferencia que queda</strong>: los enteros de Python no tienen límite y los de Rust sí. Un log con 20 cifras de bytes no existe, pero ahora está escrito.</li></ul>
+<p>Hay otra diferencia que la prueba diferencial no ve, porque <code>casos.log</code> no la tiene. En Python, <code>\d</code> acepta cualquier cifra Unicode, e <code>int()</code> sabe leerlas:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">printf &#x27;10.0.0.7 - - [15/Dec/2026:10:00:00 +0000] &quot;GET / HTTP/1.1&quot; ٢٠٠ 5120 &quot;-&quot; &quot;curl/8.20&quot;\n&#x27; &gt; lab/arabe.log</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">python3 referencia/logstats.py lab/arabe.log | head -n 2</span></span>
+<span class="out">peticiones: 1</span>
+<span class="out">inválidas:  0</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">lab/logstats/target/release/logstats lab/arabe.log | head -n 2</span></span>
+<span class="out">línea 1: el estado no es un número: ٢٠٠</span>
+<span class="out">peticiones: 0</span>
+<span class="out">inválidas:  1</span></code></pre></div>
+<p><code>٢٠٠</code> es 200 con cifras arábigo-índicas. El <code>\d</code> del crate <code>regex</code> también las acepta, pero <code>parse::&lt;u16&gt;()</code> solo lee cifras ASCII. Igualarlo costaría más que lo que vale: ningún servidor web escribe así los estados. Es una <strong>diferencia conocida</strong>: se decide, se apunta (en una prueba, en un comentario o en las notas de la migración) y se sigue. Lo que nunca se hace es no saberlo.</p>
+<h3 id="paso-5-medir-debug-release-y-memoria" class="step"><label><input type="checkbox" class="step-check" data-key="11-migracion:5"><span>Paso 5 — Medir: <em>debug</em>, <em>release</em> y memoria</span></label></h3>
+<p>Ahora que hacen lo mismo, ¿cuál es más rápido? <code>/usr/bin/time</code> mide el tiempo y la memoria máxima que usó el proceso (<code>%M</code>, en KB). Prueba Python, tu programa en <em>debug</em> y en <em>release</em>:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">(cd lab/logstats &amp;&amp; cargo build -q)</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">/usr/bin/time -f &quot;%e s, %M KB&quot; python3 referencia/logstats.py lab/grande.log &gt; /dev/null</span></span>
+<span class="out">0.85 s, 11252 KB</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">/usr/bin/time -f &quot;%e s, %M KB&quot; lab/logstats/target/debug/logstats lab/grande.log &gt; /dev/null</span></span>
+<span class="out">5.57 s, 231428 KB</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">/usr/bin/time -f &quot;%e s, %M KB&quot; lab/logstats/target/release/logstats lab/grande.log &gt; /dev/null</span></span>
+<span class="out">0.48 s, 228968 KB</span></code></pre></div>
+<p>Tus números serán otros; mira las proporciones.</p>
+<ul><li>En <strong><em>debug</strong></em>, Rust es <strong>6 veces más lento</strong> que Python. El modo de desarrollo no optimiza nada y conserva todas las comprobaciones, y <code>regex</code> lo nota mucho. Por eso no se mide nunca en <em>debug</em> (02).</li><li>En <strong><em>release</strong></em>, Rust tarda poco más de la mitad. Menos de lo que quizá esperabas: el <code>re</code> y el <code>Counter</code> de Python están escritos en C, así que el script ya pasaba casi todo el tiempo en código rápido.</li><li>Y la <strong>memoria</strong>: Python usa 11 MB; tu programa, <strong>229 MB</strong>, veinte veces más. Esto sí es un problema: con un log de 10 GB, Python seguiría usando 11 MB y tu programa no cabría en la memoria.</li></ul>
+<p>¿De dónde salen 229 MB? <code>read_to_string</code> carga los 95 MB del archivo de golpe, y después el <code>Vec&lt;Peticion&gt;</code> guarda un millón de peticiones, cada una con dos <button type="button" class="term" popovertarget="gl-7"><code>String</code></button><span class="gloss" id="gl-7" popover><strong>String</strong> Un texto UTF-8 propio, guardado en el <em>heap</em>, que puede crecer. Ver <a href="03-variables-tipos.html">03, paso 8</a>. <a href="glosario.html#string">Glosario →</a></span> propias. Python, en cambio, lee <strong>una línea</strong>, la cuenta y la olvida (<code>for linea in f</code>).</p>
+<h3 id="paso-6-leer-por-partes" class="step"><label><input type="checkbox" class="step-check" data-key="11-migracion:6"><span>Paso 6 — Leer por partes</span></label></h3>
+<p>Haz lo mismo que Python: leer línea a línea y quedarte solo con los contadores. En <code>src/lib.rs</code>, añade este <code>use</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>use std::io::{self, BufRead};</code></pre></div>
+<p>Y cambia <code>resumir</code> entera por esta:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>pub fn resumir(mut lector: impl BufRead, n_top: usize) -&gt; io::Result&lt;Resumen&gt; {
+    let mut peticiones = 0;
+    let mut invalidas = 0;
+    let mut bytes = 0;
+    let mut errores = 0;
+    let mut ips: HashSet&lt;String&gt; = HashSet::new();
+    let mut rutas: HashMap&lt;String, usize&gt; = HashMap::new();
+    let mut linea = String::new();
+    let mut numero = 0;
+    while lector.read_line(&amp;mut linea)? &gt; 0 {
+        numero += 1;
+        match Peticion::desde_linea(&amp;linea) {
+            Ok(p) =&gt; {
+                peticiones += 1;
+                bytes += p.bytes;
+                if p.estado &gt;= 400 {
+                    errores += 1;
+                }
+                ips.insert(p.ip);
+                *rutas.entry(p.ruta).or_insert(0) += 1;
+            }
+            Err(e) =&gt; {
+                eprintln!(&quot;línea {numero}: {e}&quot;);
+                invalidas += 1;
+            }
+        }
+        linea.clear();
+    }
+    Ok(Resumen {
+        peticiones,
+        invalidas,
+        ips: ips.len(),
+        bytes,
+        errores,
+        n_top,
+        top: mas_frecuentes(rutas, n_top),
+    })
+}</code></pre></div>
+<p>En las dos pruebas de <code>lib.rs</code>, el texto se pasa ahora como bytes y el resultado es un <button type="button" class="term" popovertarget="gl-8"><code>Result</code></button><span class="gloss" id="gl-8" popover><strong>Result</strong> El tipo de lo que puede fallar: <code>Ok(valor)</code> o <code>Err(error)</code>. Sustituye a las excepciones: la firma de la función dice que puede fallar y el compilador obliga a decidir qué hacer con el error. Ver <a href="07-errores.html">07 · Errores</a>. <a href="glosario.html#result">Glosario →</a></span>: <code>resumir(&quot;&quot;.as_bytes(), 3).unwrap()</code> y <code>resumir(texto.as_bytes(), 3).unwrap()</code>.</p>
+<p>En <code>src/main.rs</code>, cambia <code>use std::fs;</code> por:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>use std::fs::File;
+use std::io::BufReader;</code></pre></div>
+<p>Y las dos líneas que leen y muestran el resumen, por estas tres:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>    let archivo = File::open(&amp;args.archivo).map_err(|e| format!(&quot;{}: {e}&quot;, args.archivo))?;
+    let resumen = logstats::resumir(BufReader::new(archivo), args.top)?;
+    print!(&quot;{resumen}&quot;);</code></pre></div>
+<p>Los archivos completos están en <a href="../exercises/11-migracion/solution/src"><code>solution/src/</code></a>.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">(cd lab/logstats &amp;&amp; cargo test -q 2&gt;&amp;1 | grep -c &#x27;test result: ok&#x27;)</span></span>
+<span class="out">3</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/11-migracion/diferencial.sh -q &amp;&amp; echo &quot;igual que Python&quot;</span></span>
+<span class="out">igual que Python</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">/usr/bin/time -f &quot;%e s, %M KB&quot; lab/logstats/target/release/logstats lab/grande.log &gt; /dev/null</span></span>
+<span class="out">0.39 s, 4364 KB</span></code></pre></div>
+<p>De 229 MB a <strong>4 MB</strong>, menos que Python, y más rápido: <strong>0.39 s</strong> frente a 0.85 s.</p>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c">while <span class="part" data-n="1">lector.read_line(&amp;mut linea)</span><span class="part" data-n="2">?</span> <span class="part" data-n="3">&gt; 0</span> {</span></span></code></pre></div><ol class="parts"><li data-n="1"><code>lector.read_line(&amp;mut linea)</code> lee <strong>una</strong> línea y la añade al final de <code>linea</code>, un <code>String</code> que se reutiliza</li><li data-n="2"><code>?</code> si leer falla (un disco que da error, un archivo que no es UTF-8), <code>resumir</code> devuelve ese error</li><li data-n="3"><code>&gt; 0</code> <code>read_line</code> devuelve cuántos bytes leyó: 0 quiere decir que se acabó el archivo</li></ol></figure>
+<ul><li><code>BufReader</code> lee el archivo en bloques de 8 KB y te lo da línea a línea. El <button type="button" class="term" popovertarget="gl-9">trait</button><span class="gloss" id="gl-9" popover><strong>Trait</strong> Un conjunto de comportamientos que un tipo implementa, como las <code>interface</code> de TS o los <code>Protocol</code> de Python. La suma, la división o el formato <code>{:?}</code> son traits; <code>Display</code>, <code>Error</code> y <code>From</code> también. Se implementan con <code>impl Trait for Tipo</code>. Ver <a href="09-traits.html">09 · Traits y genéricos</a>. <a href="glosario.html#trait">Glosario →</a></span> <code>BufRead</code> es el contrato «sé dar líneas», y <code>resumir</code> acepta <strong>cualquier</strong> cosa que lo cumpla (09): un archivo, la entrada estándar o un texto en memoria (<code>&amp;[u8]</code>, por eso las pruebas usan <code>as_bytes()</code>).</li><li><code>linea.clear()</code> vacía el <code>String</code> pero conserva su memoria: el millón de líneas se lee con <strong>un solo</strong> búfer.</li><li><code>ips.insert(p.ip)</code> y <code>rutas.entry(p.ruta)</code> <strong>mueven</strong> las <code>String</code> de la petición dentro de los contadores (05): si la IP o la ruta ya estaban, el <code>String</code> nuevo se libera en el acto. Al final solo quedan en memoria las 188 IP y las 8 rutas distintas.</li><li><code>read_line</code> incluye el salto de línea en <code>linea</code>; no estorba, porque la expresión regular no exige nada después de los bytes, igual que en Python.</li><li><code>resumir</code> devuelve ahora <code>io::Result&lt;Resumen&gt;</code>: leer puede fallar a mitad de camino, y antes ese error salía en <code>read_to_string</code>, en <code>main</code>.</li></ul>
+<h3 id="valió-la-pena">¿Valió la pena?</h3>
+<div class="table-wrap"><table><thead><tr><th>Un millón de líneas (95 MB)</th><th>Tiempo</th><th>Memoria</th></tr></thead><tbody><tr><td>Python</td><td>0.85 s</td><td>11 MB</td></tr><tr><td>Rust, <em>debug</em></td><td>5.57 s</td><td>229 MB</td></tr><tr><td>Rust, <em>release</em>, todo en memoria (paso 5)</td><td>0.48 s</td><td>229 MB</td></tr><tr><td>Rust, <em>release</em>, por partes (paso 6)</td><td>0.39 s</td><td>4 MB</td></tr></tbody></table></div>
+<p>Algo más del doble de rápido y menos de la mitad de la memoria que Python: una mejora real, pero no la de «Rust es cien veces más rápido» que se lee por ahí. Lo que más ha cambiado no está en la tabla:</p>
+<ul><li><strong>Un binario</strong> de 3.3 MB, sin intérprete: se copia a un servidor sin Python y funciona (lo meterás en un contenedor en el 9b).</li><li>Las <strong>pruebas</strong>: la diferencial, las unitarias y los <em><button type="button" class="term" popovertarget="gl-10">doc tests</button><span class="gloss" id="gl-10" popover><strong>Doc test</strong> Un ejemplo de código dentro de un comentario <code>///</code> que <code>cargo test</code> compila y ejecuta. La documentación no puede quedarse vieja: si el ejemplo deja de ser cierto, la prueba falla. Ver <a href="10-modulos.html">10, paso 6</a>. <a href="glosario.html#doc-test">Glosario →</a></span></em> atrapan cualquier cambio de comportamiento antes que tus usuarios.</li><li>Las <strong>diferencias conocidas</strong> están escritas, no se descubren en producción.</li></ul>
+<p>Y la lección más general: el mayor salto no vino del lenguaje, vino de <strong>medir</strong> y cambiar el algoritmo (leer por partes). La primera versión en Rust gastaba veinte veces más memoria que el script que reemplazaba.</p>
+<h2 id="verifica">Verifica</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/11-migracion/check.sh</span></span></code></pre></div>
+<h2 id="retos">Retos</h2>
+<p><em>Dificultad: ⭐ aplica lo que acabas de ver · ⭐⭐ necesitas una opción nueva (búscala con <code>--help</code>) · ⭐⭐⭐ combina varias piezas o investiga.</em></p>
+<p>Cinco trozos de Python que se traducen «a ojo» mal. Los valores esperados de las pruebas salen de ejecutar lo mismo en Python: son el oráculo. Pruébalos tú en <code>python3</code> antes de escribir el Rust.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cp -r exercises/11-migracion/retos lab/retos-11</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/retos-11</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo test 2&gt;&amp;1 | grep -E &#x27;^test |test result&#x27;</span></span>
+<span class="out">test tests::reto1_promedio ... FAILED</span>
+<span class="out">test tests::reto2_div_python ... FAILED</span>
+<span class="out">test tests::reto3_mod_python ... FAILED</span>
+<span class="out">test tests::reto4_cortar ... FAILED</span>
+<span class="out">test tests::reto5_int_python ... FAILED</span>
+<span class="out">test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span></code></pre></div>
+<p>En <code>lab/retos-11/src/lib.rs</code>:</p>
+<ol><li>⭐ <code>promedio</code>: <code>sum(xs) / len(xs) if xs else 0.0</code>.</li><li>⭐⭐ <code>div_python</code>: la división entera <code>a // b</code> de Python. Prueba <code>-7 // 2</code> en Python y <code>-7 / 2</code> en Rust.</li><li>⭐⭐ <code>mod_python</code>: el resto <code>a % b</code> de Python, que lleva el signo de <code>b</code>.</li><li>⭐⭐ <code>cortar</code>: <code>s[:n]</code>, los <code>n</code> primeros <strong>caracteres</strong>. Con <code>/año/señal</code>, <code>&amp;s[..3]</code> de Rust no da lo mismo (y con otro <code>n</code> hasta da un <span class="nw"><button type="button" class="term" popovertarget="gl-11">pánico</button><span class="gloss" id="gl-11" popover><strong>Pánico</strong> La parada inmediata del programa ante un error de lógica: un índice fuera de rango, un desbordamiento en <code>dev</code>, un <code>unwrap()</code> sobre un error. No es una excepción que se captura: indica un fallo del programa. Ver <a href="03-variables-tipos.html">03, paso 9</a>. <a href="glosario.html#pánico">Glosario →</a></span>).</span></li><li>⭐⭐⭐ <code>int_python</code>: <code>int(s)</code> con cifras ASCII. Python acepta más de lo que parece: espacios alrededor, un signo y guiones bajos entre cifras (<code>1_000</code>).</li></ol>
+<details>
+<summary>Pistas</summary>
+<ul><li><strong>1.</strong> El <code>if</code> de siempre, con <code>sum::&lt;u64&gt;()</code> y dos <code>as f64</code>.</li><li><strong>2.</strong> <code>/</code> de Rust redondea hacia el cero; <code>//</code> de Python, hacia abajo. Solo difieren cuando la división no es exacta y los signos son distintos: ahí, resta 1.</li><li><strong>3.</strong> Con la división del reto 2, el resto sale de <code>a == b * q + r</code>. Ojo: <code>rem_euclid</code> no sirve con <code>b</code> negativo (búscalo en la documentación de <code>i64</code> y compara).</li><li><strong>4.</strong> <code>char_indices().nth(n)</code> da la posición en bytes del carácter <code>n</code>, si existe. Corta ahí.</li><li><strong>5.</strong> <code>trim</code>, <code>strip_prefix([&#x27;+&#x27;, &#x27;-&#x27;])</code> y <code>split(&#x27;_&#x27;)</code>: cada trozo entre guiones bajos debe tener al menos una cifra, y solo cifras. Si todo está bien, quita los <code>_</code> y usa <code>parse</code> (que ya acepta el signo; recuerda la línea 7 de <code>casos.log</code>).</li></ul>
+</details>
+<p>Soluciones en <a href="../exercises/11-migracion/solution/README.md"><code>solution/</code></a>.</p>
+<h2 id="limpieza">Limpieza</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">rm -rf lab/retos-11 lab/grande.log lab/casos.log lab/arabe.log</span></span></code></pre></div>
+<p><code>lab/logstats</code> es la migración terminada: consérvalo para el 12. Si necesitas espacio, <code>cargo clean</code> dentro de él borra lo compilado.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#antes-de-empezar">Antes de empezar</a></li><li><a href="#pasos">Pasos</a></li><li><a href="#verifica">Verifica</a></li><li><a href="#retos">Retos</a></li><li><a href="#limpieza">Limpieza</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="10-modulos.html"><small>← Anterior</small>Módulos, crates y pruebas</a><a class="next" href="12-reto-final.html"><small>Siguiente →</small>Reto final</a></nav>
+    <p class="src">Fuente: <code>exercises/11-migracion/README.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="rust";window.LAB_STEPS={"00-conceptos": 0, "01-instalacion": 6, "02-hola-cargo": 9, "03-variables-tipos": 10, "04-funciones": 10, "05-ownership": 11, "06-structs-enums": 7, "07-errores": 7, "08-colecciones": 7, "09-traits": 8, "10-modulos": 8, "11-migracion": 6, "12-reto-final": 5, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

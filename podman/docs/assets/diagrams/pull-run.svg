@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-labelledby="t-pull-run" class="diagram"><title id="t-pull-run">Flujo: el registry guarda imágenes, pull las descarga a tu almacenamiento local y run crea un contenedor</title><style>
+.d-bg{fill:var(--dg-bg,#f8fafc)}
+.d-box{fill:var(--dg-box,#ffffff);stroke:var(--dg-line,#94a3b8);stroke-width:1.5}
+.d-p{fill:var(--dg-p-fill,#ede9fe);stroke:var(--dg-p,#7c3aed);stroke-width:1.5}
+.d-t{fill:var(--dg-t-fill,#ccfbf1);stroke:var(--dg-t,#0d9488);stroke-width:1.5}
+.d-a{fill:var(--dg-a-fill,#fef3c7);stroke:var(--dg-a,#d97706);stroke-width:1.5}
+.d-r{fill:var(--dg-r-fill,#fee2e2);stroke:var(--dg-r,#dc2626);stroke-width:1.5}
+.d-zone{fill:none;stroke:var(--dg-line,#94a3b8);stroke-width:1.5;stroke-dasharray:6 4}
+.d-zp{fill:none;stroke:var(--dg-p,#7c3aed);stroke-width:2;stroke-dasharray:7 4}
+.d-txt{fill:var(--dg-text,#0f172a);font:600 14px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-sm{fill:var(--dg-text,#0f172a);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-mono{fill:var(--dg-text,#0f172a);font:500 12px ui-monospace,'JetBrains Mono',Menlo,monospace}
+.d-mut{fill:var(--dg-muted,#64748b);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-ttl{fill:var(--dg-muted,#64748b);font:700 11px 'Atkinson Hyperlegible Next',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.d-arr{stroke:var(--dg-arrow,#475569);stroke-width:1.8;fill:none}
+.d-arrp{stroke:var(--dg-p,#7c3aed);stroke-width:2;fill:none}
+.d-head{fill:var(--dg-arrow,#475569)}
+.d-headp{fill:var(--dg-p,#7c3aed)}
+.d-arrok{stroke:var(--dg-ok,#15803d);stroke-width:2;fill:none}
+.d-arrno{stroke:var(--dg-r,#dc2626);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.d-headok{fill:var(--dg-ok,#15803d)}
+.d-headno{fill:var(--dg-r,#dc2626)}
+.d-ico{fill:none;stroke:var(--dg-text,#0f172a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.d-ico-ok{stroke:var(--dg-ok,#15803d)}
+.d-ico-no{stroke:var(--dg-r,#dc2626)}
+</style><defs><marker id="hn-pull-run" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="tn-pull-run" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="hp-pull-run" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="tp-pull-run" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="hok-pull-run" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="tok-pull-run" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="hno-pull-run" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker><marker id="tno-pull-run" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker></defs><rect width="760" height="250" rx="14" class="d-bg"/><text x="100" y="34" class="d-ttl" text-anchor="middle">REGISTRY (internet)</text><text x="380" y="34" class="d-ttl" text-anchor="middle">TU MÁQUINA</text><text x="660" y="34" class="d-ttl" text-anchor="middle">EN EJECUCIÓN</text><rect x="20" y="60" width="160" height="130" rx="10" class="d-a"/><text x="100.0" y="115.0" class="d-txt" text-anchor="middle">docker.io</text><text x="100.0" y="133.0" class="d-mono" text-anchor="middle">alpine:3.22</text><text x="100.0" y="149.0" class="d-mut" text-anchor="middle">nginx, redis, …</text><rect x="285" y="50" width="200" height="160" rx="10" class="d-zone"/><rect x="300" y="80" width="170" height="100" rx="10" class="d-p"/><text x="385.0" y="120.0" class="d-txt" text-anchor="middle">Imagen</text><text x="385.0" y="138.0" class="d-mut" text-anchor="middle">solo lectura</text><text x="385.0" y="154.0" class="d-mut" text-anchor="middle">~/.local/share/containers</text><rect x="580" y="60" width="160" height="130" rx="10" class="d-t"/><text x="660.0" y="115.0" class="d-txt" text-anchor="middle">Contenedor</text><text x="660.0" y="133.0" class="d-mut" text-anchor="middle">imagen + capa</text><text x="660.0" y="149.0" class="d-mut" text-anchor="middle">escribible + proceso</text><line x1="182" y1="125" x2="296" y2="125" class="d-arr" marker-end="url(#hn-pull-run)"/><text x="239.0" y="117.0" class="d-mono" text-anchor="middle">podman pull</text><line x1="472" y1="125" x2="576" y2="125" class="d-arr" marker-end="url(#hn-pull-run)"/><text x="524.0" y="117.0" class="d-mono" text-anchor="middle">podman run</text><text x="380" y="236" class="d-mut" text-anchor="middle">Si la imagen no está local, podman run hace el pull automáticamente.</text></svg>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #05070d; color: #e5e7eb; font: 15px/1.4 system-ui, sans-serif; }
+  main { display: grid; gap: 12px; padding: 16px; max-width: 100%; }
+  canvas { width: min(800px, 100%); aspect-ratio: 8 / 5; border-radius: 14px; background: radial-gradient(ellipse at 50% 120%, #0f2a1a, #05070d 70%); box-shadow: 0 0 0 1px #1f2937; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 20px; } small { color: #9ca3af; }
+  ol { margin: 0; padding-left: 20px; columns: 2; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Luciérnagas</h1><small>Flechas o WASD para moverte · recoge las luces</small></header>
+  <canvas id="prado" width="800" height="500" aria-label="El prado: cada círculo brillante es una luciérnaga y los puntos pequeños son luces"></canvas>
+  <ol id="marcador" aria-live="polite"></ol>
+</main>
+<script>
+  const nombre = new URLSearchParams(location.search).get("nombre") || "luciérnaga-" + Math.floor(Math.random() * 100);
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?nombre=${encodeURIComponent(nombre)}`);
+  const ctx = document.getElementById("prado").getContext("2d");
+  const marcador = document.getElementById("marcador");
+  let yo = null;
+
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.tu) { yo = m.tu; return; }
+    dibujar(m);
+  };
+
+  function dibujar({ jugadores, luces }) {
+    ctx.clearRect(0, 0, 800, 500);
+    const t = performance.now() / 300;
+    for (const l of luces) {
+      const dorada = l.valor > 1;
+      ctx.shadowBlur = dorada ? 22 : 12; ctx.shadowColor = dorada ? "#f59e0b" : "#fef08a"; ctx.fillStyle = dorada ? "#fbbf24" : "#fef9c3";
+      ctx.beginPath(); ctx.arc(l.x, l.y, (dorada ? 6 : 3) + Math.sin(t + l.id) * 1.2, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const j of jugadores) {
+      ctx.shadowBlur = 28; ctx.shadowColor = j.color; ctx.fillStyle = j.color;
+      ctx.beginPath(); ctx.arc(j.x, j.y, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "#e5e7eb"; ctx.font = (j.id === yo ? "bold " : "") + "12px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(j.nombre, j.x, j.y - 18);
+    }
+    marcador.innerHTML = jugadores.toSorted((a, b) => b.puntos - a.puntos)
+      .map((j) => `<li>${j.nombre.replace(/[<&]/g, "")} · ${j.puntos}</li>`).join("");
+  }
+
+  const teclas = new Set();
+  const dir = () => ({
+    x: (teclas.has("ArrowRight") || teclas.has("d")) - (teclas.has("ArrowLeft") || teclas.has("a")),
+    y: (teclas.has("ArrowDown") || teclas.has("s")) - (teclas.has("ArrowUp") || teclas.has("w")),
+  });
+  for (const tipo of ["keydown", "keyup"]) {
+    addEventListener(tipo, (e) => {
+      tipo === "keydown" ? teclas.add(e.key) : teclas.delete(e.key);
+      if (ws.readyState === 1) ws.send(JSON.stringify(dir()));
+    });
+  }
+</script>
+</body>
+</html>

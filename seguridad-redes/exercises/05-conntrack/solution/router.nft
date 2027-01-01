@@ -1,0 +1,46 @@
+#!/usr/sbin/nft -f
+# Firewall perimetral del router al final del 05: el del 03, con el log limitado, un límite de conexiones
+# nuevas por IP hacia lo publicado y una lista de bloqueo con caducidad.
+# Cargar:  nft -f /etc/router.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+# No toca la tabla ip nat (ejercicio 04).
+table inet filtro
+delete table inet filtro
+table inet filtro {
+	map zonas {                                # la matriz de zonas del 03
+		type ifname . ifname : verdict
+		elements = { "lan" . "wan" : accept,
+			     "lan" . "dmz" : jump lan_dmz,
+			     "dmz" . "wan" : jump dmz_wan,
+			     "wan" . "dmz" : jump wan_dmz }
+	}
+	set ritmo {                                # un cubo de fichas por IP de origen, que se crea al vuelo
+		type ipv4_addr
+		flags dynamic
+		timeout 1m
+	}
+	set bloqueados {                           # IPs vetadas; cada una caduca sola
+		type ipv4_addr
+		flags timeout
+	}
+	chain reenvio {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname . oifname vmap @zonas
+		# el primer counter cuenta lo que se descarta; el segundo, lo que se apunta
+		counter limit rate 10/second counter log prefix "fw-descarta " group 1
+	}
+	chain lan_dmz {
+		icmp type echo-request accept
+		tcp dport { 80, 443 } accept
+	}
+	chain dmz_wan {
+		tcp dport { 80, 443 } accept
+		udp dport 53 accept
+	}
+	chain wan_dmz {                            # solo ve conexiones nuevas: las establecidas ya se aceptaron arriba
+		ip saddr @bloqueados drop
+		ct state new add @ritmo { ip saddr limit rate over 2/second burst 5 packets } counter drop
+		ct status dnat accept
+	}
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+# ns EQUIPO COMANDO…   → ejecuta COMANDO dentro del namespace de red EQUIPO.
+# Es lo que hace «ip netns exec EQUIPO COMANDO», que en la caja no funciona (ver el paso 2).
+n=$1; shift
+exec nsenter --net="/run/netns/$n" "$@"

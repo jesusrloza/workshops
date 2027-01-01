@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fusionar el podio · Luciérnagas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --texto: #1c1917; --suave: #57534e; --linea: #d6d3d1; --caja: #f3f1ed;
+    --acento: #a21caf; --bien: #15803d; --fallo: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --texto: #ece9e4; --suave: #a8a29e; --linea: #44403c; --caja: #24211e;
+      --acento: #e879f9; --bien: #4ade80; --fallo: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 70ch; margin: 0 auto; padding: 56px 20px 96px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.2rem; margin: 8px 0 16px; }
+  h2 { font-size: 1.55rem; margin: 0 0 16px; }
+  h3 { font-size: 1.15rem; margin: 0 0 6px; }
+  section { margin-top: 72px; }
+  p { margin: 0 0 16px; }
+  .etiqueta { font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  .acento { color: var(--acento); }
+  .bien { color: var(--bien); }
+  .fallo { color: var(--fallo); }
+  strong.acento { font-weight: 650; }
+  .caja { border: 1.5px solid var(--linea); border-radius: 12px; padding: 20px; background: var(--caja); }
+  .caja.importante { border-color: var(--acento); }
+  code { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { margin: 0 0 16px; padding: 16px; border: 1.5px solid var(--linea); border-radius: 10px; background: var(--caja);
+        white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+  pre .mas { color: var(--bien); }
+  blockquote { margin: 0 0 16px; padding: 12px 16px; border-left: 1.5px solid var(--acento); }
+  ul, ol { padding-left: 22px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  button { font: inherit; font-size: 14px; color: var(--texto); background: var(--fondo); border: 1.5px solid var(--linea);
+           border-radius: 10px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--acento); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  input[type=radio] { accent-color: var(--acento); }
+
+  /* demo */
+  .jugadores { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .jugadores td, .jugadores th { padding: 6px 8px; border-bottom: 1.5px solid var(--linea); text-align: left; }
+  .jugadores th { font-weight: 600; }
+  .jugadores td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .marcadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .marcadores ol { margin: 8px 0 0; min-height: 7.5em; }
+  .marcadores li { border-radius: 10px; padding: 0 6px; }
+  .marcadores li.cambio { background: color-mix(in srgb, var(--acento) 18%, transparent); }
+  .nota { font-size: 14px; color: var(--suave); margin: 8px 0 0; }
+
+  /* cifras */
+  .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .cifra { border: 1.5px solid var(--linea); border-radius: 12px; padding: 14px 16px; }
+  .cifra b { display: block; font: 600 1.8rem/1.2 ui-serif, Georgia, serif; }
+  .barra { height: 10px; border: 1.5px solid var(--linea); border-radius: 10px; overflow: hidden; margin: 4px 0 14px; }
+  .barra span { display: block; height: 100%; background: var(--suave); }
+  .barra.podio span { background: var(--acento); }
+
+  /* objeciones */
+  details { border: 1.5px solid var(--linea); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; }
+  details[open] { padding-bottom: 6px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details > p:first-of-type { margin-top: 12px; }
+
+  /* diagrama */
+  figure { margin: 0 0 16px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg .borde { fill: var(--caja); stroke: var(--linea); stroke-width: 1.5; }
+  svg .borde.nuevo { stroke: var(--acento); }
+  svg text { fill: var(--texto); font: 15px system-ui, sans-serif; }
+  svg text.e { fill: var(--suave); font: 600 11px ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+  svg text.s { fill: var(--suave); font-size: 12px; }
+  svg .flecha { stroke: var(--suave); stroke-width: 1.5; fill: none; }
+  svg .punta { fill: var(--suave); }
+  figcaption { font-size: 14px; color: var(--suave); margin-top: 8px; }
+
+  /* el resaltado de un cambio en el podio se desvanece solo si se permite el movimiento */
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } .marcadores li { transition: background 1.2s; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="etiqueta">Luciérnagas · rama <code>podio</code> · 18-12-2026</div>
+  <h1>Fusionemos el podio</h1>
+  <p>El marcador pasa a mostrar <strong>los 3 mejores con medalla</strong>, calculados
+  en el servidor, y te dice <strong>cuál eres tú</strong>. Son 20 líneas en 3 archivos,
+  con su prueba. Pruébalo abajo; al final está lo que pido.</p>
+</header>
+
+<!-- 1. DEMO ------------------------------------------------------------- -->
+<section id="demo" aria-labelledby="t-demo">
+  <div class="etiqueta">1 · Demo</div>
+  <h2 id="t-demo">Pruébalo aquí mismo</h2>
+  <p>Cinco luciérnagas en el orden en que entraron. Dale luces a quien quieras y
+  elige quién eres. A la izquierda, el marcador de hoy en <code>main</code>; a la derecha,
+  el de la rama. El cálculo es el mismo que el de <code>podio()</code> en el motor.</p>
+
+  <div class="caja">
+    <table class="jugadores">
+      <thead><tr><th scope="col">Entró</th><th scope="col">Luciérnaga</th><th scope="col" class="num">Puntos</th><th scope="col"></th><th scope="col">Soy yo</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+    <div class="acciones">
+      <button type="button" id="empate">Provocar un empate</button>
+      <button type="button" id="reiniciar">Reiniciar</button>
+    </div>
+    <div class="marcadores">
+      <div>
+        <div class="etiqueta">Hoy · main</div>
+        <ol id="antes" aria-live="polite"></ol>
+        <p class="nota">Todos, sin medallas y sin saber cuál eres (#15).</p>
+      </div>
+      <div>
+        <div class="etiqueta acento">Rama podio</div>
+        <ol id="despues" aria-live="polite" style="list-style:none;padding-left:0"></ol>
+        <p class="nota" id="aviso"></p>
+      </div>
+    </div>
+  </div>
+  <p class="nota">Si quieres verlo en el juego real: <code>git switch podio &amp;&amp; bun start</code>
+  y abre dos pestañas en <code>localhost:4321</code>.</p>
+</section>
+
+<!-- 2. ESPECIFICACIÓN -------------------------------------------------- -->
+<section id="espec" aria-labelledby="t-espec">
+  <div class="etiqueta">2 · Qué cambia</div>
+  <h2 id="t-espec">La especificación</h2>
+  <blockquote>Podio: los 3 mejores calculados en el motor y medallas en el marcador
+    <div class="etiqueta">commit 957d043 · Ana · 12-12-2026</div></blockquote>
+  <p>Las reglas, sacadas del mensaje y del código:</p>
+  <ol>
+    <li>El podio son los <strong>3 jugadores con más puntos</strong>. Con menos de 3 jugadores, el podio es más corto.</li>
+    <li>En un <strong>empate</strong> gana <strong>quien entró antes</strong>; lo garantiza que <code>sort</code> es estable.</li>
+    <li>Lo calcula el <strong>motor</strong> en cada tick y viaja en la foto como lista de ids: <code>podio: [id, id, id]</code>.</li>
+    <li>El navegador solo lo pinta: 🥇🥈🥉, nombre, puntos y «(tú)» si eres tú.</li>
+  </ol>
+
+  <figure>
+    <svg viewBox="0 0 720 150" role="img" aria-labelledby="t-svg">
+      <title id="t-svg">Camino del podio: motor calcula podio(p), foto(p) lo añade, el servidor lo publica cada 50 ms y el navegador pinta el marcador.</title>
+      <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0 0 10 5 0 10z"/></marker></defs>
+      <g text-anchor="middle">
+        <rect class="borde nuevo" x="10" y="20" width="150" height="104" rx="12"/>
+        <text class="e" x="85" y="48">MOTOR · NUEVO</text>
+        <text x="85" y="78">podio(p)</text>
+        <text class="s" x="85" y="102">3 mejores, estable</text>
+
+        <rect class="borde nuevo" x="190" y="20" width="150" height="104" rx="12"/>
+        <text class="e" x="265" y="48">MOTOR</text>
+        <text x="265" y="78">foto(p)</text>
+        <text class="s" x="265" y="102">+ podio: ids</text>
+
+        <rect class="borde" x="370" y="20" width="150" height="104" rx="12"/>
+        <text class="e" x="445" y="48">SERVIDOR</text>
+        <text x="445" y="78">publish</text>
+        <text class="s" x="445" y="102">sin cambios</text>
+
+        <rect class="borde nuevo" x="550" y="20" width="150" height="104" rx="12"/>
+        <text class="e" x="625" y="48">NAVEGADOR</text>
+        <text x="625" y="78">marcador</text>
+        <text class="s" x="625" y="102">medallas y «(tú)»</text>
+      </g>
+      <path class="flecha" d="M162 72H187" marker-end="url(#m)"/>
+      <path class="flecha" d="M342 72H367" marker-end="url(#m)"/>
+      <path class="flecha" d="M522 72H547" marker-end="url(#m)"/>
+    </svg>
+    <figcaption>Borde <span class="acento">de color</span>: archivos que toca la rama. El servidor no cambia.</figcaption>
+  </figure>
+
+  <h3>El código del motor</h3>
+<pre><code><span class="mas">/** Los 3 con más puntos; en empate, quien entró antes (sort es estable). */
+export function podio(p: Partida): Jugador[] {
+  return [...p.jugadores.values()].sort((a, b) =&gt; b.puntos - a.puntos).slice(0, 3);
+}</span>
+
+export function foto(p: Partida) {
+  return { jugadores: [...p.jugadores.values()], luces: p.luces, <span class="mas">podio: podio(p).map((j) =&gt; j.id)</span> };
+}</code></pre>
+
+  <h3>La prueba que lo fija</h3>
+<pre><code>test("el podio son los 3 con más puntos y en empate gana quien entró antes", () =&gt; {
+  const p = crearPartida(semilla(1));
+  const [a, b, c, d] = ["a", "b", "c", "d"].map((id) =&gt; unir(p, id, id));
+  a.puntos = 2; b.puntos = 5; c.puntos = 2; d.puntos = 1;
+  expect(podio(p).map((j) =&gt; j.id)).toEqual(["b", "a", "c"]);
+  expect(foto(p).podio).toEqual(["b", "a", "c"]);
+});</code></pre>
+  <p>En el navegador son 4 líneas: buscar a cada id del podio entre los jugadores,
+  ponerle su medalla y añadir «(tú)». Los nombres se siguen limpiando de
+  <code>&lt;</code> y <code>&amp;</code> como antes.</p>
+</section>
+
+<!-- 3. LA SEMANA -------------------------------------------------------- -->
+<section id="semana" aria-labelledby="t-semana">
+  <div class="etiqueta">3 · Contexto</div>
+  <h2 id="t-semana">Cómo va la semana</h2>
+  <div class="cifras">
+    <div class="cifra"><span class="etiqueta">Partidas en clase</span><b>14</b></div>
+    <div class="cifra"><span class="etiqueta">Máx. a la vez</span><b>9</b></div>
+    <div class="cifra"><span class="etiqueta">Tick</span><b class="bien">50 ms</b></div>
+    <div class="cifra"><span class="etiqueta">Caídas</span><b class="fallo">2</b></div>
+  </div>
+  <p><span class="bien">Salió</span>: motor con semilla y pruebas, servidor con tick fijo y
+  cliente con marcador. El tick se mantuvo en 50 ms salvo en las
+  <span class="fallo">dos caídas del 10 de diciembre</span>: <code>avanzar()</code> lanzó con 9 personas
+  dentro y el proceso se cayó (#26). Lo sostiene un parche a mano.</p>
+
+  <div class="etiqueta">En curso</div>
+  <div>Podio <span class="acento">· ~80 %</span></div>
+  <div class="barra podio" role="img" aria-label="Podio, 80 por ciento"><span style="width:80%"></span></div>
+  <div>Limitador de mensajes (#16) · ~30 %</div>
+  <div class="barra" role="img" aria-label="Limitador, 30 por ciento"><span style="width:30%"></span></div>
+  <p>Queda abierta una decisión: <strong>¿salas antes de fin de mes, o primero
+  estabilidad</strong> (pruebas del servidor #23 y #26)? El podio no depende de esa
+  decisión ni la retrasa: es lo único que está casi terminado.</p>
+</section>
+
+<!-- 4. OBJECIONES ------------------------------------------------------- -->
+<section id="objeciones" aria-labelledby="t-obj">
+  <div class="etiqueta">4 · Antes de que preguntéis</div>
+  <h2 id="t-obj">Objeciones previsibles</h2>
+
+  <details open>
+    <summary>«Después de dos caídas, ¿no toca estabilidad y nada más?»</summary>
+    <p>Sí toca, y el podio no compite con eso. No toca <code>avanzar()</code> ni el servidor,
+    que es donde está el fallo de #26. <code>podio()</code> es una función pura: ordena
+    como mucho 9 jugadores, no puede lanzar con una partida válida y tiene prueba.
+    Fusionarlo ahora deja la semana libre para #26 y #23.</p>
+  </details>
+
+  <details>
+    <summary>«Ahora el marcador solo enseña a 3. ¿Y los demás?»</summary>
+    <p><strong class="fallo">Es cierto, y es el 20 % que falta.</strong> En <code>main</code> todo el mundo
+    ve sus puntos; con la rama, quien va 4.º o peor deja de verse (pruébalo en la demo
+    eligiendo a Nube). Con 9 personas en clase, 6 se quedarían sin marcador.
+    Propongo un retoque de unas 3 líneas antes de fusionar: debajo del podio, una línea
+    con <em>tu</em> puesto y tus puntos si no estás en él. Eso también cierra del todo el #15.</p>
+  </details>
+
+  <details>
+    <summary>«¿Por qué en el motor y no en el navegador?»</summary>
+    <p>Para tener una sola verdad: todos ven el mismo orden en los empates, se
+    prueba con <code>bun test</code> sin abrir un navegador y la pantalla de resultados
+    (#24, flag <code>resultados_al_final</code>, que requiere <code>podio</code>) podrá reutilizarlo tal cual.</p>
+  </details>
+
+  <details>
+    <summary>«¿Cuánto pesa mandar el podio 20 veces por segundo?»</summary>
+    <p>Son 3 ids de 36 caracteres: unos 130 bytes más por mensaje. Con 9 jugadores la
+    foto ronda 1,5 KB, así que crece cerca de un 8 %. Es una estimación, no una medida;
+    si preocupa, #21 (medir el tick en <code>/salud</code>) lo dirá.</p>
+  </details>
+
+  <details>
+    <summary>«¿Y los empates?»</summary>
+    <p>Gana quien entró antes, porque <code>sort</code> es estable y el mapa conserva el orden de
+    entrada. Está en la prueba: 2, 5, 2, 1 puntos da <code>b, a, c</code>. Pulsa
+    «Provocar un empate» en la demo para verlo.</p>
+  </details>
+
+  <details>
+    <summary>«¿Se puede apagar si sale mal?»</summary>
+    <p>Hoy no con un interruptor: <code>config/flags.json</code> dice <code>podio: activo</code>, pero
+    ningún archivo de <code>src/</code> ni de <code>public/</code> lee los flags. La vuelta atrás es
+    revertir un único commit de 3 archivos. El servidor sirve el cliente, así que
+    navegador y servidor cambian juntos y no hay versiones mezcladas.</p>
+  </details>
+
+  <details>
+    <summary>«¿Algo más en la revisión?»</summary>
+    <p>Un detalle: el comentario <code>/** Lo que se envía a los navegadores… */</code> se quedó
+    encima de <code>podio()</code> en vez de encima de <code>foto()</code>. Es moverlo una línea, y va en el
+    mismo retoque.</p>
+  </details>
+</section>
+
+<!-- 5. LA PETICIÓN ------------------------------------------------------ -->
+<section id="peticion" aria-labelledby="t-pet">
+  <div class="etiqueta acento">5 · Lo que pido</div>
+  <h2 id="t-pet">Visto bueno para fusionar <code>podio</code></h2>
+  <div class="caja importante">
+    <p><strong>Quién aprueba:</strong> <strong class="acento">Luis y Bea</strong>, con un 👍 en este hilo
+    o en la revisión. Ana es la autora.</p>
+    <p><strong>Para cuándo:</strong> <strong class="acento">lunes 21 de diciembre, 18:00</strong>,
+    para que esté en la próxima clase.</p>
+    <p style="margin-bottom:8px"><strong>Lo que se aprueba:</strong></p>
+    <ol>
+      <li>La rama tal como está.</li>
+      <li>El retoque antes de fusionar: tu puesto bajo el podio y el comentario de <code>foto()</code> en su sitio.</li>
+    </ol>
+    <p style="margin:0">Lo que <strong>no</strong> se decide aquí: salas o estabilidad. Esa
+    conversación sigue aparte, y #26 sigue siendo lo siguiente.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+  // Misma regla que podio() en src/motor.ts (rama podio).
+  const podio = (js) => [...js].sort((a, b) => b.puntos - a.puntos).slice(0, 3);
+  // Autocomprobación: el caso de la prueba del motor.
+  console.assert(podio([["a", 2], ["b", 5], ["c", 2], ["d", 1]].map(([id, puntos]) => ({ id, puntos })))
+    .map((j) => j.id).join() === "b,a,c", "podio de la demo distinto al del motor");
+
+  const MEDALLAS = ["🥇", "🥈", "🥉"];
+  const inicial = () => [["sol", "Sol", 3], ["rio", "Río", 5], ["luna", "Luna", 2], ["nube", "Nube", 1], ["brisa", "Brisa", 0]]
+    .map(([id, nombre, puntos]) => ({ id, nombre, puntos }));
+  let jugadores = inicial(), yo = "nube", anterior = "";
+
+  const $ = (id) => document.getElementById(id);
+  const li = (texto, clase) => Object.assign(document.createElement("li"), { textContent: texto, className: clase || "" });
+
+  function pintar() {
+    $("filas").replaceChildren(...jugadores.map((j, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${i + 1}.º</td><td></td><td class="num"></td>
+        <td><button type="button">+1 luz</button></td>
+        <td><input type="radio" name="yo"></td>`;
+      tr.cells[1].textContent = j.nombre;
+      tr.cells[2].textContent = j.puntos;
+      const boton = tr.querySelector("button"), radio = tr.querySelector("input");
+      boton.setAttribute("aria-label", `Dar una luz a ${j.nombre}`);
+      boton.onclick = () => { j.puntos++; pintar(); };
+      radio.checked = j.id === yo;
+      radio.setAttribute("aria-label", `Soy ${j.nombre}`);
+      radio.onchange = () => { yo = j.id; pintar(); };
+      return tr;
+    }));
+
+    $("antes").replaceChildren(...jugadores.toSorted((a, b) => b.puntos - a.puntos).map((j) => li(`${j.nombre} · ${j.puntos}`)));
+
+    const top = podio(jugadores), clave = top.map((j) => j.id).join();
+    $("despues").replaceChildren(...top.map((j, i) =>
+      li(`${MEDALLAS[i]} ${j.nombre} · ${j.puntos}${j.id === yo ? " (tú)" : ""}`, anterior && clave !== anterior ? "cambio" : "")));
+    anterior = clave;
+    requestAnimationFrame(() => requestAnimationFrame(() => $("despues").querySelectorAll(".cambio").forEach((e) => e.classList.remove("cambio"))));
+
+    const mio = jugadores.find((j) => j.id === yo);
+    const puesto = jugadores.toSorted((a, b) => b.puntos - a.puntos).indexOf(mio) + 1;
+    const aviso = $("aviso");
+    aviso.className = "nota " + (puesto <= 3 ? "bien" : "fallo");
+    aviso.textContent = puesto <= 3
+      ? `✓ Te ves: vas ${puesto}.º y lo marca «(tú)».`
+      : `✗ Vas ${puesto}.º con ${mio.puntos} y no te ves. Es el retoque que pido abajo.`;
+  }
+
+  $("empate").onclick = () => { jugadores.forEach((j) => (j.puntos = j.id === "brisa" ? 0 : 4)); pintar(); };
+  $("reiniciar").onclick = () => { jugadores = inicial(); anterior = ""; pintar(); };
+  pintar();
+</script>
+</body>
+</html>

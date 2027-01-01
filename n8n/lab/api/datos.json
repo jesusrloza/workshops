@@ -1,0 +1,30 @@
+{
+  "areas": [
+    {"clave": "OBR", "nombre": "Obras Públicas", "correo": "obras@villa-ejemplo.example", "plazo_dias": 15},
+    {"clave": "AGU", "nombre": "Agua Potable", "correo": "agua@villa-ejemplo.example", "plazo_dias": 5},
+    {"clave": "ALU", "nombre": "Alumbrado Público", "correo": "alumbrado@villa-ejemplo.example", "plazo_dias": 10},
+    {"clave": "TES", "nombre": "Tesorería", "correo": "tesoreria@villa-ejemplo.example", "plazo_dias": 10},
+    {"clave": "DUR", "nombre": "Desarrollo Urbano", "correo": "urbano@villa-ejemplo.example", "plazo_dias": 20}
+  ],
+  "dias_inhabiles": [
+    {"fecha": "2026-12-12", "motivo": "Asueto municipal"},
+    {"fecha": "2026-12-24", "motivo": "Asueto"},
+    {"fecha": "2026-12-25", "motivo": "Navidad"},
+    {"fecha": "2026-12-31", "motivo": "Asueto"},
+    {"fecha": "2027-01-01", "motivo": "Año Nuevo"}
+  ],
+  "solicitudes": [
+    {"id": 1, "folio": "OP-2026-0001", "fecha": "2026-12-01", "tipo": "Bache", "area": "OBR", "prioridad": "normal", "estado": "atendida", "ciudadano": {"nombre": "Laura Méndez", "colonia": "Centro"}},
+    {"id": 2, "folio": "OP-2026-0002", "fecha": "2026-12-01", "tipo": "Fuga de agua", "area": "AGU", "prioridad": "alta", "estado": "turnada", "ciudadano": {"nombre": "Pedro Ruiz", "colonia": "Las Flores"}},
+    {"id": 3, "folio": "OP-2026-0003", "fecha": "2026-12-02", "tipo": "Lámpara fundida", "area": "ALU", "prioridad": "normal", "estado": "recibida", "ciudadano": {"nombre": "Ana Torres", "colonia": "San José"}},
+    {"id": 4, "folio": "OP-2026-0004", "fecha": "2026-12-02", "tipo": "Constancia de no adeudo", "area": "TES", "prioridad": "normal", "estado": "atendida", "ciudadano": {"nombre": "Jorge Salas", "colonia": "Centro"}},
+    {"id": 5, "folio": "OP-2026-0005", "fecha": "2026-12-03", "tipo": "Fuga de agua", "area": "AGU", "prioridad": "alta", "estado": "recibida", "ciudadano": {"nombre": "María López", "colonia": "El Mirador"}},
+    {"id": 6, "folio": "OP-2026-0006", "fecha": "2026-12-03", "tipo": "Licencia de construcción", "area": "DUR", "prioridad": "normal", "estado": "turnada", "ciudadano": {"nombre": "Raúl Díaz", "colonia": "Las Flores"}},
+    {"id": 7, "folio": "OP-2026-0007", "fecha": "2026-12-04", "tipo": "Bache", "area": "OBR", "prioridad": "alta", "estado": "recibida", "ciudadano": {"nombre": "Sofía Herrera", "colonia": "San José"}},
+    {"id": 8, "folio": "OP-2026-0008", "fecha": "2026-12-04", "tipo": "Lámpara fundida", "area": "ALU", "prioridad": "normal", "estado": "turnada", "ciudadano": {"nombre": "Luis Castro", "colonia": "Centro"}},
+    {"id": 9, "folio": "OP-2026-0009", "fecha": "2026-12-05", "tipo": "Sin servicio de agua", "area": "AGU", "prioridad": "alta", "estado": "recibida", "ciudadano": {"nombre": "Elena Vargas", "colonia": "El Mirador"}},
+    {"id": 10, "folio": "OP-2026-0010", "fecha": "2026-12-05", "tipo": "Pago de predial", "area": "TES", "prioridad": "normal", "estado": "recibida", "ciudadano": {"nombre": "Carlos Núñez", "colonia": "Las Flores"}},
+    {"id": 11, "folio": "OP-2026-0011", "fecha": "2026-12-08", "tipo": "Banqueta rota", "area": "OBR", "prioridad": "normal", "estado": "recibida", "ciudadano": {"nombre": "Patricia Ríos", "colonia": "Centro"}},
+    {"id": 12, "folio": "OP-2026-0012", "fecha": "2026-12-08", "tipo": "Uso de suelo", "area": "DUR", "prioridad": "normal", "estado": "recibida", "ciudadano": {"nombre": "Andrés Mora", "colonia": "San José"}}
+  ]
+}

@@ -1,0 +1,49 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "__ID__"
+name = "__NAME__"
+icon = "flask-conical"   # ícono de Lucide: los disponibles están en _shared/lucide.json
+summary = "Qué aprenderás, en una línea"
+level = "Nivel y requisitos"
+duration = "~N h"
+status = "en construcción"   # "disponible" cuando esté terminado
+
+[home]
+eyebrow = "Laboratorio práctico"
+title_html = "Aprende __NAME__ <em>haciendo</em>."
+lead_html = """N ejercicios guiados. Cada paso tiene el comando exacto, la salida que deberías ver y un <code>check.sh</code> que verifica tu trabajo."""
+first_check = "exercises/01-ejemplo/check.sh"
+
+[docs]
+prompts = []   # prompts de sesiones interactivas en los bloques console, además de "$" (regex)
+
+# Paleta (opcional): cualquier token de _shared/assets/style.css como [claro, oscuro]. Sin [theme], la morada.
+# El build revisa el contraste y para si un par no llega; el resultado se ve en docs/diseno.html.
+# [theme]
+# accent      = ["#0369a1", "#38bdf8"]
+# accent-soft = ["#e0f2fe", "#0c2a3d"]
+# accent-text = ["#075985", "#7dd3fc"]
+# code-prompt = ["#38bdf8", "#38bdf8"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos"]
+
+[[groups]]
+name = "Ejercicios"
+pages = ["01-ejemplo"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"01-ejemplo" = "flask-conical"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+slow = 'podman .*\b(build|pull)\b'
+expected_errors = []

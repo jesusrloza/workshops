@@ -1,0 +1,25 @@
+[
+  {
+    "ticket": 14,
+    "titulo": "La devolución cobra lo que la persona vio en la pantalla",
+    "rama": "cola-14-multa-confirmada",
+    "archivos": ["src/bodega.ts", "src/servidor.ts", "public/cuenta.html", "tests/multa-confirmada.test.ts"],
+    "criterios": [
+      "POST /api/devoluciones con {\"prestamo\": 1, \"multa\": 0} cuando la multa de hoy es 20 responde 409 con un \"error\" y con \"multa\": 20; el préstamo sigue activo y la deuda del socio no cambia.",
+      "Con la multa correcta, o sin el campo \"multa\", responde igual que hoy.",
+      "En /cuenta, si la multa cambió desde la pregunta, la página vuelve a preguntar con la cantidad nueva y solo la cobra al confirmarla."
+    ],
+    "espera": []
+  },
+  {
+    "ticket": 15,
+    "titulo": "Al prestar con el teclado, el foco sigue en la lista",
+    "rama": "cola-15-foco-al-prestar",
+    "archivos": ["public/index.html", "tests/foco-prestar.test.ts"],
+    "criterios": [
+      "Tras prestar una herramienta con Enter, el foco queda en el botón «Prestar» de la siguiente herramienta visible y libre; si no hay ninguna después, en el de la primera visible y libre; si no queda ninguna, en el buscador.",
+      "Si el préstamo falla porque otra persona se la llevó, el foco sigue la misma regla y el mensaje de error se sigue viendo."
+    ],
+    "espera": []
+  }
+]

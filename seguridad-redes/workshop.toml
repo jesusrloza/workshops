@@ -1,0 +1,107 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "seguridad-redes"
+name = "Seguridad de redes"
+icon = "shield"                    # ícono de Lucide (_shared/lucide.json)
+summary = "Reconocimiento con nmap, firewalls con nftables, SSH, TLS, VPN, IDS y análisis de tráfico, sobre la oficina de Redes Linux"
+level = "Intermedio (requisito: Redes Linux)"
+duration = "~13 h"
+status = "disponible"
+
+[home]
+eyebrow = "Laboratorio práctico · seguridad de redes con Linux"
+title_html = "Ataca tu red. <em>Después, defiéndela.</em>"
+lead_html = """Retomas la oficina de Redes Linux y la miras como lo haría un atacante; después la endureces pieza a pieza.
+  Cada paso tiene el comando exacto, la salida que deberías ver y un <code>check.sh</code> que lo verifica. Sin <code>sudo</code>, y los ataques solo contra tu laboratorio."""
+first_check = "exercises/01-reconocimiento/check.sh"
+
+[docs]
+# Sesiones dentro de un equipo: "pc1:/# comando"
+prompts = ['[a-z][a-z0-9-]*:[/~][^ ]*#']
+
+[theme]
+# Paleta del taller: cada token de _shared/assets/style.css como [claro, oscuro]. Rosa carmesí con neutros cálidos:
+# se separa del morado de Podman y del azul de Redes Linux. El build revisa el contraste; véase docs/diseno.html.
+bg          = ["#faf7f7", "#161012"]
+surface     = ["#ffffff", "#1e1619"]
+surface-2   = ["#f5eeef", "#271c20"]
+border      = ["#eadfe1", "#3a2b30"]
+text        = ["#221418", "#f3e9eb"]
+muted       = ["#6b5a5f", "#b9a6ab"]
+accent      = ["#be123c", "#fb7185"]
+accent-soft = ["#ffe4e6", "#3b0d1a"]
+accent-text = ["#9f1239", "#fda4af"]
+accent-2    = ["#c2410c", "#fb923c"]   # segundo color de los degradados (naranja)
+code-bg     = ["#1f1418", "#0f0a0c"]
+code-text   = ["#f3e9eb", "#f3e9eb"]
+code-muted  = ["#b39aa1", "#a08a90"]
+code-prompt = ["#fb7185", "#fb7185"]
+goal        = ["#be123c", "#fb7185"]
+goal-bg     = ["#fff1f2", "#2a0f17"]
+dg-bg       = ["#fcf9f9", "#1a1215"]
+dg-box      = ["#ffffff", "#22181b"]
+dg-line     = ["#cdb9be", "#4d3a40"]
+dg-text     = ["#221418", "#f3e9eb"]
+dg-muted    = ["#6b5a5f", "#b9a6ab"]
+dg-arrow    = ["#5e4a50", "#cdb9be"]
+dg-p        = ["#4f46e5", "#818cf8"]   # índigo: el rojo queda para lo bloqueado
+dg-p-fill   = ["#e0e7ff", "#1e1b4b"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos"]
+
+[[groups]]
+name = "Reconocimiento y firewalls"
+pages = ["01-reconocimiento", "02-firewall-host", "03-firewall-zonas", "04-dnat", "05-conntrack"]
+
+[[groups]]
+name = "Acceso remoto y cifrado"
+pages = ["06-ssh", "07-tls-pki", "08-vpn-wireguard", "09-ipsec"]
+
+[[groups]]
+name = "Inspección y detección"
+pages = ["10-proxy", "11-ids", "12-analisis-trafico"]
+
+[[groups]]
+name = "Arquitectura"
+pages = ["13-fallos-lan", "14-zero-trust"]
+
+[[groups]]
+name = "Reto final"
+pages = ["15-reto-sede2"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"01-reconocimiento" = "radar"
+"02-firewall-host" = "brick-wall"
+"03-firewall-zonas" = "layers"
+"04-dnat" = "route"
+"05-conntrack" = "gauge"
+"06-ssh" = "terminal"
+"07-tls-pki" = "lock"
+"08-vpn-wireguard" = "network"
+"09-ipsec" = "handshake"
+"10-proxy" = "globe"
+"11-ids" = "triangle-exclamation-point"
+"12-analisis-trafico" = "binary"
+"13-fallos-lan" = "cable"
+"14-zero-trust" = "blocks"
+"15-reto-sede2" = "trophy"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+slow = 'podman (build|pull)\b|nmap .*-p-'
+# Salidas que muestran un fallo a propósito
+expected_errors = ['100% packet loss', 'timed out', 'Connection reset by peer', 'Network unreachable']
+
+[test.before_verify]
+"01-reconocimiento" = "cp exercises/01-reconocimiento/solution/hallazgos.txt exercises/01-reconocimiento/hallazgos.txt"
+"12-analisis-trafico" = "cp exercises/12-analisis-trafico/solution/hallazgos.txt exercises/12-analisis-trafico/hallazgos.txt"
+"15-reto-sede2" = "bash exercises/15-reto-sede2/solution/reto.sh"

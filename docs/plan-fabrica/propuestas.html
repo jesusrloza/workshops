@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica de software con agentes: cuatro formas de montarla</title>
+<style>
+  /* El diseño común va en una capa: lo de esta página gana cuando coinciden. Los colores son los de [theme] del taller. */
+  @import url("../../fabrica/docs/assets/style.css") layer(comun);
+  :root {
+    --panel: var(--surface); --ink: var(--text); --line: var(--border); --sans: var(--font);
+    --bad: light-dark(#b91c1c, #f87171); --human: light-dark(#1d4ed8, #93c5fd); --agent: var(--accent-text); --machine: var(--muted);
+  }
+  * { box-sizing: border-box; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 48px 64px; }
+  main > * { max-width: 1120px; }
+  .label { font: 600 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  code { font: .88em var(--mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+  .who { font-weight: 600; }
+  .who.h { color: var(--human); } .who.a { color: var(--agent); } .who.m { color: var(--machine); }
+
+  /* niveles */
+  .niveles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 20px; }
+  .nivel { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; background: var(--panel); }
+  .nivel b { font: 700 1.12rem/1.3 var(--sans); display: block; }
+  .nivel small { color: var(--muted); font-size: 14.5px; display: block; line-height: 1.4; }
+  .nivel.meta { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* enfoques */
+  .enfoques { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; align-items: start; }
+  .enfoque { border: 1.5px solid var(--line); border-radius: 14px; padding: 20px; background: var(--panel); }
+  .enfoque.rec { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .enfoque h3 { margin-top: 6px; }
+  .enfoque > p { font-size: 16px; color: var(--muted); }
+  .fila { border-top: 1.5px solid var(--line); padding: 10px 0; min-height: 92px; }
+  .fila .label { display: block; margin-bottom: 2px; }
+  .fila div { font-size: 16px; line-height: 1.5; }
+  .costo { font: 700 1.12rem/1.3 var(--sans); }
+  .tag { display: inline-block; font: 600 12px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+  .tag.ok { color: var(--ok); } .tag.bad { color: var(--bad); }
+
+  /* figuras */
+  figure { margin: 24px 0 0; border: 1.5px solid var(--line); border-radius: 14px; background: var(--panel); padding: 16px; }
+  figcaption { font-size: 14.5px; color: var(--muted); margin-top: 8px; }
+  figure svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: var(--sans); fill: var(--ink); }
+  svg .t-mono { font-family: var(--mono); }
+  svg .t-muted { fill: var(--muted); }
+  svg .caja { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  svg .caja.h { stroke: var(--human); stroke-width: 2; }
+  svg .caja.a { stroke: var(--agent); stroke-width: 2; }
+  svg .caja.m { stroke: var(--machine); stroke-dasharray: 5 4; stroke-width: 1.5; }
+  svg .flecha { stroke: var(--muted); stroke-width: 1.5; fill: none; marker-end: url(#punta); }
+  svg .flecha.vuelta { stroke: var(--bad); stroke-dasharray: 4 4; marker-end: url(#punta-r); }
+  svg .punta-r { fill: var(--bad); }
+  svg .punta { fill: var(--muted); }
+
+  /* día */
+  .controles { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .controles button { font: 600 13px var(--mono); border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+  .controles button:hover { border-color: var(--accent); }
+  .dia .barra { transform-origin: left center; animation: crece 1.2s ease-out both; animation-delay: calc(var(--i) * .25s); }
+  .dia.pausa .barra { animation-play-state: paused; }
+  @keyframes crece { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .h-bar { fill: var(--human); } .a-bar { fill: var(--agent); } .m-bar { fill: var(--machine); opacity: .55; }
+
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .caja-txt { border: 1.5px solid var(--line); border-radius: 14px; padding: 20px; background: var(--panel); }
+  .caja-txt ul { padding-left: 1.1em; margin: 0; }
+  .fuentes li { font-size: 14.5px; color: var(--muted); }
+
+  @media (max-width: 900px) { main { padding: 20px 16px 48px; } }
+  @media (max-width: 980px) { .enfoques { grid-template-columns: 1fr 1fr; } .niveles { grid-template-columns: repeat(3, 1fr); } .dos { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .enfoques { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .dia .barra { animation: none; } }
+</style>
+<style>:root{--accent:light-dark(#a16207,#d4a017);--accent-2:light-dark(#d97706,#f59e0b);--accent-soft:light-dark(#fef3c7,#3a2f0b);--accent-text:light-dark(#854d0e,#fde68a);--code-prompt:light-dark(#facc15,#facc15);--goal:light-dark(#a16207,#facc15);--goal-bg:light-dark(#fffbeb,#2a220a);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../fabrica/docs/index.html"><span><svg class="icon i-factory " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg></span> Fábrica de software con agentes</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<main>
+
+<section class="hero">
+<p class="eyebrow">Fase 12 · propuesta de diseño · 21-12-2026</p>
+<h1>Fábrica de software con agentes: cuatro formas de montarla</h1>
+<p class="lead">Los agentes ya escriben y revisan la mayor parte del código en los equipos que más publican. La pregunta para el curso no es si usar agentes, sino <b>dónde se queda la persona</b>: qué escribe, qué revisa y qué deja a las máquinas. Aquí van cuatro formas de montarlo, con los mismos criterios, y la que recomiendo como base del curso.</p>
+</section>
+<p>Leyenda: <span class="who h">persona</span> · <span class="who a">agente</span> · <span class="who m">máquina determinista</span> (scripts, CI, reglas). Las fuentes están al final; los costos relativos son estimaciones mías, salvo los marcados como medidos.</p>
+
+<h2>Dónde estás: los cinco niveles</h2>
+<p>Dan Shapiro los ordena como la conducción autónoma. Casi todos se quedan en el 3: revisan diffs todo el día. El curso apunta al 4.</p>
+<div class="niveles">
+  <div class="nivel"><span class="label">Nivel 0</span><b>Manual</b><small>Todo lo escribes tú; la IA es un buscador.</small></div>
+  <div class="nivel"><span class="label">Nivel 1</span><b>Tareas sueltas</b><small>«Escribe esta prueba». Tu trabajo no cambia.</small></div>
+  <div class="nivel"><span class="label">Nivel 2</span><b>Pareja</b><small>Trabajas en flujo con el agente. Aquí está el 90 %.</small></div>
+  <div class="nivel"><span class="label">Nivel 3</span><b>Tu vida son diffs</b><small>Varios agentes; revisas código sin parar. Agota.</small></div>
+  <div class="nivel meta"><span class="label">Nivel 4 · la meta</span><b>Spec y evidencia</b><small>Escribes la spec y las pruebas, revisas planes y evidencias.</small></div>
+  <div class="nivel"><span class="label">Nivel 5</span><b>A oscuras</b><small>Specs que entran, software que sale. Nadie lee el código.</small></div>
+</div>
+
+<h2>Cuatro formas, lado a lado</h2>
+<div class="enfoques">
+
+  <section class="enfoque" data-enfoque="pareja">
+    <span class="label">Enfoque 1 · niveles 2–3</span>
+    <h3>Pareja con un agente</h3>
+    <p>Tú y una sesión interactiva. Pides, miras, corriges, sigues.</p>
+    <div class="fila" data-criterio="humano"><span class="label">Dónde está la persona</span><div>En cada paso: escribe el prompt, aprueba y lee cada diff.</div></div>
+    <div class="fila" data-criterio="escribe"><span class="label">Qué escribe la persona</span><div>Prompts y correcciones sobre la marcha.</div></div>
+    <div class="fila" data-criterio="verifica"><span class="label">Qué comprueba el trabajo</span><div>Tus ojos y las pruebas que ya hubiera.</div></div>
+    <div class="fila" data-criterio="costo"><span class="label">Costo por tarea</span><div><span class="costo">1×</span> en tokens, pero muchas horas tuyas.</div></div>
+    <div class="fila" data-criterio="escala"><span class="label">Hasta dónde escala</span><div>1–2 tareas a la vez: tú eres el límite.</div></div>
+    <div class="fila" data-criterio="riesgo"><span class="label">Riesgo principal</span><div>Te cansas y empiezas a aprobar sin leer.</div></div>
+    <div class="fila" data-criterio="conviene"><span class="label">Conviene para</span><div>Explorar, aprender un código nuevo, lo que aún no sabes especificar.</div></div>
+  </section>
+
+  <section class="enfoque rec" data-enfoque="contrato" data-recomendado>
+    <span class="label" style="color:var(--accent)">Enfoque 2 · nivel 4 · recomendado</span>
+    <h3>Una sesión por tarea, con contrato y evidencia</h3>
+    <p>Defines «hecho» antes del código; cada tarea corre sola hasta pasar un check que no puede tocar.</p>
+    <div class="fila" data-criterio="humano"><span class="label">Dónde está la persona</span><div><b>Antes</b> (spec, pruebas de aceptación, diseño) y <b>después</b> (evidencia y riesgo). No en medio.</div></div>
+    <div class="fila" data-criterio="escribe"><span class="label">Qué escribe la persona</span><div>La spec, las pruebas de aceptación, <code>check.sh</code>, las reglas deny y <code>REVIEW.md</code>.</div></div>
+    <div class="fila" data-criterio="verifica"><span class="label">Qué comprueba el trabajo</span><div>Hook <code>Stop</code> con <code>check.sh</code>, skill <code>verify</code>, un revisor nuevo y CI.</div></div>
+    <div class="fila" data-criterio="costo"><span class="label">Costo por tarea</span><div><span class="costo">1–2×</span> (el revisor y los reintentos, con tope).</div></div>
+    <div class="fila" data-criterio="escala"><span class="label">Hasta dónde escala</span><div>Decenas de tareas: tantas como verificadores tengas.</div></div>
+    <div class="fila" data-criterio="riesgo"><span class="label">Riesgo principal</span><div>Pruebas débiles: todo verde y la función rota. Por eso, E2E y pruebas fuera del alcance del agente.</div></div>
+    <div class="fila" data-criterio="conviene"><span class="label">Conviene para</span><div>Casi todo el trabajo diario con un «hecho» que se pueda comprobar.</div></div>
+  </section>
+
+  <section class="enfoque" data-enfoque="cola">
+    <span class="label">Enfoque 3 · nivel 4 con cola</span>
+    <h3>Cola de tickets con workers</h3>
+    <p>El enfoque 2, alimentado por una cola: un script toma tickets listos y lanza un worker por ticket.</p>
+    <div class="fila" data-criterio="humano"><span class="label">Dónde está la persona</span><div>En el triaje (qué entra en la cola) y en la revisión del PR.</div></div>
+    <div class="fila" data-criterio="escribe"><span class="label">Qué escribe la persona</span><div>Tickets con criterios de aceptación; lo del enfoque 2 una vez por repo.</div></div>
+    <div class="fila" data-criterio="verifica"><span class="label">Qué comprueba el trabajo</span><div>Igual que el 2; el dispatcher es determinista (no es un agente).</div></div>
+    <div class="fila" data-criterio="costo"><span class="label">Costo por tarea</span><div><span class="costo">1–2×</span>, más el costo de mantener la fábrica (scripts, tablero, fallos de CI).</div></div>
+    <div class="fila" data-criterio="escala"><span class="label">Hasta dónde escala</span><div>Mientras entren tickets buenos y alguien revise lo que sale.</div></div>
+    <div class="fila" data-criterio="riesgo"><span class="label">Riesgo principal</span><div>La cola vacía o mal especificada, y una sola persona revisando todo.</div></div>
+    <div class="fila" data-criterio="conviene"><span class="label">Conviene para</span><div>Trabajo repetible: bugs con reproducción, mantenimiento, tareas con plantilla.</div></div>
+  </section>
+
+  <section class="enfoque" data-enfoque="cadena">
+    <span class="label">Enfoque 4 · roles fijos</span>
+    <h3>Cadena de agentes especialistas</h3>
+    <p>Un agente por rol (producto, tareas, orquestador, código, auditoría, seguridad, QA, aprobación) que se pasan el trabajo.</p>
+    <div class="fila" data-criterio="humano"><span class="label">Dónde está la persona</span><div>Al inicio (una idea) y al final (el merge). En medio, solo agentes.</div></div>
+    <div class="fila" data-criterio="escribe"><span class="label">Qué escribe la persona</span><div>Un prompt por rol (en prosa) y las reglas de traspaso.</div></div>
+    <div class="fila" data-criterio="verifica"><span class="label">Qué comprueba el trabajo</span><div>Otros agentes. Sin un verificador duro, un modelo juzga a otro.</div></div>
+    <div class="fila" data-criterio="costo"><span class="label">Costo por tarea</span><div><span class="costo">5–10×</span>: cada rol vuelve a leer el contexto. Medido en un benchmark de soporte: revisor en cada paso <b>+89 %</b> y delegación obligatoria <b>+55 %</b>, sin mejorar la precisión.</div></div>
+    <div class="fila" data-criterio="escala"><span class="label">Hasta dónde escala</span><div>En tokens, sí. En calidad no: las rondas entre agentes no convergen solas.</div></div>
+    <div class="fila" data-criterio="riesgo"><span class="label">Riesgo principal</span><div>Bucles autor↔revisor (uno pasó de 50 rondas en una noche) y nadie que responda por el resultado.</div></div>
+    <div class="fila" data-criterio="conviene"><span class="label">Conviene para</span><div>Casi nunca como diseño fijo. Si hacen falta muchos agentes, mejor herramientas generales y que el modelo se organice.</div></div>
+  </section>
+</div>
+
+<h2>El enfoque 2, de punta a punta</h2>
+<p>Las cajas con borde azul son las de la persona. Fíjate en que están en los extremos: la parte de en medio (escribir, probar, arreglar, revisar la primera vez) la hacen el agente y las máquinas.</p>
+<figure>
+<svg viewBox="0 0 1100 430" role="img" aria-labelledby="flujo-t flujo-d">
+  <title id="flujo-t">Flujo de la fábrica con contrato y evidencia</title>
+  <desc id="flujo-d">Una señal pasa por el triaje humano, la persona escribe la spec y las pruebas de aceptación y revisa el plan; el agente implementa en su worktree; un hook corre check.sh y lo devuelve si falla; un agente nuevo revisa; una política de riesgo decide si basta con la evidencia o hacen falta personas; después merge, lanzamiento gradual y el bucle externo que mide y ajusta las reglas.</desc>
+  <defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker><marker id="punta-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="punta-r" d="M0 0L10 5L0 10z"/></marker></defs>
+
+  <!-- fila 1 -->
+  <rect class="caja m" x="20" y="30" width="150" height="74" rx="12"/>
+  <text x="95" y="62" text-anchor="middle" font-size="15" font-weight="600">Señales</text>
+  <text x="95" y="84" text-anchor="middle" font-size="12" class="t-muted">tickets, errores, uso</text>
+
+  <rect class="caja h" x="210" y="30" width="170" height="74" rx="12"/>
+  <text x="295" y="62" text-anchor="middle" font-size="15" font-weight="600">Triaje</text>
+  <text x="295" y="84" text-anchor="middle" font-size="12" class="t-muted">¿se construye?</text>
+
+  <rect class="caja h" x="420" y="30" width="240" height="74" rx="12"/>
+  <text x="540" y="58" text-anchor="middle" font-size="15" font-weight="600">Spec + pruebas de aceptación</text>
+  <text x="540" y="80" text-anchor="middle" font-size="12" class="t-muted">«hecho» antes del código</text>
+  <text x="540" y="96" text-anchor="middle" font-size="12" class="t-muted">protegidas con deny</text>
+
+  <rect class="caja h" x="700" y="30" width="180" height="74" rx="12"/>
+  <text x="790" y="62" text-anchor="middle" font-size="15" font-weight="600">Revisar el plan</text>
+  <text x="790" y="84" text-anchor="middle" font-size="12" class="t-muted">una página, no un muro</text>
+
+  <rect class="caja a" x="920" y="30" width="160" height="74" rx="12"/>
+  <text x="1000" y="62" text-anchor="middle" font-size="15" font-weight="600">Hilos</text>
+  <text x="1000" y="84" text-anchor="middle" font-size="12" class="t-muted">uno por tarea, ≤ 3</text>
+
+  <path class="flecha" d="M170 67H206"/><path class="flecha" d="M380 67H416"/><path class="flecha" d="M660 67H696"/><path class="flecha" d="M880 67H916"/>
+  <path class="flecha" d="M1000 104V150"/>
+
+  <!-- fila 2 (derecha a izquierda) -->
+  <rect class="caja a" x="880" y="154" width="200" height="74" rx="12"/>
+  <text x="980" y="186" text-anchor="middle" font-size="15" font-weight="600">Implementa</text>
+  <text x="980" y="208" text-anchor="middle" font-size="12" class="t-muted">en su worktree, skill verify</text>
+
+  <rect class="caja m" x="620" y="154" width="210" height="74" rx="12"/>
+  <text x="725" y="186" text-anchor="middle" font-size="15" font-weight="600">Hook Stop: check.sh</text>
+  <text x="725" y="208" text-anchor="middle" font-size="12" class="t-muted">rojo → vuelve (máx. 3)</text>
+
+  <rect class="caja a" x="360" y="154" width="210" height="74" rx="12"/>
+  <text x="465" y="186" text-anchor="middle" font-size="15" font-weight="600">Revisor nuevo</text>
+  <text x="465" y="208" text-anchor="middle" font-size="12" class="t-muted">REVIEW.md, tope de rondas</text>
+
+  <rect class="caja m" x="20" y="154" width="290" height="74" rx="12"/>
+  <text x="165" y="186" text-anchor="middle" font-size="15" font-weight="600">CI + política de riesgo</text>
+  <text x="165" y="208" text-anchor="middle" font-size="12" class="t-muted">bajo: 0 personas · medio: 1 · alto: 2</text>
+
+  <path class="flecha" d="M880 191H834"/><path class="flecha" d="M620 191H574"/><path class="flecha" d="M360 191H314"/>
+  <path class="flecha vuelta" d="M770 154C770 118 878 118 914 150"/>
+  <text x="845" y="120" text-anchor="middle" font-size="12" style="fill:var(--bad)">falla: arregla</text>
+
+  <!-- fila 3 -->
+  <path class="flecha" d="M165 228V274"/>
+  <rect class="caja h" x="20" y="278" width="290" height="74" rx="12"/>
+  <text x="165" y="310" text-anchor="middle" font-size="15" font-weight="600">Leer la evidencia</text>
+  <text x="165" y="332" text-anchor="middle" font-size="12" class="t-muted">salida del check, capturas, riesgo</text>
+
+  <rect class="caja m" x="360" y="278" width="250" height="74" rx="12"/>
+  <text x="485" y="310" text-anchor="middle" font-size="15" font-weight="600">Merge y lanzamiento</text>
+  <text x="485" y="332" text-anchor="middle" font-size="12" class="t-muted">flags, gradual, rollback</text>
+
+  <rect class="caja h" x="660" y="278" width="420" height="74" rx="12"/>
+  <text x="870" y="310" text-anchor="middle" font-size="15" font-weight="600">Bucle externo: medir y ajustar</text>
+  <text x="870" y="332" text-anchor="middle" font-size="12" class="t-muted">reverts, rework, costo → cada fallo repetido, una regla</text>
+
+  <path class="flecha" d="M310 315H356"/><path class="flecha" d="M610 315H656"/>
+  <path class="flecha vuelta" d="M870 352V396H8V67H17"/>
+  <text x="480" y="420" text-anchor="middle" font-size="12" style="fill:var(--bad)">nuevas señales y reglas</text>
+</svg>
+<figcaption>Basado en Hallie (16-12-2026), Osmani y otros (15-10-2026) y Hegazy (08-12-2026). Línea continua de color: persona; dorada: agente; punteada: máquina determinista.</figcaption>
+</figure>
+
+<h2>Un día en el nivel 4</h2>
+<div class="controles"><button type="button" id="otra-vez">↻ Otra vez</button><button type="button" id="pausa">⏸ Pausa</button><span class="label">azul: tú · dorado: agentes · gris: máquinas</span></div>
+<figure class="dia" id="dia">
+<svg viewBox="0 0 1100 330" role="img" aria-labelledby="dia-t">
+  <title id="dia-t">Un día de trabajo: la persona trabaja al principio y al final; los agentes y las máquinas, en medio y en paralelo</title>
+  <g font-size="12" class="t-muted">
+    <text x="210" y="24" class="t-muted">9:00</text><text x="410" y="24" class="t-muted">11:00</text><text x="610" y="24" class="t-muted">13:00</text><text x="810" y="24" class="t-muted">15:00</text><text x="1010" y="24" class="t-muted">17:00</text>
+  </g>
+  <g font-size="13">
+    <text x="20" y="56">Triaje</text>
+    <text x="20" y="96">Spec y pruebas</text>
+    <text x="20" y="136">Revisar planes</text>
+    <text x="20" y="176">Hilo A</text>
+    <text x="20" y="206">Hilo B</text>
+    <text x="20" y="236">Hilo C</text>
+    <text x="20" y="276">CI y revisor</text>
+    <text x="20" y="316">Leer evidencia</text>
+  </g>
+  <rect class="barra h-bar" style="--i:0" x="210" y="42" width="90" height="20" rx="5"/>
+  <rect class="barra h-bar" style="--i:1" x="300" y="82" width="170" height="20" rx="5"/>
+  <rect class="barra h-bar" style="--i:2" x="470" y="122" width="70" height="20" rx="5"/>
+  <rect class="barra a-bar" style="--i:3" x="540" y="164" width="230" height="18" rx="5"/>
+  <rect class="barra a-bar" style="--i:4" x="560" y="194" width="300" height="18" rx="5"/>
+  <rect class="barra a-bar" style="--i:5" x="580" y="224" width="180" height="18" rx="5"/>
+  <rect class="barra m-bar" style="--i:6" x="770" y="262" width="140" height="20" rx="5"/>
+  <rect class="barra h-bar" style="--i:7" x="910" y="302" width="150" height="20" rx="5"/>
+  <text x="560" y="110" font-size="12" class="t-muted">mientras: otra spec, o aprender</text>
+</svg>
+<figcaption>Ilustrativo (no medido). La persona escribe y lee al principio y al final; la parte larga del día la llevan los agentes en paralelo, cada uno con su check.</figcaption>
+</figure>
+
+<h2>Qué escribe la persona (y qué ya no)</h2>
+<div class="dos">
+  <div class="caja-txt">
+    <span class="label" style="color:var(--ok)">Escribe</span>
+    <ul>
+      <li>La <b>spec</b> corta: problema, para quién, qué es éxito, qué queda fuera.</li>
+      <li>Las <b>pruebas de aceptación</b> (o las revisa una a una), antes del código.</li>
+      <li>El <b>diseño del programa</b> cuando la tarea es grande: tipos, firmas, árbol de archivos.</li>
+      <li><code>check.sh</code>, las reglas deny y el hook: lo que no se negocia, en código.</li>
+      <li><code>REVIEW.md</code>: qué significa «fallo» en este repo.</li>
+      <li>Una regla nueva cada vez que corrige lo mismo dos veces.</li>
+    </ul>
+  </div>
+  <div class="caja-txt">
+    <span class="label" style="color:var(--bad)">Ya no escribe ni lee</span>
+    <ul>
+      <li>El código línea a línea (lo lee por muestreo y en lo de alto riesgo).</li>
+      <li>Prompts de paso a paso: el agente elige los pasos si conoce la meta y el porqué.</li>
+      <li>«IMPORTANT» y «NEVER» en mayúsculas: si no se puede romper, es una regla, no una frase.</li>
+      <li>Descripciones del código en <code>AGENTS.md</code>: el agente lee el código.</li>
+      <li>Revisiones de estilo: eso es del linter.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Lo que dicen las dos posturas</h2>
+<div class="table-wrap" tabindex="0"><table>
+  <tr><th>Tema</th><th>A oscuras (StrongDM)</th><th>Luces encendidas (Horthy)</th><th>Lo que toma el curso</th></tr>
+  <tr><td>¿Leer el código?</td><td>Nunca: ni escribirlo ni revisarlo.</td><td>Sí: el modelo degrada la mantenibilidad con el tiempo.</td><td>Por riesgo: casi nada en lo bajo y todo en lo alto, con muestreo.</td></tr>
+  <tr><td>¿Qué demuestra que funciona?</td><td>Escenarios fuera del repo (holdout) y gemelos de los servicios.</td><td>El humano, en el plan y en el diseño del programa.</td><td>Pruebas de aceptación protegidas + un holdout que el agente no ve.</td></tr>
+  <tr><td>¿Dónde pone el humano su esfuerzo?</td><td>En los escenarios y en el arnés.</td><td>Antes del código: producto, arquitectura, diseño, cortes verticales.</td><td>En los dos extremos, con páginas (fase 11) para decidir rápido.</td></tr>
+  <tr><td>Costo</td><td>≥ 1,000 USD al día por ingeniero, a propósito.</td><td>2–3× más rápido, no 10–100×.</td><td>Se mide por tarea y se compara entre enfoques (ejercicio final).</td></tr>
+</table></div>
+
+<h2>Recomendación</h2>
+<p>Montar el curso sobre el <b>enfoque 2</b> y llegar al <b>3</b> en la segunda mitad: primero una tarea con contrato y evidencia, después varias en paralelo, después la cola. El <b>4</b> entra como experimento medido, no como diseño: un ejercicio que construye una cadena de roles con <code>claude -p</code> encadenados y la compara con el enfoque 2 en el mismo conjunto de tareas (costo, minutos de persona, pruebas ocultas superadas, rondas). Ese ejercicio es, además, el benchmark para decidir con datos.</p>
+<p><b>Decidido (21-12-2026): el contrato es la estación y la cola es la línea.</b> El 2 y el 3 no compiten. El contrato dice <i>cómo</i> se hace cada tarea; la cola y su tablero dicen <i>cómo entran muchas a la vez</i>. Y la fábrica tiene dos modos. En el <b>taller de planos</b> (interactivo), tú y un agente convierten la entrada en un contrato que firmas tú: spec, pruebas y maqueta. La entrada puede ser tu idea, una investigación o el pedido de un cliente. En la <b>línea</b> (sin ti), cada contrato firmado se ejecuta hasta la evidencia. El volumen sale de muchas tareas independientes con verificadores duros, no de más roles.</p>
+
+<h2>Fuentes</h2>
+<ul class="fuentes">
+  <li>Lydia Hallie, «Rethinking Claude Code best practices», claude.dev, 16-12-2026.</li>
+  <li>Addy Osmani, Morgan Westlee Lunt y Qing Wang, «How the Claude Code team does code review», claude.dev, 15-10-2026.</li>
+  <li>Mohamed Hegazy, «Our PRs doubled every 45 days», claude.dev, 08-12-2026.</li>
+  <li>Addy Osmani, «How the Claude Code team thinks about verification», claude.dev, 16-11-2026.</li>
+  <li>Lance Martin, «Unhobbling agent harnesses», claude.dev, 08-12-2026 (los +89 %, +55 % y +23 %, medidos en su benchmark de soporte).</li>
+  <li>Barry Zhang y otros, «Safely scaling multi-agent teams with Claude Fable 5.2», claude.dev, 09-11-2026.</li>
+  <li>Dan Shapiro, «The Five Levels», 23-01-2026 · Justin McCarthy, «Software Factories And The Agentic Moment», StrongDM, 06-02-2026 · Dex Horthy, «Why Software Factories Fail», 2026 · Jina Yoon, «Can software factories actually work?», PostHog, 11-08-2026.</li>
+  <li>BettaTech, «Construí una Software Factory y esto es lo que hace de verdad», YouTube, 20-12-2026 · Lauren Tan, «All Code Is Slop (Except Mine)», AI Engineer, 14-11-2026.</li>
+  <li>Detalle y citas: <code>investigacion/01-fuentes.md</code>.</li>
+</ul>
+</main>
+<script>
+  const dia = document.getElementById("dia");
+  document.getElementById("otra-vez").addEventListener("click", () => {
+    dia.querySelectorAll(".barra").forEach(b => { b.style.animation = "none"; b.getBoundingClientRect(); b.style.animation = ""; });
+    dia.classList.remove("pausa"); document.getElementById("pausa").textContent = "⏸ Pausa";
+  });
+  document.getElementById("pausa").addEventListener("click", e => {
+    const p = dia.classList.toggle("pausa"); e.currentTarget.textContent = p ? "▶ Seguir" : "⏸ Pausa";
+  });
+</script>
+<script src="../../fabrica/docs/assets/app.js"></script>
+</body>
+</html>

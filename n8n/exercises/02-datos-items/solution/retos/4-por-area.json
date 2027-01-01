@@ -1,0 +1,215 @@
+{
+  "id": "PorAreaSwitch002",
+  "name": "Clasificar solicitudes (por área)",
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000001",
+      "name": "Al pulsar Ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000002",
+      "name": "Solicitudes del día",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"solicitudes\": [\n    {\n      \"folio\": \"OP-2026-0021\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Fuga de agua\",\n      \"area\": \"AGU\",\n      \"prioridad\": \"alta\",\n      \"ciudadano\": {\n        \"nombre\": \"Rosa Aguilar\",\n        \"colonia\": \"El Mirador\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0022\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Lámpara fundida\",\n      \"area\": \"ALU\",\n      \"prioridad\": \"normal\",\n      \"ciudadano\": {\n        \"nombre\": \"Tomás Reyes\",\n        \"colonia\": \"Centro\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0023\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Bache\",\n      \"area\": \"OBR\",\n      \"prioridad\": \"alta\",\n      \"ciudadano\": {\n        \"nombre\": \"Irene Campos\",\n        \"colonia\": \"Las Flores\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0024\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Pago de predial\",\n      \"area\": \"TES\",\n      \"prioridad\": \"normal\",\n      \"ciudadano\": {\n        \"nombre\": \"Hugo Pineda\",\n        \"colonia\": \"San José\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0025\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Sin servicio de agua\",\n      \"area\": \"AGU\",\n      \"prioridad\": \"alta\",\n      \"ciudadano\": {\n        \"nombre\": \"Marta Solís\",\n        \"colonia\": \"El Mirador\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0026\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Uso de suelo\",\n      \"area\": \"DUR\",\n      \"prioridad\": \"normal\",\n      \"ciudadano\": {\n        \"nombre\": \"Óscar Lara\",\n        \"colonia\": \"Centro\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000003",
+      "name": "Una por item",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "fieldToSplitOut": "solicitudes",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000004",
+      "name": "Datos útiles",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "folio",
+              "type": "string",
+              "value": "={{ $json.folio }}"
+            },
+            {
+              "id": "f2",
+              "name": "tipo",
+              "type": "string",
+              "value": "={{ $json.tipo }}"
+            },
+            {
+              "id": "f3",
+              "name": "area",
+              "type": "string",
+              "value": "={{ $json.area }}"
+            },
+            {
+              "id": "f4",
+              "name": "prioridad",
+              "type": "string",
+              "value": "={{ $json.prioridad }}"
+            },
+            {
+              "id": "f5",
+              "name": "nombre",
+              "type": "string",
+              "value": "={{ $json.ciudadano.nombre }}"
+            },
+            {
+              "id": "f6",
+              "name": "resumen",
+              "type": "string",
+              "value": "={{ $json.folio }} · {{ $json.tipo }} · {{ $json.ciudadano.colonia }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000010",
+      "name": "Por área",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "AGU",
+                    "leftValue": "={{ $json.area }}",
+                    "rightValue": "AGU",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AGU"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "OBR",
+                    "leftValue": "={{ $json.area }}",
+                    "rightValue": "OBR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "OBR"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Al pulsar Ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Solicitudes del día",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solicitudes del día": {
+      "main": [
+        [
+          {
+            "node": "Una por item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una por item": {
+      "main": [
+        [
+          {
+            "node": "Datos útiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos útiles": {
+      "main": [
+        [
+          {
+            "node": "Por área",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,2 @@
+- #13 Enlace en la portada para descargar el inventario en CSV (la ruta ya existe: /api/herramientas.csv) — mejora, cliente
+- #12, decidido: el día es el de la bodega, zona America/Mexico_City, fija en src/servidor.ts; BODEGA_HOY sigue mandando en las pruebas

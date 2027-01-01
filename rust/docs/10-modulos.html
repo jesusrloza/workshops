@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulos, crates y pruebas · Fundamentos de Rust</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--accent:light-dark(#b7410e,#fb923c);--accent-soft:light-dark(#fdebe1,#3a2114);--accent-text:light-dark(#9a3412,#fdba74);--code-prompt:light-dark(#fb923c,#fb923c);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-anvil " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/></svg></span> Fundamentos de Rust</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="01-instalacion.html" data-slug="01-instalacion"><span class="nav-num">01</span><span class="nav-title">Instalación</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-hola-cargo.html" data-slug="02-hola-cargo"><span class="nav-num">02</span><span class="nav-title">Hola, Cargo</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">El lenguaje</p><ul><li><a href="03-variables-tipos.html" data-slug="03-variables-tipos"><span class="nav-num">03</span><span class="nav-title">Variables y tipos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-funciones.html" data-slug="04-funciones"><span class="nav-num">04</span><span class="nav-title">Funciones y control de flujo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-ownership.html" data-slug="05-ownership"><span class="nav-num">05</span><span class="nav-title">Ownership y borrowing</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-structs-enums.html" data-slug="06-structs-enums"><span class="nav-num">06</span><span class="nav-title">Structs, enums y `match`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-errores.html" data-slug="07-errores"><span class="nav-num">07</span><span class="nav-title">Errores: `Option` y `Result`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-colecciones.html" data-slug="08-colecciones"><span class="nav-num">08</span><span class="nav-title">Colecciones e iteradores</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-traits.html" data-slug="09-traits"><span class="nav-num">09</span><span class="nav-title">Traits y genéricos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="10-modulos.html" aria-current="page" data-slug="10-modulos"><span class="nav-num">10</span><span class="nav-title">Módulos, crates y pruebas</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">La migración</p><ul><li><a href="11-migracion.html" data-slug="11-migracion"><span class="nav-num">11</span><span class="nav-title">La migración</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="12-reto-final.html" data-slug="12-reto-final"><span class="nav-num">12</span><span class="nav-title">Reto final</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Troubleshooting</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress" data-slug="10-modulos" data-steps="8"><div class="bar"><span></span></div><small></small></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-test-tube " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2"/><path d="M8.5 2h7"/><path d="M14.5 16h-5"/></svg></span> 10 · Módulos, crates y pruebas</h1>
+<aside class="callout goal"><svg class="icon i-target c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><p><strong>Objetivo:</strong> convertir el programa del 09 en un proyecto de verdad: la lógica en una <strong>biblioteca</strong> (<code>lib.rs</code>) con sus <span class="nw"><button type="button" class="term" popovertarget="gl-1">módulos</button><span class="gloss" id="gl-1" popover><strong>Módulo</strong> Una parte con nombre de un <em>crate</em>, normalmente un archivo (<code>mod peticion;</code> → <code>src/peticion.rs</code>). Todo lo de dentro es privado salvo lo marcado con <code>pub</code>. Ver <a href="10-modulos.html">10, paso 4</a>. <a href="glosario.html#módulo">Glosario →</a></span>,</span> un binario pequeño (<code>main.rs</code>) que la usa, <strong>pruebas</strong> unitarias y de documentación con <code>cargo test</code>, y la primera <strong>dependencia</strong> externa, <code>clap</code>, para leer <code>--top N</code> igual que el script de Python. Al final, el proyecto se compila también sin red.</p></aside>
+<p><strong>Tiempo:</strong> 50 min · <strong>Conceptos:</strong> paquete y <em><button type="button" class="term" popovertarget="gl-2">crate</button><span class="gloss" id="gl-2" popover><strong>Crate</strong> La unidad de compilación y de distribución de Rust: un binario o una biblioteca. Los públicos están en crates.io, como los paquetes de npm o PyPI. Ver <a href="02-hola-cargo.html">02 · Hola, Cargo</a>. <a href="glosario.html#crate">Glosario →</a></span></em>, <code>lib.rs</code> y <code>main.rs</code>, <code>pub</code> y la privacidad por defecto, <code>mod</code> y un módulo por archivo, <code>use</code>, <code>#[cfg(test)]</code>, <code>#[test]</code>, <code>assert_eq!</code>, <em><button type="button" class="term" popovertarget="gl-3">doc tests</button><span class="gloss" id="gl-3" popover><strong>Doc test</strong> Un ejemplo de código dentro de un comentario <code>///</code> que <code>cargo test</code> compila y ejecuta. La documentación no puede quedarse vieja: si el ejemplo deja de ser cierto, la prueba falla. Ver <a href="10-modulos.html">10, paso 6</a>. <a href="glosario.html#doc-test">Glosario →</a></span></em>, <code>cargo add</code>, <button type="button" class="term" popovertarget="gl-4"><code>Cargo.lock</code></button><span class="gloss" id="gl-4" popover><strong>Cargo.lock</strong> El archivo que fija la versión exacta de cada dependencia para que todos compilen lo mismo, como <code>package-lock.json</code> o <code>uv.lock</code>. Ver <a href="02-hola-cargo.html">02, paso 2</a>. <a href="glosario.html#cargolock">Glosario →</a></span>, <code>#[derive(Parser)]</code>, <code>cargo tree</code>, <code>--offline</code></p>
+<p>Hasta ahora todo vivía en <code>main.rs</code>. Eso no se puede probar por piezas ni reutilizar: en el taller siguiente (9b), el mismo núcleo servirá a una API, a Python y al navegador. El primer paso es separar <strong>qué calcula</strong> el programa (la biblioteca) de <strong>cómo se usa</strong> desde la terminal (el binario).</p>
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/10-modulos/check.sh --pre</span></span></code></pre></div>
+<h2 id="pasos">Pasos</h2>
+<h3 id="paso-1-el-proyecto" class="step"><label><input type="checkbox" class="step-check" data-key="10-modulos:1"><span>Paso 1 — El proyecto</span></label></h3>
+<p>El proyecto se llama como el script de Python, <code>logstats</code>: en el 11 será la migración. Parte del final del 09.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo new lab/logstats</span></span>
+<span class="out">    Creating binary (application) `logstats` package</span>
+<span class="out">note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cp exercises/09-traits/solution/main.rs lab/logstats/src/main.rs</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">python3 referencia/genera-log.py 1000 &gt; lab/accesos.log</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/logstats</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../accesos.log</span></span>
+<span class="out">peticiones: 1000</span>
+<span class="out">inválidas:  0</span>
+<span class="out">ips únicas: 188</span>
+<span class="out">bytes:      27832201</span>
+<span class="out">errores:    150 (15.0 %)</span>
+<span class="out">top 3 rutas:</span>
+<span class="out">       136  /static/style.css</span>
+<span class="out">       132  /index.html</span>
+<span class="out">       127  /static/app.js</span></code></pre></div>
+<p>En este ejercicio el proyecto tiene varios archivos. Cada versión completa de <code>src/</code> está en <a href="../exercises/10-modulos/solution"><code>solution/</code></a> como <code>pasoN/src/</code>, y la final en <code>solution/src/</code>.</p>
+<h3 id="paso-2-una-biblioteca-y-un-binario" class="step"><label><input type="checkbox" class="step-check" data-key="10-modulos:2"><span>Paso 2 — Una biblioteca y un binario</span></label></h3>
+<p>Crea <code>src/lib.rs</code> y <strong>mueve</strong> a él todo lo que hay en <code>main.rs</code> salvo <code>main</code>: los <code>use</code>, los tipos, los <code>impl</code> y las funciones. De los <code>use</code>, <code>env</code> y <code>fs</code> no hacen falta en la biblioteca (solo los usa <code>main</code>).</p>
+<p><code>src/main.rs</code> queda así:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>use std::env;
+use std::error::Error;
+use std::fs;
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let archivo = env::args().nth(1).ok_or(&quot;falta el archivo del log&quot;)?;
+    let texto = fs::read_to_string(&amp;archivo).map_err(|e| format!(&quot;{archivo}: {e}&quot;))?;
+    print!(&quot;{}&quot;, logstats::resumir(&amp;texto, 3));
+    Ok(())
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../accesos.log</span></span>
+<span class="out">warning: struct `Peticion` is never constructed</span>
+<span class="out"> --&gt; src/lib.rs:6:8</span>
+<span class="out">  |</span>
+<span class="out">6 | struct Peticion {</span>
+<span class="out">  |        ^^^^^^^^</span>
+<span class="out">  |</span>
+<span class="out">  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default</span>
+<span class="out"></span>
+<span class="out">warning: enum `ErrorLinea` is never used</span>
+<span class="out">  --&gt; src/lib.rs:14:6</span>
+<span class="out">   |</span>
+<span class="out">14 | enum ErrorLinea {</span>
+<span class="out">   |      ^^^^^^^^^^</span>
+<span class="out"></span>
+<span class="out">warning: associated function `desde_linea` is never used</span>
+<span class="out">  --&gt; src/lib.rs:33:8</span>
+<span class="out">   |</span>
+<span class="out">32 | impl Peticion {</span>
+<span class="out">   | ------------- associated function in this implementation</span>
+<span class="out">33 |     fn desde_linea(linea: &amp;str) -&gt; Result&lt;Peticion, ErrorLinea&gt; {</span>
+<span class="out">   |        ^^^^^^^^^^^</span>
+<span class="out"></span>
+<span class="out">warning: struct `Resumen` is never constructed</span>
+<span class="out">  --&gt; src/lib.rs:53:8</span>
+<span class="out">   |</span>
+<span class="out">53 | struct Resumen {</span>
+<span class="out">   |        ^^^^^^^</span>
+<span class="out"></span>
+<span class="out">warning: function `contar` is never used</span>
+<span class="out">  --&gt; src/lib.rs:83:4</span>
+<span class="out">   |</span>
+<span class="out">83 | fn contar&lt;T: Eq + Hash&gt;(elementos: impl Iterator&lt;Item = T&gt;) -&gt; HashMap&lt;T, usize&gt; {</span>
+<span class="out">   |    ^^^^^^</span>
+<span class="out"></span>
+<span class="out">warning: function `mas_frecuentes` is never used</span>
+<span class="out">  --&gt; src/lib.rs:91:4</span>
+<span class="out">   |</span>
+<span class="out">91 | fn mas_frecuentes&lt;T: Ord&gt;(cuenta: HashMap&lt;T, usize&gt;, n: usize) -&gt; Vec&lt;(T, usize)&gt; {</span>
+<span class="out">   |    ^^^^^^^^^^^^^^</span>
+<span class="out"></span>
+<span class="out">warning: function `resumir` is never used</span>
+<span class="out">  --&gt; src/lib.rs:98:4</span>
+<span class="out">   |</span>
+<span class="out">98 | fn resumir(texto: &amp;str, n_top: usize) -&gt; Resumen {</span>
+<span class="out">   |    ^^^^^^^</span>
+<span class="out"></span>
+<span class="out">error[E0603]: function `resumir` is private</span>
+<span class="out">  --&gt; src/main.rs:8:28</span>
+<span class="out">   |</span>
+<span class="out"> 8 |     print!(&quot;{}&quot;, logstats::resumir(&amp;texto, 3));</span>
+<span class="out">   |                            ^^^^^^^ private function</span>
+<span class="out">   |</span>
+<span class="out">note: the function `resumir` is defined here</span>
+<span class="out">  --&gt; src/lib.rs:98:1</span>
+<span class="out">   |</span>
+<span class="out">98 | fn resumir(texto: &amp;str, n_top: usize) -&gt; Resumen {</span>
+<span class="out">   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
+<span class="out"></span>
+<span class="out">For more information about this error, try `rustc --explain E0603`.</span>
+<span class="out">error: could not compile `logstats` (bin &quot;logstats&quot;) due to 1 previous error</span></code></pre></div>
+<p>Siete avisos y un error cuentan la misma historia:</p>
+<ul><li>Un <strong>paquete</strong> (lo que crea <code>cargo new</code>, con su <button type="button" class="term" popovertarget="gl-5"><code>Cargo.toml</code></button><span class="gloss" id="gl-5" popover><strong>Cargo.toml</strong> El manifiesto de un proyecto: nombre, versión, edición, dependencias y perfiles. Es el <code>package.json</code> o <code>pyproject.toml</code> de Rust. Ver <a href="02-hola-cargo.html">02, paso 1</a>. <a href="glosario.html#cargotoml">Glosario →</a></span>) puede tener dos <strong><em>crates</strong></em>, dos unidades que se compilan por separado: la <strong>biblioteca</strong> (<code>src/lib.rs</code>, que se llama como el paquete, <code>logstats</code>) y el <strong>binario</strong> (<code>src/main.rs</code>). El binario usa la biblioteca como si fuera de otra persona: <code>logstats::resumir</code>.</li><li>En Rust, <strong>todo es privado</strong> por defecto. Desde fuera de la biblioteca, <code>resumir</code> no existe (E0603). Y como dentro nadie usa nada, todo es código muerto: de ahí los avisos.</li></ul>
+<h3 id="paso-3-pub-lo-que-la-biblioteca-ofrece" class="step"><label><input type="checkbox" class="step-check" data-key="10-modulos:3"><span>Paso 3 — <code>pub</code>: lo que la biblioteca ofrece</span></label></h3>
+<p>Añade <code>pub</code> delante de <code>fn resumir</code> y de <code>struct Resumen</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>pub struct Resumen {</code></pre></div>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>pub fn resumir(texto: &amp;str, n_top: usize) -&gt; Resumen {</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../accesos.log</span></span>
+<span class="out">peticiones: 1000</span>
+<span class="out">inválidas:  0</span>
+<span class="out">ips únicas: 188</span>
+<span class="out">bytes:      27832201</span>
+<span class="out">errores:    150 (15.0 %)</span>
+<span class="out">top 3 rutas:</span>
+<span class="out">       136  /static/style.css</span>
+<span class="out">       132  /index.html</span>
+<span class="out">       127  /static/app.js</span></code></pre></div>
+<ul><li><code>Resumen</code> también necesita <code>pub</code>: aparece en la firma de una función pública. Sin él, el compilador avisa de que el tipo «es más privado» que la función y <code>main</code> no podría usar lo que recibe.</li><li>Sus <strong>campos</strong> siguen privados: <code>main</code> solo lo muestra con <code>{}</code>, y el <code>Display</code> vive dentro de la biblioteca. Lo público es un contrato con quien te usa; cuanto menos ofrezcas, más libre eres para cambiar el resto.</li><li>Los avisos de código muerto desaparecen: todo se usa, directa o indirectamente, desde <code>resumir</code>.</li></ul>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> <code>pub</code> es el <code>export</code> de TS. En Python todo es público y el <code>_</code> delante del nombre es solo una convención; en Rust, la privacidad la comprueba el compilador.</p></aside>
+<h3 id="paso-4-un-módulo-por-archivo" class="step"><label><input type="checkbox" class="step-check" data-key="10-modulos:4"><span>Paso 4 — Un módulo por archivo</span></label></h3>
+<p><code>lib.rs</code> mezcla dos temas: cómo se lee <strong>una línea</strong> y cómo se <strong>resume</strong> el log. Separa el primero en su propio módulo. Crea <code>src/peticion.rs</code> y mueve a él <code>Peticion</code>, <code>ErrorLinea</code> y sus tres <code>impl</code>, con estos cambios:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>//! Una línea del log de accesos, ya interpretada
+use std::error::Error;
+use std::fmt;
+
+pub struct Peticion {
+    pub ip: String,
+    pub ruta: String,
+    pub estado: u16,
+    pub bytes: u64,
+}
+
+#[derive(Debug)]
+pub enum ErrorLinea {</code></pre></div>
+<p>Y <code>pub</code> también en <code>pub fn desde_linea</code>. El principio de <code>lib.rs</code> queda así (sin <code>use std::error::Error</code>, que ya no usa):</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>//! Resumen de un log de accesos: la versión en Rust de `referencia/logstats.py`
+mod peticion;
+
+use peticion::Peticion;
+use std::collections::{HashMap, HashSet};
+use std::fmt;
+use std::hash::Hash;</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../accesos.log | head -n 3</span></span>
+<span class="out">peticiones: 1000</span>
+<span class="out">inválidas:  0</span>
+<span class="out">ips únicas: 188</span></code></pre></div>
+<div class="code"><div class="code-bar"><span class="lang">texto</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>lab/logstats/
+├── Cargo.toml
+└── src/
+    ├── lib.rs        ← la biblioteca: mod peticion; Resumen, contar, resumir…
+    ├── peticion.rs   ← el módulo peticion: Peticion y ErrorLinea
+    └── main.rs       ← el binario: lee los argumentos y llama a resumir</code></pre></div>
+<ul><li><code>mod peticion;</code> le dice al compilador: «hay un módulo <code>peticion</code>; su código está en <code>src/peticion.rs</code>». Sin esa línea, el archivo se ignora, aunque exista.</li><li><code>use peticion::Peticion;</code> trae el nombre para escribir <code>Peticion</code> y no <code>peticion::Peticion</code>.</li><li>La privacidad funciona igual entre módulos: <code>resumir</code> lee <code>p.ip</code> y llama a <code>desde_linea</code>, así que los dos necesitan <code>pub</code>. En cambio, el módulo es privado (<code>mod</code>, no <code>pub mod</code>): quien use la biblioteca no ve <code>Peticion</code>. Con <code>pub mod peticion;</code> la vería como <code>logstats::peticion::Peticion</code>.</li><li><code>//!</code> documenta el archivo entero (el módulo); <code>///</code>, lo que viene justo debajo.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Escribes</th><th>Quién lo ve</th></tr></thead><tbody><tr><td>nada</td><td>el módulo donde está y sus submódulos</td></tr><tr><td><code>pub</code></td><td>quien pueda ver el módulo que lo contiene</td></tr><tr><td><code>pub(crate)</code></td><td>todo el <em>crate</em>, pero nadie de fuera</td></tr></tbody></table></div>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> en los dos, cada archivo <strong>ya es</strong> un módulo y se importa con <code>import</code>. En Rust el árbol de módulos se declara: <code>mod peticion;</code> en el padre. Y <code>use</code> no carga nada; solo acorta nombres.</p></aside>
+<h3 id="paso-5-pruebas-unitarias" class="step"><label><input type="checkbox" class="step-check" data-key="10-modulos:5"><span>Paso 5 — Pruebas unitarias</span></label></h3>
+<p>Las pruebas se escriben junto al código que prueban. Añade <code>PartialEq</code> al <code>derive</code> de <code>ErrorLinea</code> (para compararlo con <code>assert_eq!</code>) y esto al final de <code>src/peticion.rs</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const LINEA: &amp;str = r#&quot;10.0.0.51 - - [15/Dec/2026:10:00:00 +0000] &quot;GET /static/app.js HTTP/1.1&quot; 500 39055 &quot;-&quot; &quot;curl/8.20&quot;&quot;#;
+
+    #[test]
+    fn lee_una_linea_buena() {
+        let p = Peticion::desde_linea(LINEA).unwrap();
+        assert_eq!(p.ip, &quot;10.0.0.51&quot;);
+        assert_eq!(p.ruta, &quot;/static/app.js&quot;);
+        assert_eq!(p.estado, 500);
+        assert_eq!(p.bytes, 39055);
+    }
+
+    #[test]
+    fn linea_corta() {
+        let error = Peticion::desde_linea(&quot;basura&quot;).err();
+        assert_eq!(error, Some(ErrorLinea::Corta(1)));
+    }
+
+    #[test]
+    fn estado_que_no_es_un_numero() {
+        let linea = LINEA.replace(&quot; 500 &quot;, &quot; 5OO &quot;);
+        let error = Peticion::desde_linea(&amp;linea).err();
+        assert_eq!(error, Some(ErrorLinea::Estado(&quot;5OO&quot;.to_string())));
+    }
+}</code></pre></div>
+<p>Y al final de <code>src/lib.rs</code>, dos pruebas del resumen, entre ellas la del log vacío que arreglaste en el 09:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn log_vacio() {
+        let resumen = resumir(&quot;&quot;, 3);
+        assert_eq!(resumen.peticiones, 0);
+        assert!(resumen.to_string().contains(&quot;errores:    0 (0.0 %)&quot;));
+    }
+
+    #[test]
+    fn cuenta_las_invalidas() {
+        let texto = &quot;basura\notra línea mala\n&quot;;
+        assert_eq!(resumir(texto, 3).invalidas, 2);
+    }
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo test 2&gt;&amp;1 | grep -E &#x27;^test |test result|Running|Doc-tests&#x27;</span></span>
+<span class="out">     Running unittests src/lib.rs (target/debug/build/logstats/59e53487a5dfcbc9/out/logstats-59e53487a5dfcbc9)</span>
+<span class="out">test peticion::tests::estado_que_no_es_un_numero ... ok</span>
+<span class="out">test peticion::tests::linea_corta ... ok</span>
+<span class="out">test peticion::tests::lee_una_linea_buena ... ok</span>
+<span class="out">test tests::log_vacio ... ok</span>
+<span class="out">test tests::cuenta_las_invalidas ... ok</span>
+<span class="out">test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="out">     Running unittests src/main.rs (target/debug/build/logstats/7187fb91b8198cb2/out/logstats-7187fb91b8198cb2)</span>
+<span class="out">test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="out">   Doc-tests logstats</span>
+<span class="out">test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span></code></pre></div>
+<ul><li><code>#[cfg(test)]</code> compila lo que viene debajo <strong>solo</strong> con <code>cargo test</code>: las pruebas no van en el binario final.</li><li><code>mod tests</code> es un módulo más, <strong>dentro</strong> del que prueba; <code>use super::*</code> trae todo lo del padre. Como es un submódulo, ve lo privado: <code>resumen.peticiones</code> no es <code>pub</code> y la prueba lo lee.</li><li><code>#[test]</code> marca una función como prueba. Pasa si termina; falla si hay un <span class="nw"><button type="button" class="term" popovertarget="gl-6">pánico</button><span class="gloss" id="gl-6" popover><strong>Pánico</strong> La parada inmediata del programa ante un error de lógica: un índice fuera de rango, un desbordamiento en <code>dev</code>, un <code>unwrap()</code> sobre un error. No es una excepción que se captura: indica un fallo del programa. Ver <a href="03-variables-tipos.html">03, paso 9</a>. <a href="glosario.html#pánico">Glosario →</a></span>,</span> y eso es lo que hacen <code>assert!</code> (la condición no se cumple), <code>assert_eq!</code> (los dos valores son distintos) y <code>unwrap()</code> (con un <button type="button" class="term" popovertarget="gl-7"><code>Err</code></button><span class="gloss" id="gl-7" popover><strong>Result</strong> El tipo de lo que puede fallar: <code>Ok(valor)</code> o <code>Err(error)</code>. Sustituye a las excepciones: la firma de la función dice que puede fallar y el compilador obliga a decidir qué hacer con el error. Ver <a href="07-errores.html">07 · Errores</a>. <a href="glosario.html#result">Glosario →</a></span>).</li><li><code>r#&quot;…&quot;#</code> es un texto <strong>literal</strong>: las comillas de dentro no hay que escaparlas.</li><li><code>cargo test</code> compila tres cosas: las pruebas de la biblioteca, las del binario (ninguna) y los <em>doc tests</em> (todavía ninguno, en el paso siguiente). Las pruebas corren <strong>en paralelo</strong>, por eso el orden cambia, y su salida (el <code>eprintln!</code> de <code>cuenta_las_invalidas</code>) se oculta salvo si fallan.</li><li><code>cargo test linea</code> solo ejecuta las pruebas cuyo nombre contiene <code>linea</code>.</li></ul>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> es Jest o Vitest, o <code>pytest</code>, pero sin instalar nada: viene con <button type="button" class="term" popovertarget="gl-8"><code>cargo</code></button><span class="gloss" id="gl-8" popover><strong>Cargo</strong> El gestor de proyectos de Rust: crea proyectos, descarga dependencias, compila, ejecuta, prueba y publica. Hace lo que en Node hacen <code>npm</code> y <code>tsc</code> juntos. Ver <a href="02-hola-cargo.html">02 · Hola, Cargo</a>. <a href="glosario.html#cargo">Glosario →</a></span>. La diferencia de costumbre: en Rust, las pruebas unitarias viven en el mismo archivo que el código, no en una carpeta aparte (esa carpeta, <code>tests/</code>, existe y es para las pruebas de integración, que usan solo lo público).</p></aside>
+<h3 id="paso-6-ejemplos-que-se-prueban-solos" class="step"><label><input type="checkbox" class="step-check" data-key="10-modulos:6"><span>Paso 6 — Ejemplos que se prueban solos</span></label></h3>
+<p>Añade un comentario <code>///</code> con un ejemplo encima de <code>contar</code> y de <code>mas_frecuentes</code>, y hazlas <code>pub</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>/// Cuenta cuántas veces aparece cada elemento.
+///
+/// ```
+/// let cuenta = logstats::contar([&quot;/&quot;, &quot;/login&quot;, &quot;/&quot;].into_iter());
+/// assert_eq!(cuenta[&quot;/&quot;], 2);
+/// assert_eq!(cuenta[&quot;/login&quot;], 1);
+/// ```
+pub fn contar&lt;T: Eq + Hash&gt;(elementos: impl Iterator&lt;Item = T&gt;) -&gt; HashMap&lt;T, usize&gt; {</code></pre></div>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>/// Los `n` más frecuentes, del que más al que menos; si empatan, en orden.
+///
+/// ```
+/// use std::collections::HashMap;
+///
+/// let cuenta = HashMap::from([(&quot;/login&quot;, 2), (&quot;/&quot;, 2), (&quot;/api&quot;, 5)]);
+/// let top = logstats::mas_frecuentes(cuenta, 2);
+/// assert_eq!(top, [(&quot;/api&quot;, 5), (&quot;/&quot;, 2)]);
+/// ```
+pub fn mas_frecuentes&lt;T: Ord&gt;(cuenta: HashMap&lt;T, usize&gt;, n: usize) -&gt; Vec&lt;(T, usize)&gt; {</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo test 2&gt;&amp;1 | grep -E &#x27;^test |test result|Doc-tests&#x27;</span></span>
+<span class="out">test peticion::tests::estado_que_no_es_un_numero ... ok</span>
+<span class="out">test peticion::tests::lee_una_linea_buena ... ok</span>
+<span class="out">test peticion::tests::linea_corta ... ok</span>
+<span class="out">test tests::log_vacio ... ok</span>
+<span class="out">test tests::cuenta_las_invalidas ... ok</span>
+<span class="out">test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="out">test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="out">   Doc-tests logstats</span>
+<span class="out">test src/lib.rs - contar (line 41) ... ok</span>
+<span class="out">test src/lib.rs - mas_frecuentes (line 56) ... ok</span>
+<span class="out">test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span></code></pre></div>
+<ul><li>Un bloque de código dentro de un <code>///</code> es un <strong><em>doc test</strong></em>: <code>cargo test</code> lo compila y lo ejecuta como si fuera un programa aparte que usa tu biblioteca. Si el ejemplo deja de ser cierto, la prueba falla: la documentación no puede quedarse vieja.</li><li>Por eso <code>contar</code> y <code>mas_frecuentes</code> necesitan <code>pub</code>: el ejemplo es código <strong>de fuera</strong>, y escribe la ruta completa, <code>logstats::contar</code>.</li><li>El mismo texto es la documentación de la biblioteca: <code>cargo doc --open</code> la genera en HTML, con los ejemplos, como la de la biblioteca estándar del 01.</li></ul>
+<h3 id="paso-7-una-dependencia-clap" class="step"><label><input type="checkbox" class="step-check" data-key="10-modulos:7"><span>Paso 7 — Una dependencia: <code>clap</code></span></label></h3>
+<p>Falta leer <code>--top N</code> como el script de Python. Podrías hacerlo a mano con <code>env::args()</code> (lo harás en el reto 4), pero lo normal es usar <code>clap</code>, el <em>crate</em> que usan casi todas las herramientas de terminal escritas en Rust. Añádelo:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo add clap --features derive</span></span>
+<span class="out">    Updating crates.io index</span>
+<span class="out">      Adding clap v4.6.10 to dependencies</span>
+<span class="out">             Features:</span>
+<span class="out">             + color</span>
+<span class="out">             + derive</span>
+<span class="out">             + error-context</span>
+<span class="out">             + help</span>
+<span class="out">             + std</span>
+<span class="out">             + suggestions</span>
+<span class="out">             + usage</span>
+<span class="out">             - cargo</span>
+<span class="out">             - debug</span>
+<span class="out">             - deprecated</span>
+<span class="out">             - env</span>
+<span class="out">             - string</span>
+<span class="out">             - unicode</span>
+<span class="out">             - unstable-derive-ui-tests</span>
+<span class="out">             - unstable-doc</span>
+<span class="out">             - unstable-ext</span>
+<span class="out">             - unstable-markdown</span>
+<span class="out">             - unstable-styles</span>
+<span class="out">             - unstable-v5</span>
+<span class="out">             - wrap_help</span>
+<span class="out">    Updating crates.io index</span>
+<span class="out">     Locking 21 packages to highest Rust 1.100.1 compatible versions</span></code></pre></div>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del comando</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c"><span class="part" data-n="1">cargo add</span> <span class="part" data-n="2">clap</span> <span class="part" data-n="3">--features derive</span></span></span></code></pre></div><ol class="parts"><li data-n="1"><code>cargo add</code> añade una dependencia al <code>Cargo.toml</code> (la sección <code>[dependencies]</code>)</li><li data-n="2"><code>clap</code> el <em>crate</em>, tal como se llama en crates.io; sin versión, la más nueva</li><li data-n="3"><code>--features derive</code> activa una parte opcional del crate: aquí, el <code>#[derive(Parser)]</code> que usarás ahora</li></ol></figure>
+<p>Cambia <code>src/main.rs</code> entero por este:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>use clap::Parser;
+use std::error::Error;
+use std::fs;
+
+/// Resume un log de accesos: peticiones, bytes, errores y las rutas más pedidas
+#[derive(Parser)]
+#[command(version)]
+struct Args {
+    /// El archivo del log
+    archivo: String,
+    /// Cuántas rutas mostrar
+    #[arg(long, default_value_t = 5)]
+    top: usize,
+}
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let args = Args::parse();
+    let texto = fs::read_to_string(&amp;args.archivo).map_err(|e| format!(&quot;{}: {e}&quot;, args.archivo))?;
+    print!(&quot;{}&quot;, logstats::resumir(&amp;texto, args.top));
+    Ok(())
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- --help</span></span>
+<span class="out">Resume un log de accesos: peticiones, bytes, errores y las rutas más pedidas</span>
+<span class="out"></span>
+<span class="out">Usage: logstats [OPTIONS] &lt;ARCHIVO&gt;</span>
+<span class="out"></span>
+<span class="out">Arguments:</span>
+<span class="out">  &lt;ARCHIVO&gt;  El archivo del log</span>
+<span class="out"></span>
+<span class="out">Options:</span>
+<span class="out">      --top &lt;TOP&gt;  Cuántas rutas mostrar [default: 5]</span>
+<span class="out">  -h, --help       Print help</span>
+<span class="out">  -V, --version    Print version</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../accesos.log --top tres</span></span>
+<span class="out">error: invalid value &#x27;tres&#x27; for &#x27;--top &lt;TOP&gt;&#x27;: invalid digit found in string</span>
+<span class="out"></span>
+<span class="out">For more information, try &#x27;--help&#x27;.</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">diff &lt;(python3 ../../referencia/logstats.py ../accesos.log) &lt;(cargo run -q -- ../accesos.log)</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">diff &lt;(python3 ../../referencia/logstats.py ../accesos.log --top 3) &lt;(cargo run -q -- ../accesos.log --top 3)</span></span></code></pre></div>
+<p>Las dos comparaciones, sin salida: la misma interfaz y la misma salida que Python, con y sin <code>--top</code>.</p>
+<ul><li><code>#[derive(Parser)]</code> es un <code>derive</code> como el de <code>Debug</code>, pero escrito por <code>clap</code> (una <strong><button type="button" class="term" popovertarget="gl-9">macro</button><span class="gloss" id="gl-9" popover><strong>Macro</strong> Código que genera código al compilar. Se reconoce por el <code>!</code>: <code>println!</code>, <code>vec!</code>. Por eso <code>println!</code> puede comprobar sus <code>{}</code> antes de ejecutar. Ver <a href="02-hola-cargo.html">02, paso 4</a>. <a href="glosario.html#macro">Glosario →</a></span> procedimental</strong>): lee tu <code>struct</code> y genera el código que interpreta los argumentos. Los nombres de los campos son los de las opciones, y los <code>///</code> son los textos de la ayuda.</li><li>Un campo sin atributo es un argumento <strong>posicional</strong> y obligatorio (<code>archivo</code>); <code>#[arg(long)]</code> lo convierte en una opción <code>--top</code>, y <code>default_value_t</code> le da un valor si falta.</li><li>El tipo del campo decide la validación: <code>top</code> es <button type="button" class="term" popovertarget="gl-10"><code>usize</code></button><span class="gloss" id="gl-10" popover><strong>usize</strong> El entero sin signo del tamaño de un puntero (64 bits en un equipo de 64 bits). Es el tipo de los índices y de las longitudes (<code>len()</code>). Ver <a href="03-variables-tipos.html">03, paso 5</a>. <a href="glosario.html#usize">Glosario →</a></span>, así que <code>tres</code> se rechaza antes de llegar a tu código, con un mensaje y el código de salida 2, el habitual de los errores de uso.</li><li><code>#[command(version)]</code> añade <code>--version</code> con la versión de <code>Cargo.toml</code>.</li></ul>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> <code>cargo add</code> es <code>npm install</code> o <code>pip install</code> + anotarlo en <code>requirements.txt</code>, en un paso. <code>clap</code> con <code>derive</code> se parece a <code>argparse</code> o a <code>commander</code>, pero la definición es un tipo: <code>args.top</code> ya es un número y no puede faltar.</p></aside>
+<h3 id="paso-8-las-dependencias-a-la-vista-y-sin-red" class="step"><label><input type="checkbox" class="step-check" data-key="10-modulos:8"><span>Paso 8 — Las dependencias, a la vista y sin red</span></label></h3>
+<p>Una dependencia trae otras. Míralas:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo tree</span></span>
+<span class="out">logstats v0.1.0 (/home/ana/rust/lab/logstats)</span>
+<span class="out">└── clap v4.6.10</span>
+<span class="out">    ├── clap_builder v4.6.10</span>
+<span class="out">    │   ├── anstream v1.0.1</span>
+<span class="out">    │   │   ├── anstyle v1.0.15</span>
+<span class="out">    │   │   ├── anstyle-parse v1.0.1</span>
+<span class="out">    │   │   │   └── utf8parse v0.2.2</span>
+<span class="out">    │   │   ├── anstyle-query v1.1.6</span>
+<span class="out">    │   │   ├── colorchoice v1.0.6</span>
+<span class="out">    │   │   ├── is_terminal_polyfill v1.70.2</span>
+<span class="out">    │   │   └── utf8parse v0.2.2</span>
+<span class="out">    │   ├── anstyle v1.0.15</span>
+<span class="out">    │   ├── clap_lex v1.1.2</span>
+<span class="out">    │   └── strsim v0.11.1</span>
+<span class="out">    └── clap_derive v4.6.9 (proc-macro)</span>
+<span class="out">        ├── heck v0.5.0</span>
+<span class="out">        ├── proc-macro2 v1.0.107</span>
+<span class="out">        │   └── unicode-ident v1.0.27</span>
+<span class="out">        ├── quote v1.0.47</span>
+<span class="out">        │   └── proc-macro2 v1.0.107 (*)</span>
+<span class="out">        └── syn v3.0.10</span>
+<span class="out">            ├── proc-macro2 v1.0.107 (*)</span>
+<span class="out">            ├── quote v1.0.47 (*)</span>
+<span class="out">            └── unicode-ident v1.0.27</span></code></pre></div>
+<p>Pediste una y llegaron 17. <code>Cargo.lock</code> apunta 21 (los «21 packages» de <code>cargo add</code>): las otras cuatro solo se usan en Windows y <code>cargo tree</code> muestra las de tu sistema. Sus versiones exactas están en <code>Cargo.lock</code>, que <code>cargo</code> creó solo: con él, cualquier otra persona que compile tu proyecto obtiene <strong>las mismas</strong>. En un programa (no en una biblioteca que publiques), <code>Cargo.lock</code> se guarda en git.</p>
+<p>Ahora compila desde cero sin red:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo clean -q</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo build --offline</span></span>
+<span class="out">   Compiling proc-macro2 v1.0.107</span>
+<span class="out">   Compiling unicode-ident v1.0.27</span>
+<span class="out">   Compiling quote v1.0.47</span>
+<span class="out">   Compiling utf8parse v0.2.2</span>
+<span class="out">   Compiling anstyle-query v1.1.6</span>
+<span class="out">   Compiling colorchoice v1.0.6</span>
+<span class="out">   Compiling is_terminal_polyfill v1.70.2</span>
+<span class="out">   Compiling anstyle v1.0.15</span>
+<span class="out">   Compiling heck v0.5.0</span>
+<span class="out">   Compiling clap_lex v1.1.2</span>
+<span class="out">   Compiling strsim v0.11.1</span>
+<span class="out">   Compiling anstyle-parse v1.0.1</span>
+<span class="out">   Compiling anstream v1.0.1</span>
+<span class="out">   Compiling clap_builder v4.6.10</span>
+<span class="out">   Compiling syn v3.0.10</span>
+<span class="out">   Compiling clap_derive v4.6.9</span>
+<span class="out">   Compiling clap v4.6.10</span>
+<span class="out">   Compiling logstats v0.1.0 (/home/ana/rust/lab/logstats)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.43s</span></code></pre></div>
+<ul><li><code>cargo</code> guarda una copia de cada <em>crate</em> que descarga en <code>~/.cargo/registry</code>. Mientras esté ahí, <code>--offline</code> compila sin tocar la red, y falla con un mensaje claro si algo falta, en lugar de quedarse esperando.</li><li>Para preparar un equipo antes de quedarte sin red, <code>cargo fetch</code> descarga todo lo que pide <code>Cargo.lock</code> sin compilar. Y <code>cargo doc --open</code> genera la documentación de <code>clap</code> (y de las demás dependencias) en local, como la de la biblioteca estándar.</li><li><code>cargo vendor</code> va más allá: copia el código de todas las dependencias dentro del proyecto, para compilar en máquinas que nunca tendrán red.</li></ul>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> <code>Cargo.lock</code> es el <code>package-lock.json</code> o el <code>uv.lock</code>, y <code>~/.cargo/registry</code> es la caché de npm o de pip. <code>cargo tree</code> es <code>npm ls --all</code> o <code>pipdeptree</code>.</p></aside>
+<h2 id="verifica">Verifica</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/10-modulos/check.sh</span></span></code></pre></div>
+<h2 id="retos">Retos</h2>
+<p><em>Dificultad: ⭐ aplica lo que acabas de ver · ⭐⭐ necesitas una opción nueva (búscala con <code>--help</code>) · ⭐⭐⭐ combina varias piezas o investiga.</em></p>
+<p>Esta vez el <em>crate</em> de los retos tiene dos módulos, <code>formato</code> y <code>opciones</code>, y dos tipos de pruebas: los ejemplos de los <code>///</code> de <code>formato.rs</code> (<em>doc tests</em>) y el módulo <code>tests</code> de <code>opciones.rs</code>. Con <code>--no-fail-fast</code>, <code>cargo test</code> sigue con los <em>doc tests</em> aunque fallen las pruebas unitarias; sin él, se detiene en el primer grupo que falla.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cp -r exercises/10-modulos/retos lab/retos-10</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/retos-10</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo test --no-fail-fast 2&gt;&amp;1 | grep -E &#x27;^test |test result&#x27;</span></span>
+<span class="out">test opciones::tests::reto4_con_top ... FAILED</span>
+<span class="out">test opciones::tests::reto4_errores ... FAILED</span>
+<span class="out">test opciones::tests::reto4_sin_top ... FAILED</span>
+<span class="out">test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="out">test src/formato.rs - formato::porcentaje (line 5) ... FAILED</span>
+<span class="out">test src/formato.rs - formato::tabla (line 48) ... FAILED</span>
+<span class="out">test src/formato.rs - formato::humano (line 33) ... FAILED</span>
+<span class="out">test src/formato.rs - formato::miles (line 18) ... FAILED</span>
+<span class="out">test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span></code></pre></div>
+<p>En <code>lab/retos-10/src/</code>:</p>
+<ol><li>⭐ <code>formato::porcentaje</code>: <code>15.0 %</code>, con un decimal, y <code>0.0 %</code> si el total es cero.</li><li>⭐⭐ <code>formato::miles</code>: <code>27832201</code> → <code>27,832,201</code>.</li><li>⭐⭐ <code>formato::humano</code>: los bytes en B, KiB, MiB o GiB, con un decimal.</li><li>⭐⭐ <code>opciones::Opciones::desde</code>: lee <code>ARCHIVO [--top N]</code> a mano, con los mismos errores que piden las pruebas. Así ves todo lo que <code>clap</code> hace por ti.</li><li>⭐⭐⭐ <code>formato::tabla</code>: las filas del top, con los números alineados al ancho del más largo.</li></ol>
+<details>
+<summary>Pistas</summary>
+<ul><li><strong>1.</strong> El <code>if</code> del <code>pct</code> del 09, dentro de un <code>format!</code>.</li><li><strong>2.</strong> Recorre las cifras de <code>n.to_string()</code> con <code>chars().enumerate()</code> y pon una coma delante de la cifra <code>i</code> cuando las que quedan (<code>len - i</code>) sean múltiplo de 3 (y no sea la primera).</li><li><strong>3.</strong> Si es menos de 1024, en bytes. Si no, divide entre <code>1024.0</code> mientras pase de 1024 y queden unidades; <code>{valor:.1}</code> da el decimal.</li><li><strong>4.</strong> <code>args.first()</code> y <code>args.get(i + 1)</code> dan un <button type="button" class="term" popovertarget="gl-11"><code>Option</code></button><span class="gloss" id="gl-11" popover><strong>Option</strong> El tipo que representa un valor que puede faltar: <code>Some(valor)</code> o <code>None</code>. Sustituye a <code>null</code> y <code>undefined</code>, y el compilador obliga a tratar los dos casos. Ver <a href="03-variables-tipos.html">03, paso 10</a>. <a href="glosario.html#option">Glosario →</a></span>; <code>ok_or(&quot;…&quot;)?</code> lo convierte en <code>Err</code> (la función devuelve <code>Result&lt;_, String&gt;</code>, y <code>?</code> convierte el <button type="button" class="term" popovertarget="gl-12"><code>&amp;str</code></button><span class="gloss" id="gl-12" popover><strong>&amp;str</strong> Una vista de solo lectura a un texto UTF-8 que vive en otro sitio. Los literales (<code>&quot;GET&quot;</code>) son <code>&amp;str</code>. Ver <a href="03-variables-tipos.html">03, paso 8</a>. <a href="glosario.html#str">Glosario →</a></span> con <code>From</code>). Para encontrar <code>--top</code>, <code>position</code> (tabla del 08).</li><li><strong>5.</strong> El ancho es el <code>len()</code> del número más largo como texto: <code>map</code> y <code>max</code>. Para alinear con un ancho que está en una variable, <code>{n:&gt;ancho$}</code> (busca «width» en la documentación de <code>std::fmt</code>). Un <code>Vec&lt;String&gt;</code> o un <button type="button" class="term" popovertarget="gl-13">iterador</button><span class="gloss" id="gl-13" popover><strong>Iterador</strong> Algo que da elementos de uno en uno (<code>v.iter()</code>, <code>texto.lines()</code>). Los adaptadores como <code>map</code> y <code>filter</code> son perezosos: no hacen nada hasta que un método final (<code>sum</code>, <code>count</code>, <code>collect</code>) recorre el iterador. Ver <a href="08-colecciones.html">08, paso 4</a>. <a href="glosario.html#iterador">Glosario →</a></span> de <button type="button" class="term" popovertarget="gl-14"><code>String</code></button><span class="gloss" id="gl-14" popover><strong>String</strong> Un texto UTF-8 propio, guardado en el <em>heap</em>, que puede crecer. Ver <a href="03-variables-tipos.html">03, paso 8</a>. <a href="glosario.html#string">Glosario →</a></span> se junta con <code>collect::&lt;String&gt;()</code>.</li></ul>
+</details>
+<p>Soluciones en <a href="../exercises/10-modulos/solution/README.md"><code>solution/</code></a>.</p>
+<h2 id="limpieza">Limpieza</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">rm -rf lab/retos-10 lab/accesos.log</span></span></code></pre></div>
+<p><strong>Conserva <code>lab/logstats</code></strong>: el 11 parte de él. Si necesitas espacio, <code>cargo clean</code> dentro de él borra lo compilado.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#antes-de-empezar">Antes de empezar</a></li><li><a href="#pasos">Pasos</a></li><li><a href="#verifica">Verifica</a></li><li><a href="#retos">Retos</a></li><li><a href="#limpieza">Limpieza</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="09-traits.html"><small>← Anterior</small>Traits y genéricos</a><a class="next" href="11-migracion.html"><small>Siguiente →</small>La migración</a></nav>
+    <p class="src">Fuente: <code>exercises/10-modulos/README.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="rust";window.LAB_STEPS={"00-conceptos": 0, "01-instalacion": 6, "02-hola-cargo": 9, "03-variables-tipos": 10, "04-funciones": 10, "05-ownership": 11, "06-structs-enums": 7, "07-errores": 7, "08-colecciones": 7, "09-traits": 8, "10-modulos": 8, "11-migracion": 6, "12-reto-final": 5, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

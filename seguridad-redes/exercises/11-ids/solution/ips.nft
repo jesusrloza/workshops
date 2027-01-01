@@ -1,0 +1,7 @@
+table inet ips {
+	chain reenvio {
+		type filter hook forward priority filter - 10; policy accept;
+		iifname "wan" oifname "dmz" queue num 0 bypass
+		iifname "dmz" oifname "wan" queue num 0 bypass
+	}
+}

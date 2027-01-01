@@ -1,0 +1,63 @@
+{
+  "id": "ResumenArea0007",
+  "name": "Resumen por área",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0017-4000-8000-000000000001",
+      "name": "GET /resumen",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "resumen",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {}
+      },
+      "webhookId": "b5c1d3e0-0017-4000-8000-000000000001"
+    },
+    {
+      "id": "c1a5e0b2-0017-4000-8000-000000000002",
+      "name": "Contar por estado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT estado, count(*)::int AS total FROM solicitudes WHERE area = $1 GROUP BY estado ORDER BY estado",
+        "options": {
+          "queryReplacement": "={{ $json.query.area }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CredBaseVilla007",
+          "name": "Base de la dirección"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "GET /resumen": {
+      "main": [
+        [
+          {
+            "node": "Contar por estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

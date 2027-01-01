@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · figuras de la documentación</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --superficie: #ffffff; --tinta: #1c1917; --suave: #57534e;
+    --linea: #a8a29e; --acento: #a21caf; --bien: #15803d; --mal: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1c1917; --superficie: #292524; --tinta: #f5f5f4; --suave: #a8a29e;
+      --linea: #57534e; --acento: #e879f9; --bien: #4ade80; --mal: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--tinta);
+    font: 16px/1.6 system-ui, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 20px 96px; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.1rem; margin: 0 0 16px; }
+  h2 { font-size: 1.45rem; margin: 0 0 12px; }
+  p, li { max-width: 70ch; }
+  .etiqueta {
+    font: 12px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--suave);
+  }
+  figure { margin: 72px 0 0; }
+  figure svg {
+    display: block; width: 100%; max-width: 720px; height: auto;
+    border: 1.5px solid var(--linea); border-radius: 12px;
+  }
+  figcaption { margin-top: 16px; }
+  figcaption p { margin: 0 0 12px; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+  pre {
+    white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden;
+    background: var(--superficie); border: 1.5px solid var(--linea); border-radius: 10px; padding: 14px 16px;
+  }
+  button {
+    font: inherit; font-size: 14px; color: var(--acento); background: transparent;
+    border: 1.5px solid var(--acento); border-radius: 10px; padding: 6px 14px; cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  button:hover { background: var(--acento); color: var(--fondo); }
+  button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  section.reglas { margin-top: 96px; padding-top: 32px; border-top: 1.5px solid var(--linea); }
+  ul.paleta { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 20px; }
+  ul.paleta li { display: flex; align-items: center; gap: 10px; }
+  .muestra { width: 22px; height: 22px; border-radius: 10px; border: 1.5px solid var(--linea); flex: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="etiqueta">Luciérnagas · documentación</p>
+  <h1>Tres figuras para entender el servidor</h1>
+  <p>Cómo late la partida, quién decide qué pasa y cómo llega el estado a cada
+  navegador. Cada figura lleva su propio estilo dentro, así que el SVG
+  descargado se ve igual fuera de esta página, también en modo oscuro.</p>
+
+  <!-- ───────────── Figura 1 ───────────── -->
+  <figure>
+    <p class="etiqueta">Figura 1</p>
+    <h2>El tick fijo de 50 ms</h2>
+<svg id="fig-tick" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="fig-tick-t fig-tick-d">
+<title id="fig-tick-t">El tick fijo de 50 ms</title>
+<desc id="fig-tick-d">Las direcciones llegan en cualquier momento; el servidor solo las aplica en cada tick, cada 50 ms.</desc>
+<style>
+  #fig-tick text { font-family: system-ui, sans-serif; font-size: 14px; fill: #1c1917; }
+  #fig-tick .fondo { fill: #faf9f7; }
+  #fig-tick .caja { fill: #ffffff; stroke: #a8a29e; stroke-width: 1.5; }
+  #fig-tick .clave { fill: #ffffff; stroke: #a21caf; stroke-width: 2; }
+  #fig-tick .linea { fill: none; stroke: #a8a29e; stroke-width: 1.5; }
+  #fig-tick .flecha { fill: none; stroke: #1c1917; stroke-width: 1.5; }
+  #fig-tick .flecha-ac { fill: none; stroke: #a21caf; stroke-width: 2; }
+  #fig-tick .punta { fill: #1c1917; }
+  #fig-tick .punta-ac, #fig-tick .punto-ac { fill: #a21caf; }
+  #fig-tick .punto { fill: #1c1917; }
+  #fig-tick .et { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .06em; fill: #57534e; }
+  #fig-tick .cod { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+  #fig-tick .ac { fill: #a21caf; }
+  @media (prefers-color-scheme: dark) {
+    #fig-tick text { fill: #f5f5f4; }
+    #fig-tick .fondo { fill: #1c1917; }
+    #fig-tick .caja { fill: #292524; stroke: #57534e; }
+    #fig-tick .clave { fill: #292524; stroke: #e879f9; }
+    #fig-tick .linea { stroke: #57534e; }
+    #fig-tick .flecha { stroke: #f5f5f4; }
+    #fig-tick .flecha-ac { stroke: #e879f9; }
+    #fig-tick .punta, #fig-tick .punto { fill: #f5f5f4; }
+    #fig-tick .punta-ac, #fig-tick .punto-ac, #fig-tick .ac { fill: #e879f9; }
+    #fig-tick .et { fill: #a8a29e; }
+  }
+</style>
+<defs>
+  <marker id="fig-tick-p" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="fig-tick-pa" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="punta-ac" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="fondo" width="720" height="320"/>
+
+<text class="et" x="40" y="82">ENTRADAS</text>
+<text class="et" x="40" y="178">SERVIDOR</text>
+
+<!-- direcciones que llegan por WebSocket, a cualquier hora -->
+<text class="cod ac" x="205" y="62" text-anchor="middle">{x,y}</text>
+<circle class="punto-ac" cx="205" cy="78" r="5"/>
+<path class="flecha-ac" d="M205 86 C205 124 280 114 280 152" marker-end="url(#fig-tick-pa)"/>
+<text class="cod" x="335" y="62" text-anchor="middle">{x,y}</text>
+<circle class="punto" cx="335" cy="78" r="5"/>
+<path class="flecha" d="M335 86 C335 124 400 114 400 152" marker-end="url(#fig-tick-p)"/>
+<text class="cod" x="470" y="62" text-anchor="middle">{x,y}</text>
+<circle class="punto" cx="470" cy="78" r="5"/>
+<path class="flecha" d="M470 86 C470 124 520 114 520 152" marker-end="url(#fig-tick-p)"/>
+
+<!-- el reloj del servidor -->
+<line class="linea" x1="118" y1="174" x2="682" y2="174"/>
+<g class="nodo"><rect class="caja" x="118" y="154" width="84" height="40" rx="10"/><text x="160" y="179" text-anchor="middle">avanzar</text></g>
+<g class="nodo"><rect class="clave" x="238" y="154" width="84" height="40" rx="10"/><text class="ac" x="280" y="179" text-anchor="middle">avanzar</text></g>
+<g class="nodo"><rect class="caja" x="358" y="154" width="84" height="40" rx="10"/><text x="400" y="179" text-anchor="middle">avanzar</text></g>
+<g class="nodo"><rect class="caja" x="478" y="154" width="84" height="40" rx="10"/><text x="520" y="179" text-anchor="middle">avanzar</text></g>
+<g class="nodo"><rect class="caja" x="598" y="154" width="84" height="40" rx="10"/><text x="640" y="179" text-anchor="middle">avanzar</text></g>
+<text class="et" x="160" y="216" text-anchor="middle">0 MS</text>
+<text class="et ac" x="280" y="216" text-anchor="middle">50 MS</text>
+<text class="et" x="400" y="216" text-anchor="middle">100 MS</text>
+<text class="et" x="520" y="216" text-anchor="middle">150 MS</text>
+<text class="et" x="640" y="216" text-anchor="middle">200 MS</text>
+
+<text x="40" y="262">Cada 50 ms el servidor avanza la partida (dt = 0,05 s) y publica la foto.</text>
+<text x="40" y="288">Lo que llega entre ticks espera: la dirección de ~19 ms se aplica a los 50.</text>
+</svg>
+    <figcaption>
+      <p>Un <code>setInterval</code> de 50 ms es el único reloj del juego: 20 avances
+      por segundo, siempre con el mismo <code>dt</code>. Así la velocidad no depende
+      de cuántos mensajes lleguen ni de lo rápido que sea cada navegador.</p>
+      <button type="button" data-svg="fig-tick">Descargar SVG</button>
+    </figcaption>
+  </figure>
+
+  <!-- ───────────── Figura 2 ───────────── -->
+  <figure>
+    <p class="etiqueta">Figura 2</p>
+    <h2>El servidor manda</h2>
+<svg id="fig-manda" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="fig-manda-t fig-manda-d">
+<title id="fig-manda-t">El servidor manda</title>
+<desc id="fig-manda-d">Los navegadores solo envían una dirección; el servidor guarda posiciones, puntos y luces, e ignora todo lo demás.</desc>
+<style>
+  #fig-manda text { font-family: system-ui, sans-serif; font-size: 14px; fill: #1c1917; }
+  #fig-manda .fondo { fill: #faf9f7; }
+  #fig-manda .caja { fill: #ffffff; stroke: #a8a29e; stroke-width: 1.5; }
+  #fig-manda .clave { fill: #ffffff; stroke: #a21caf; stroke-width: 2; }
+  #fig-manda .flecha { fill: none; stroke: #1c1917; stroke-width: 1.5; }
+  #fig-manda .flecha-mal { fill: none; stroke: #b91c1c; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #fig-manda .punta { fill: #1c1917; }
+  #fig-manda .punta-mal { fill: #b91c1c; }
+  #fig-manda .tit { font-family: ui-serif, Georgia, serif; font-size: 18px; }
+  #fig-manda .et { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .06em; fill: #57534e; }
+  #fig-manda .cod { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+  #fig-manda .ac { fill: #a21caf; }
+  #fig-manda .mal { fill: #b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    #fig-manda text { fill: #f5f5f4; }
+    #fig-manda .fondo { fill: #1c1917; }
+    #fig-manda .caja { fill: #292524; stroke: #57534e; }
+    #fig-manda .clave { fill: #292524; stroke: #e879f9; }
+    #fig-manda .flecha { stroke: #f5f5f4; }
+    #fig-manda .flecha-mal { stroke: #f87171; }
+    #fig-manda .punta { fill: #f5f5f4; }
+    #fig-manda .punta-mal, #fig-manda .mal { fill: #f87171; }
+    #fig-manda .et { fill: #a8a29e; }
+    #fig-manda .ac { fill: #e879f9; }
+  }
+</style>
+<defs>
+  <marker id="fig-manda-p" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="fig-manda-pm" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="punta-mal" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="fondo" width="720" height="320"/>
+
+<text class="et" x="40" y="38">CLIENTES</text>
+<g class="nodo"><rect class="caja" x="40" y="56" width="150" height="52" rx="10"/><text x="115" y="87" text-anchor="middle">navegador A</text></g>
+<g class="nodo"><rect class="caja" x="40" y="146" width="150" height="52" rx="10"/><text x="115" y="177" text-anchor="middle">navegador B</text></g>
+<g class="nodo"><rect class="caja" x="40" y="236" width="150" height="52" rx="10"/><text x="115" y="267" text-anchor="middle">navegador C</text></g>
+
+<!-- lo único que cuenta de un cliente: hacia dónde quiere ir -->
+<text class="cod" x="330" y="72" text-anchor="middle">{ x: 1, y: 0 }</text>
+<line class="flecha" x1="192" y1="82" x2="466" y2="82" marker-end="url(#fig-manda-p)"/>
+<text class="cod" x="330" y="162" text-anchor="middle">{ x: -1, y: 1 }</text>
+<line class="flecha" x1="192" y1="172" x2="466" y2="172" marker-end="url(#fig-manda-p)"/>
+<text class="cod mal" x="330" y="252" text-anchor="middle">{ x: 900, puntos: 99 }</text>
+<line class="flecha-mal" x1="192" y1="262" x2="466" y2="262" marker-end="url(#fig-manda-pm)"/>
+<text class="et mal" x="330" y="282" text-anchor="middle">PUNTOS: IGNORADO · X → 1</text>
+
+<text class="et" x="470" y="38">SERVIDOR</text>
+<g class="nodo">
+  <rect class="clave" x="470" y="56" width="210" height="232" rx="10"/>
+  <text class="tit ac" x="494" y="92">partida</text>
+  <text class="et" x="494" y="116">LA VERDAD ESTÁ AQUÍ</text>
+  <text x="494" y="150">posiciones</text>
+  <text x="494" y="176">puntos</text>
+  <text x="494" y="202">luces del prado</text>
+  <text x="494" y="228">bordes y choques</text>
+  <text class="cod" x="494" y="266">dirigir(): Math.sign</text>
+</g>
+</svg>
+    <figcaption>
+      <p>El navegador nunca dice dónde está ni cuántos puntos tiene: solo pide una
+      dirección. <code>dirigir()</code> se queda con el signo de cada eje y la
+      normaliza, así que un <code>x: 900</code> vale lo mismo que un <code>x: 1</code>
+      y cualquier otro campo se descarta. Un mensaje mal formado se ignora.</p>
+      <button type="button" data-svg="fig-manda">Descargar SVG</button>
+    </figcaption>
+  </figure>
+
+  <!-- ───────────── Figura 3 ───────────── -->
+  <figure>
+    <p class="etiqueta">Figura 3</p>
+    <h2>El estado, para todos a la vez</h2>
+<svg id="fig-difusion" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="fig-difusion-t fig-difusion-d">
+<title id="fig-difusion-t">Difusión del estado (pub/sub)</title>
+<desc id="fig-difusion-d">En cada tick el servidor publica una foto en el tema «partida» y cada navegador suscrito recibe la misma copia.</desc>
+<style>
+  #fig-difusion text { font-family: system-ui, sans-serif; font-size: 14px; fill: #1c1917; }
+  #fig-difusion .fondo { fill: #faf9f7; }
+  #fig-difusion .caja { fill: #ffffff; stroke: #a8a29e; stroke-width: 1.5; }
+  #fig-difusion .clave { fill: #ffffff; stroke: #a21caf; stroke-width: 2; }
+  #fig-difusion .flecha { fill: none; stroke: #1c1917; stroke-width: 1.5; }
+  #fig-difusion .flecha-ac { fill: none; stroke: #a21caf; stroke-width: 2; }
+  #fig-difusion .punta { fill: #1c1917; }
+  #fig-difusion .punta-ac { fill: #a21caf; }
+  #fig-difusion .tit { font-family: ui-serif, Georgia, serif; font-size: 18px; }
+  #fig-difusion .et { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .06em; fill: #57534e; }
+  #fig-difusion .cod { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+  #fig-difusion .ac { fill: #a21caf; }
+  @media (prefers-color-scheme: dark) {
+    #fig-difusion text { fill: #f5f5f4; }
+    #fig-difusion .fondo { fill: #1c1917; }
+    #fig-difusion .caja { fill: #292524; stroke: #57534e; }
+    #fig-difusion .clave { fill: #292524; stroke: #e879f9; }
+    #fig-difusion .flecha { stroke: #f5f5f4; }
+    #fig-difusion .flecha-ac { stroke: #e879f9; }
+    #fig-difusion .punta { fill: #f5f5f4; }
+    #fig-difusion .punta-ac, #fig-difusion .ac { fill: #e879f9; }
+    #fig-difusion .et { fill: #a8a29e; }
+  }
+</style>
+<defs>
+  <marker id="fig-difusion-p" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="fig-difusion-pa" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="punta-ac" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="fondo" width="720" height="320"/>
+
+<g class="nodo">
+  <rect class="caja" x="40" y="110" width="170" height="100" rx="10"/>
+  <text class="tit" x="125" y="152" text-anchor="middle">servidor</text>
+  <text class="cod" x="125" y="180" text-anchor="middle">publish()</text>
+</g>
+<text class="et" x="125" y="236" text-anchor="middle">CADA 50 MS</text>
+
+<line class="flecha" x1="212" y1="160" x2="288" y2="160" marker-end="url(#fig-difusion-p)"/>
+
+<text class="et" x="360" y="118" text-anchor="middle">FOTO: JUGADORES + LUCES</text>
+<g class="nodo">
+  <rect class="clave" x="290" y="136" width="140" height="48" rx="10"/>
+  <text class="cod ac" x="360" y="164" text-anchor="middle">"partida"</text>
+</g>
+<text class="et" x="360" y="208" text-anchor="middle">1 MENSAJE, N COPIAS</text>
+
+<!-- un solo publish, una copia por suscriptor -->
+<path class="flecha-ac" d="M432 160 C484 160 476 58 528 58" marker-end="url(#fig-difusion-pa)"/>
+<path class="flecha-ac" d="M432 160 C484 160 476 126 528 126" marker-end="url(#fig-difusion-pa)"/>
+<path class="flecha-ac" d="M432 160 C484 160 476 194 528 194" marker-end="url(#fig-difusion-pa)"/>
+<path class="flecha-ac" d="M432 160 C484 160 476 262 528 262" marker-end="url(#fig-difusion-pa)"/>
+
+<g class="nodo"><rect class="caja" x="530" y="36" width="150" height="44" rx="10"/><text x="605" y="63" text-anchor="middle">navegador A</text></g>
+<g class="nodo"><rect class="caja" x="530" y="104" width="150" height="44" rx="10"/><text x="605" y="131" text-anchor="middle">navegador B</text></g>
+<g class="nodo"><rect class="caja" x="530" y="172" width="150" height="44" rx="10"/><text x="605" y="199" text-anchor="middle">navegador C</text></g>
+<g class="nodo"><rect class="caja" x="530" y="240" width="150" height="44" rx="10"/><text x="605" y="267" text-anchor="middle">navegador D</text></g>
+</svg>
+    <figcaption>
+      <p>Al conectarse, cada navegador se suscribe al tema <code>partida</code>. En cada
+      tick el servidor serializa la foto una sola vez y la publica; todos reciben
+      exactamente el mismo estado y solo tienen que dibujarlo.</p>
+      <pre><code>servidor.publish("partida", JSON.stringify(foto(partida)));</code></pre>
+      <button type="button" data-svg="fig-difusion">Descargar SVG</button>
+    </figcaption>
+  </figure>
+
+  <!-- ───────────── Reglas ───────────── -->
+  <section class="reglas">
+    <p class="etiqueta">Reglas de las figuras</p>
+    <h2>Cómo están dibujadas</h2>
+    <ul>
+      <li><strong>Lienzo:</strong> 720 × 320, con al menos 32 px de margen alrededor
+      y 8 px entre un texto y el borde de su caja. Ningún texto se cruza con otro.</li>
+      <li><strong>Trazos:</strong> 1.5 px para cajas, líneas y flechas; 2 px solo para
+      lo que destaca, siempre en el color de acento.</li>
+      <li><strong>Esquinas:</strong> 10 px en todas las cajas. Sin sombras ni degradados.</li>
+      <li><strong>Texto:</strong> system-ui a 14 px; títulos dentro del diagrama en serif a
+      18 px; etiquetas en mayúsculas, monoespaciadas, a 11 px; código monoespaciado a 12 px.</li>
+      <li><strong>Color:</strong> un solo acento para lo importante. Verde solo para «bien»,
+      rojo solo para fallos o datos rechazados. Nada más.</li>
+      <li><strong>Autónomas:</strong> cada SVG lleva su propio <code>&lt;style&gt;</code>, con
+      reglas bajo su <code>id</code> y su versión oscura con <code>prefers-color-scheme</code>.</li>
+    </ul>
+    <p class="etiqueta">Paleta cerrada · claro / oscuro</p>
+    <ul class="paleta">
+      <li><span class="muestra" style="background:#faf9f7"></span><span class="etiqueta">Fondo #faf9f7 / #1c1917</span></li>
+      <li><span class="muestra" style="background:#ffffff"></span><span class="etiqueta">Caja #ffffff / #292524</span></li>
+      <li><span class="muestra" style="background:#1c1917"></span><span class="etiqueta">Tinta #1c1917 / #f5f5f4</span></li>
+      <li><span class="muestra" style="background:#57534e"></span><span class="etiqueta">Suave #57534e / #a8a29e</span></li>
+      <li><span class="muestra" style="background:#a8a29e"></span><span class="etiqueta">Borde #a8a29e / #57534e</span></li>
+      <li><span class="muestra" style="background:#a21caf"></span><span class="etiqueta">Acento #a21caf / #e879f9</span></li>
+      <li><span class="muestra" style="background:#15803d"></span><span class="etiqueta">Bien #15803d / #4ade80</span></li>
+      <li><span class="muestra" style="background:#b91c1c"></span><span class="etiqueta">Fallo #b91c1c / #f87171</span></li>
+    </ul>
+  </section>
+</main>
+<script>
+  document.querySelectorAll("button[data-svg]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const svg = document.getElementById(b.dataset.svg);
+      const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+      a.download = b.dataset.svg + ".svg";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  });
+
+  // Autocomprobación: ningún texto se sale del lienzo (margen 24), de su caja (8 px) ni pisa a otro.
+  document.querySelectorAll("figure svg").forEach((svg) => {
+    const textos = [...svg.querySelectorAll("text")].map((t) => ({ t, b: t.getBBox() }));
+    const fuera = (b, x, y, w, h, m) => b.x < x + m || b.y < y + m || b.x + b.width > x + w - m || b.y + b.height > y + h - m;
+    for (const { t, b } of textos) {
+      console.assert(!fuera(b, 0, 0, 720, 320, 24), "fuera del lienzo:", svg.id, t.textContent);
+      const caja = t.closest(".nodo")?.querySelector("rect")?.getBBox();
+      if (caja) console.assert(!fuera(b, caja.x, caja.y, caja.width, caja.height, 8), "fuera de su caja:", svg.id, t.textContent);
+    }
+    for (let i = 0; i < textos.length; i++)
+      for (let j = i + 1; j < textos.length; j++) {
+        const p = textos[i].b, q = textos[j].b;
+        const pisa = p.x < q.x + q.width && q.x < p.x + p.width && p.y < q.y + q.height && q.y < p.y + p.height;
+        console.assert(!pisa, "textos encimados:", svg.id, textos[i].t.textContent, "/", textos[j].t.textContent);
+      }
+  });
+</script>
+</body>
+</html>

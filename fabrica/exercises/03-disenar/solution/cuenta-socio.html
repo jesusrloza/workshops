@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<!--
+  MAQUETA (no es código de la app): «Cuenta del socio», pantalla nueva de Bodega.
+  Junta los tickets #4 (historial de préstamos de un socio) y #6 (pagar una multa y desbloquear al socio).
+
+  Propuestas:
+    A. Cobrar primero: una columna; arriba la deuda y un botón que la cobra entera; el historial, al final.
+    B. Libreta: una sola tabla; cada multa va en la fila de su préstamo; se marcan y se cobran desde una barra fija.
+    C. Un paso a la vez: una portada con dos caminos; cobrar es una secuencia de tres pasos que calcula el cambio.
+
+  Datos: todos inventados. Ningún socio, préstamo ni pago es real. El «hoy» de la maqueta es 2026-12-15.
+  Las multas sí siguen las reglas reales de src/multas.ts (10 por día, tope 100, bloqueo desde 50).
+
+  Decisiones que exporta («Copiar prompt»): propuesta base, opinión de cada propuesta, piezas de las otras,
+  respuestas a las preguntas de producto y notas, dentro de un prompt para el agente que construirá la pantalla.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta: cuenta del socio · Bodega</title>
+<script>try { const t = localStorage.getItem("maqueta-tema"); if (t) document.documentElement.dataset.tema = t; } catch {}</script>
+<style>
+  /* Los cuatro primeros colores y las dos tipografías son los de public/index.html. Rojo y verde son nuevos. */
+  :root {
+    color-scheme: light;
+    --fondo: #faf9f7; --texto: #1c1917; --linea: #d6d3d1; --tenue: #78716c;
+    --mesa: #ffffff; --control: #78716c;
+    --rojo: #9f1239; --rojo-suave: #fdecef; --verde: #166534; --verde-suave: #e8f5ec;
+    --sans: system-ui, sans-serif; --serif: ui-serif, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) {
+      color-scheme: dark;
+      --fondo: #1c1917; --texto: #f5f4f1; --linea: #44403c; --tenue: #a8a29e;
+      --mesa: #100e0d; --control: #a8a29e;
+      --rojo: #fda4af; --rojo-suave: #3b1620; --verde: #86efac; --verde-suave: #12301e;
+    }
+  }
+  /* Repite el bloque de arriba: light-dark() lo evitaría, pero no existe en navegadores viejos. */
+  :root[data-tema="oscuro"] {
+    color-scheme: dark;
+    --fondo: #1c1917; --texto: #f5f4f1; --linea: #44403c; --tenue: #a8a29e;
+    --mesa: #100e0d; --control: #a8a29e;
+    --rojo: #fda4af; --rojo-suave: #3b1620; --verde: #86efac; --verde-suave: #12301e;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { font: 16px/1.5 var(--sans); margin: 0; background: var(--mesa); color: var(--texto); }
+  h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.2; margin: 0; text-wrap: balance; }
+  p, ul, dl, dd { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+  svg { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tenue { color: var(--tenue); }
+  .chico { font-size: 14px; }
+
+  button, select, input[type="text"] {
+    min-height: 44px; padding: 8px 14px; background: transparent;
+    border: 1px solid var(--control); border-radius: 6px;
+  }
+  select { background: var(--fondo); max-width: 100%; }
+  button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  button:hover { border-color: var(--texto); }
+  button.fuerte { background: var(--texto); color: var(--fondo); border-color: var(--texto); font-weight: 600; }
+  button[aria-pressed="true"] { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
+  button[aria-disabled="true"] { opacity: .75; cursor: progress; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--texto); }
+
+  /* La mesa de trabajo: lo que rodea a la maqueta */
+  .mesa { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  .cabeza { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+  .cabeza h1 { font-size: 28px; }
+  .cabeza p { max-width: 65ch; margin-top: 6px; }
+  .cabeza a { color: inherit; }
+  .mandos { display: grid; gap: 12px; margin: 24px 0; }
+  .mandos > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .mandos .titulo { flex: 0 0 100%; font-weight: 600; }
+  .mandos button { font-size: 14px; min-height: 40px; padding: 6px 12px; }
+  [role="tablist"] { display: flex; border-bottom: 1px solid var(--control); overflow-x: auto; scrollbar-width: none; }
+  [role="tab"] { position: relative; border: 0; border-radius: 0; flex: none; padding: 10px 16px; color: var(--tenue); outline-offset: -3px; }
+  [role="tab"][aria-selected="true"] { color: var(--texto); }
+  [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; border-bottom: 4px solid var(--texto); }
+  .resumen { max-width: 72ch; margin: 16px 0; }
+  .marco { container-type: inline-size; background: var(--fondo); border: 1px solid var(--control); border-radius: 8px; max-width: 754px; margin: 0 auto; }
+  .movil .marco { width: 362px; max-width: 100%; }
+  .suposicion { max-width: 754px; margin: 12px auto 0; }
+
+  /* La pantalla de Bodega */
+  .app { padding: 24px 32px 32px; overflow-wrap: anywhere; }
+  .app .miga { font-family: var(--serif); font-weight: 700; padding-bottom: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--linea); }
+  .app h2 { font-size: 30px; }
+  .app h3 { font-size: 20px; margin: 32px 0 8px; }
+  .estado { display: flex; gap: 10px; margin-top: 10px; }
+  .estado svg { margin-top: .2em; }
+  .mal { color: var(--rojo); } .bien { color: var(--verde); }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
+  .fila > :first-child { min-width: 0; flex: 1; }
+  .monto { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .aviso { padding: 14px 16px; border-radius: 6px; margin-top: 16px; }
+  .aviso.mal { background: var(--rojo-suave); } .aviso.bien { background: var(--verde-suave); }
+  .aviso p + p { margin-top: 4px; }
+  .aviso .botones { margin-top: 14px; } .aviso button:not(.fuerte) { color: var(--texto); }
+  .aviso p { color: var(--texto); } .aviso p:first-child { color: inherit; font-weight: 600; }
+  .mas { margin-top: 12px; }
+
+  /* A */
+  .deuda { margin-top: 24px; padding: 20px; border: 2px solid var(--texto); border-radius: 8px; }
+  .deuda .cifra { font: 700 52px/1 var(--serif); font-variant-numeric: tabular-nums; }
+  .deuda button.fuerte { min-height: 56px; font-size: 18px; }
+
+  /* B */
+  .cabeza-b { display: flex; justify-content: space-between; gap: 8px 24px; align-items: start; }
+  .cabeza-b > :first-child { min-width: 0; }
+  .cabeza-b dl { text-align: right; flex: none; }
+  .cabeza-b dd { font: 700 30px/1.2 var(--serif); }
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 12px; }
+  .filtros button { font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-weight: 400; }
+  thead th { color: var(--tenue); font-size: 14px; padding: 8px 12px 8px 0; vertical-align: bottom; }
+  tbody th, tbody td { border-top: 1px solid var(--linea); padding: 6px 12px 6px 0; height: 48px; }
+  tbody td { white-space: nowrap; }
+  tbody tr.marcada > * { background: var(--rojo-suave); }
+  th:last-child, td:last-child { text-align: right; padding-right: 0; }
+  .marcar { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 44px; cursor: pointer; padding: 0 6px; }
+  .paginas { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
+  .barra { position: sticky; bottom: 0; margin: 20px -32px -32px; padding: 14px 32px; background: var(--fondo); border-top: 2px solid var(--texto); border-radius: 0 0 8px 8px; }
+  .barra .linea { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+  .barra .aviso { margin: 0 0 12px; }
+  .barra .botones { margin: 0; }
+
+  /* C */
+  .puertas { display: grid; gap: 12px; margin-top: 28px; }
+  .puertas button { min-height: 80px; padding: 14px 20px; justify-content: space-between; text-align: left; font-size: 20px; }
+  .puertas small { display: block; font-size: 14px; font-weight: 400; }
+  .paso { min-height: 380px; display: flex; flex-direction: column; }
+  .paso > .pie { margin-top: auto; padding-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pie .fuerte { flex: 1 1 200px; min-height: 56px; font-size: 18px; }
+  .opcion { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--linea); cursor: pointer; }
+  .opcion > span:nth-of-type(1) { flex: 1; min-width: 0; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--texto); padding: 12px 0; font-size: 20px; }
+  .recibido { display: grid; gap: 6px; margin: 16px 0; }
+  .recibido input { font-size: 24px; width: 180px; max-width: 100%; }
+  details { border-top: 1px solid var(--linea); }
+  summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  summary::before { content: "+"; width: 1em; font-weight: 600; }
+  details[open] > summary::before { content: "−"; }
+  summary > :first-child { flex: 1; font-weight: 600; }
+
+  /* La pantalla en 360 px: mide el marco, no la ventana */
+  @container (max-width: 560px) {
+    .app { padding: 16px 16px 24px; }
+    .app h2 { font-size: 24px; }
+    .deuda { padding: 16px; }
+    .deuda .fuerte { width: 100%; }
+    .fila.con-boton { flex-wrap: wrap; }
+    .fila.con-boton > :first-child { flex-basis: 100%; }
+    .cabeza-b { flex-direction: column; }
+    .cabeza-b dl { text-align: left; display: flex; gap: 10px; align-items: baseline; }
+    .filtros > * { flex: 1 1 auto; }
+    table, tbody, tr, tbody th, tbody td { display: block; }
+    thead { display: none; }
+    tbody tr { border-top: 1px solid var(--linea); padding: 10px 0; }
+    tbody th, tbody td, th:last-child, td:last-child { border: 0; height: auto; padding: 1px 0; text-align: left; }
+    tbody th { font-weight: 600; }
+    tbody td { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    tbody td::before { content: attr(data-columna); color: var(--tenue); font-size: 14px; }
+    tbody tr.marcada { background: var(--rojo-suave); }
+    .barra { margin: 16px -16px -24px; padding: 12px 16px; }
+    .barra .fuerte { flex: 1 1 100%; }
+    .barra .botones { width: 100%; }
+    .botones > * { flex: 1 1 auto; }
+  }
+
+  @media (max-width: 480px) {
+    [role="tab"] { padding: 10px 8px; font-size: 14px; }
+    .marco, .movil .marco { width: auto; max-width: none; margin: 0 -16px; border-inline: 0; border-radius: 0; }
+    .cabeza { flex-wrap: wrap; }
+  }
+
+  /* Decisiones */
+  .decisiones { margin-top: 56px; border-top: 4px solid var(--texto); padding-top: 24px; }
+  .decisiones h2 { font-size: 26px; }
+  .decisiones h3 { font-size: 20px; margin: 36px 0 4px; }
+  fieldset { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .elige { display: flex; align-items: start; gap: 10px; padding: 8px 0; min-height: 40px; cursor: pointer; }
+  .elige input { margin-top: 2px; }
+  .en-linea { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  .preguntas { display: grid; gap: 16px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+  .preguntas fieldset { border-top: 1px solid var(--linea); padding-top: 14px; }
+  .preguntas legend { float: left; width: 100%; } .preguntas legend + * { clear: both; }
+  textarea { width: 100%; padding: 12px; background: var(--fondo); border: 1px solid var(--control); border-radius: 6px; resize: vertical; }
+  #prompt { font: 14px/1.5 ui-monospace, monospace; height: 420px; margin-top: 12px; }
+  .exportar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-bien" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-tema" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H3V3h12v2"/></symbol>
+</svg>
+
+<div class="mesa">
+  <header class="cabeza">
+    <div>
+      <h1>Maqueta: cuenta del socio</h1>
+      <p>Tickets #4 y #6. Prueba las tres propuestas con cada escenario y luego <a href="#decisiones">anota lo que decidas</a>. Los datos son inventados y nada se guarda en Bodega.</p>
+    </div>
+    <button type="button" id="tema"><svg aria-hidden="true"><use href="#i-tema"/></svg><span></span></button>
+  </header>
+
+  <div class="mandos">
+    <div role="group" aria-labelledby="t-esc"><span class="titulo" id="t-esc">Escenario</span>
+      <button type="button" data-escenario="normal" aria-pressed="true">Normal</button>
+      <button type="button" data-escenario="vacio" aria-pressed="false">Sin préstamos ni multas</button>
+      <button type="button" data-escenario="bloqueado" aria-pressed="false">Bloqueado con varias multas</button>
+      <button type="button" data-escenario="cientos" aria-pressed="false">Cientos de préstamos</button>
+      <button type="button" data-escenario="nombre" aria-pressed="false">Nombre muy largo</button>
+      <button type="button" data-escenario="error" aria-pressed="false">Error de red al pagar</button>
+    </div>
+    <div role="group" aria-labelledby="t-ancho"><span class="titulo" id="t-ancho">Ancho</span>
+      <button type="button" data-escenario="pagina" data-ancho aria-pressed="true">Página</button>
+      <button type="button" data-escenario="movil" data-ancho aria-pressed="false">Móvil, 360 px</button>
+      <button type="button" id="reiniciar">Reiniciar los datos</button>
+    </div>
+  </div>
+
+  <div role="tablist" aria-label="Propuestas">
+    <button type="button" role="tab" id="tab-A" aria-selected="true">A. Cobrar primero</button>
+    <button type="button" role="tab" id="tab-B" aria-selected="false" tabindex="-1">B. Libreta</button>
+    <button type="button" role="tab" id="tab-C" aria-selected="false" tabindex="-1">C. Un paso a la vez</button>
+  </div>
+  <section role="tabpanel" aria-labelledby="tab-A" data-propuesta="A">
+    <p class="resumen"><strong>Prioriza</strong> cobrar rápido con gente esperando: la deuda y un botón que la cobra entera, sin elegir nada.
+      <strong>Sacrifica</strong> el historial, que queda al final y sin filtros: buscar un préstamo viejo cuesta.</p>
+    <div class="marco"><div class="app"></div></div>
+  </section>
+  <section role="tabpanel" aria-labelledby="tab-B" data-propuesta="B" hidden>
+    <p class="resumen"><strong>Prioriza</strong> explicar de dónde sale cada multa: está en la fila del préstamo que la causó, con filtros para encontrarla.
+      <strong>Sacrifica</strong> rapidez y calma: hay que marcar antes de cobrar, y en el celular la tabla se alarga.</p>
+    <div class="marco"><div class="app"></div></div>
+  </section>
+  <section role="tabpanel" aria-labelledby="tab-C" data-propuesta="C" hidden>
+    <p class="resumen"><strong>Prioriza</strong> no equivocarse con el dinero: una pregunta por pantalla, botones grandes y el cambio ya calculado.
+      <strong>Sacrifica</strong> la vista completa: más toques por cobro, y las multas y el historial nunca se ven juntos.</p>
+    <div class="marco"><div class="app"></div></div>
+  </section>
+  <p class="suposicion chico tenue">La maqueta supone que se pagan multas completas y que el socio se desbloquea solo cuando su deuda baja de $50. Las dos cosas están entre las preguntas de abajo.</p>
+  <p id="voz" class="solo-lector" role="status"></p>
+
+  <form class="decisiones" id="decisiones">
+    <h2>Decisiones</h2>
+    <p class="tenue">Se guardan en este navegador y pasan al prompt del final.</p>
+
+    <h3>Propuesta base</h3>
+    <fieldset><legend class="solo-lector">Propuesta base</legend><div class="en-linea" id="base"></div></fieldset>
+    <h3>Qué te parece cada una</h3>
+    <div id="opiniones"></div>
+    <h3>Tomar de las otras</h3>
+    <p class="tenue" id="nota-piezas"></p>
+    <div id="piezas"></div>
+    <h3>Preguntas abiertas</h3>
+    <p class="tenue">Esta pantalla no se puede construir bien sin contestarlas. Lo que dejes sin contestar sale en el prompt como pendiente.</p>
+    <div class="preguntas" id="preguntas"></div>
+    <h3><label for="notas">Notas</label></h3>
+    <textarea id="notas" name="notas" rows="4"></textarea>
+
+    <h3><label for="prompt">Prompt para construirla</label></h3>
+    <div class="exportar">
+      <button type="button" class="fuerte" data-exportar><svg aria-hidden="true"><use href="#i-copiar"/></svg>Copiar prompt</button>
+      <span id="copiado" role="status"></span>
+    </div>
+    <textarea id="prompt" readonly spellcheck="false"></textarea>
+  </form>
+</div>
+
+<script>
+const $ = (s, en = document) => en.querySelector(s), $$ = (s, en = document) => [...en.querySelectorAll(s)];
+
+/* ---------- Reglas reales (src/multas.ts, src/bodega.ts) y datos inventados ---------- */
+const POR_DIA = 10, TOPE = 100, BLOQUEO = 50, DIAS_PRESTAMO = 7, MAX_ACTIVOS = 2, HOY = "2026-12-15";
+const DIA = 86_400_000;
+const sumar = (f, n) => new Date(Date.parse(f) + n * DIA).toISOString().slice(0, 10);
+const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DIA);
+const multa = (vence, devuelto) => Math.max(0, Math.min(TOPE, dias(vence, devuelto) * POR_DIA));
+const HERRAMIENTAS = ["Taladro percutor", "Escalera de 3 m", "Sierra circular", "Juego de llaves", "Lijadora orbital", "Carretilla", "Pistola de silicón", "Desbrozadora"];
+
+// retraso: días respecto al vencimiento (negativo = antes); null = todavía la tiene.
+function prestamo(h, desde, retraso, pagada = false) {
+  const vence = sumar(desde, DIAS_PRESTAMO), devuelto = retraso === null ? null : sumar(vence, retraso);
+  return { herramienta: HERRAMIENTAS[h], desde, vence, devuelto, multa: devuelto ? multa(vence, devuelto) : 0, pagada };
+}
+const DATOS = {
+  normal: () => ["Marisol Quintanar", [
+    prestamo(5, "2026-12-10", null), prestamo(0, "2026-11-20", 3), prestamo(3, "2026-10-30", -2), prestamo(1, "2026-10-02", 0),
+    prestamo(2, "2026-08-14", 4, true), prestamo(6, "2026-07-03", -5), prestamo(4, "2026-05-22", -1), prestamo(0, "2026-03-06", 0)]],
+  vacio: () => ["Efraín Olmedo", []],
+  // Lleva 5 días de retraso con la desbrozadora: al devolverla debe otros $50 y se vuelve a bloquear.
+  bloqueado: () => ["Tadeo Barrientos", [
+    prestamo(7, "2026-12-03", null), prestamo(2, "2026-11-20", 7), prestamo(0, "2026-10-05", 2), prestamo(1, "2026-09-14", 1),
+    prestamo(5, "2026-09-01", 1), prestamo(3, "2026-06-12", -3), prestamo(0, "2026-04-17", 2, true)]],
+  cientos: () => ["Rosalba Medrano", Array.from({ length: 340 }, (_, i) =>
+    prestamo((i * 3) % 8, sumar(HOY, -3 - i * 6), i === 0 ? null : i % 17 === 5 ? 3 : -(i % 5), i !== 5))],
+  nombre: () => ["María de los Ángeles Guadalupe Etxeberría-Goñi Núñez de Villavicencio y Ordóñez-Peñaflor", [
+    prestamo(6, "2026-12-11", null), prestamo(4, "2026-11-13", 4), prestamo(1, "2026-09-25", 0), prestamo(7, "2026-08-07", -1)]],
+  error: () => ["Ulises Cárdenas Vega", [
+    prestamo(2, "2026-11-25", 6), prestamo(0, "2026-10-16", -2), prestamo(5, "2026-09-04", 0)]],
+};
+
+/* ---------- Estado ---------- */
+let escenario = "normal", propuesta = "A", e;
+const pendientes = () => e.prestamos.filter((p) => p.multa && !p.pagada);
+const suma = (ps) => ps.reduce((t, p) => t + p.multa, 0);
+const marcados = () => pendientes().filter((p) => e.marcadas.has(p.id));
+
+function reiniciar() {
+  const [nombre, prestamos] = DATOS[escenario]();
+  prestamos.forEach((p, i) => { p.id = prestamos.length - i; });
+  e = { nombre, prestamos, marcadas: new Set(), ver: 5, pagina: 0, filtro: "todos", herramienta: "", paso: "cuenta",
+        recibido: null, cobro: null, fase: "", hecho: null, falla: escenario === "error" };
+  e.bloqueado = suma(pendientes()) >= BLOQUEO;
+  pintar();
+}
+
+function cobrar(ps) {
+  const mio = e; // si cambian de escenario a medio cobro, la respuesta se ignora
+  if (e.fase === "cobrando") return;
+  e.fase = "cobrando"; e.cobro = ps; pintar(); decir("Registrando el pago…");
+  setTimeout(() => {
+    if (e !== mio) return;
+    if (e.falla) { e.falla = false; e.fase = "error"; pintar("[data-accion=reintentar]"); return decir("Sin respuesta del servidor. No sabemos si el pago quedó registrado."); }
+    const antes = e.bloqueado;
+    ps.forEach((p) => { p.pagada = true; e.marcadas.delete(p.id); });
+    e.bloqueado = antes && suma(pendientes()) >= BLOQUEO;
+    e.hecho = { monto: suma(ps), desbloqueo: antes && !e.bloqueado };
+    e.fase = ""; e.cobro = null; if (e.paso !== "cuenta") e.paso = "listo";
+    pintar("[data-hecho]"); decir(textoHecho());
+  }, 700);
+}
+const decir = (t) => { $("#voz").textContent = t; };
+const textoHecho = () => `Pago de $${e.hecho.monto} registrado.` + (e.hecho.desbloqueo ? " El socio quedó desbloqueado." : e.bloqueado ? " Sigue bloqueado." : "");
+
+/* ---------- Piezas comunes ---------- */
+const MESES = "ene feb mar abr may jun jul ago sep oct nov dic".split(" ");
+const fecha = (f) => { const [a, m, d] = f.split("-"); return `<time datetime="${f}">${+d} ${MESES[m - 1]} ${a}</time>`; };
+const icono = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const boton = (accion, texto, valor = "", clase = "") => `<button type="button" data-accion="${accion}" data-valor="${valor}" data-k="${accion}${valor}" class="${clase}">${texto}</button>`;
+const cuantas = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+const diasTarde = (p) => cuantas(dias(p.vence, p.devuelto ?? HOY), "día tarde", "días tarde");
+const activos = () => e.prestamos.filter((p) => !p.devuelto);
+
+function estado() {
+  const d = suma(pendientes()), lleno = activos().length >= MAX_ACTIVOS;
+  if (e.bloqueado) return `<p class="estado mal">${icono("candado")}<span><strong>Bloqueado: no puede pedir prestado.</strong> Debe $${d}, y el bloqueo empieza en $${BLOQUEO}.</span></p>`;
+  if (lleno) return `<p class="estado">${icono("ojo")}<span><strong>Ya tiene ${MAX_ACTIVOS} herramientas,</strong> el máximo a la vez.</span></p>`;
+  return `<p class="estado bien">${icono("bien")}<span><strong>Puede pedir prestado.</strong> ${d ? `Debe $${d}; con $${BLOQUEO} se bloquea.` : "No debe nada."}</span></p>`;
+}
+// Aviso de una herramienta vencida: la multa todavía no existe, nace al devolverla.
+function vencida(p) {
+  const m = p.devuelto ? 0 : multa(p.vence, HOY);
+  if (!m) return "";
+  const bloquea = suma(pendientes()) + m >= BLOQUEO;
+  return `<span class="chico mal">${diasTarde(p)}. Si la devuelve hoy, deberá otros $${m}${bloquea ? (e.bloqueado ? " y seguirá bloqueado" : " y quedará bloqueado") : ""}.</span>`;
+}
+const listaActivos = () => activos().map((p) => `<li class="fila"><div>${p.herramienta}<br><span class="chico tenue">${multa(p.vence, HOY) ? "Debía" : "Debe"} volver el ${fecha(p.vence)}</span>${vencida(p) && "<br>" + vencida(p)}</div></li>`).join("");
+const resultado = (p) => !p.devuelto ? "La tiene ahora" : !p.multa ? "Sin multa" : `Multa de $${p.multa}, ${p.pagada ? "pagada" : "sin pagar"}`;
+const filaHistorial = (p) => `<li class="fila"><div>${p.herramienta}<br><span class="chico tenue">${fecha(p.desde)}${p.devuelto ? ` a ${fecha(p.devuelto)}` : ""}</span></div><span class="chico ${p.multa && !p.pagada ? "mal" : "tenue"}">${resultado(p)}</span></li>`;
+
+function avisoHecho() {
+  return e.hecho ? `<div class="aviso bien" data-hecho tabindex="-1"><p>${textoHecho()}</p></div>` : "";
+}
+function avisoError() {
+  return `<div class="aviso mal"><p>Sin respuesta del servidor</p>
+    <p>No sabemos si el pago de $${suma(e.cobro)} quedó registrado. No pidas el dinero otra vez. Puedes reintentar: una multa ya pagada no se cobra dos veces.</p>
+    <div class="botones">${boton("reintentar", "Reintentar", "", "fuerte")}${boton("cancelar", "Dejarlo para después")}</div></div>`;
+}
+const cobrando = `<div class="botones"><button type="button" class="fuerte" aria-disabled="true" data-k="cobrando">Registrando el pago…</button></div>`;
+// Confirmar, cobrar o reintentar. Devuelve "" si no hay un cobro en marcha.
+function cobroEnMarcha() {
+  if (!e.cobro) return "";
+  if (e.fase === "error") return avisoError();
+  if (e.fase === "cobrando") return cobrando;
+  return `<p><strong>¿Ya recibiste $${suma(e.cobro)}?</strong> El pago no se puede deshacer desde aquí.</p>
+    <div class="botones">${boton("confirmar", `Sí, registrar $${suma(e.cobro)}`, "", "fuerte")}${boton("cancelar", "No, volver")}</div>`;
+}
+const libera = (ps) => e.bloqueado && suma(pendientes()) - suma(ps) < BLOQUEO;
+
+/* ---------- Las tres propuestas ---------- */
+const PANTALLAS = {
+  A() {
+    const ps = pendientes(), d = suma(ps);
+    return `<h2>${e.nombre}</h2>${estado()}${avisoHecho()}
+      ${d ? `<div class="deuda"><p>Debe</p><p class="cifra">$${d}</p><div style="margin-top:14px">${cobroEnMarcha() || boton("pedir", `Cobrar $${d}${libera(ps) ? " y desbloquear" : ""}`, "todas", "fuerte")}</div></div>` : ""}
+      ${ps.length > 1 ? `<h3>Sus multas</h3><ul>${ps.map((p) => `<li class="fila con-boton"><div>${p.herramienta}<br><span class="chico tenue">Volvió el ${fecha(p.devuelto)}, ${diasTarde(p)}</span></div><span class="monto">$${p.multa}</span>${e.cobro ? "" : boton("pedir", `Cobrar solo esta<span class="solo-lector">: ${p.herramienta}, $${p.multa}</span>`, p.id)}</li>`).join("")}</ul>`
+        : ps.length ? `<p class="chico tenue" style="margin-top:10px">Por ${ps[0].herramienta}: volvió el ${fecha(ps[0].devuelto)}, ${diasTarde(ps[0])}.</p>` : ""}
+      ${activos().length ? `<h3>Tiene ahora</h3><ul>${listaActivos()}</ul>` : ""}
+      <h3>Historial</h3>
+      ${e.prestamos.length ? `<ul>${e.prestamos.slice(0, e.ver).map(filaHistorial).join("")}</ul>
+        <p class="chico tenue" tabindex="-1" data-conteo>Se ven ${Math.min(e.ver, e.prestamos.length)} de ${e.prestamos.length}, del más nuevo al más viejo.</p>
+        ${e.ver < e.prestamos.length ? `<div class="mas">${boton("mas", `Ver ${Math.min(20, e.prestamos.length - e.ver)} más`)}</div>` : ""}`
+        : `<p class="tenue">Todavía no ha pedido nada. Su primer préstamo aparecerá aquí.</p>`}`;
+  },
+
+  B() {
+    const ps = pendientes(), sel = marcados(), POR_PAGINA = 25;
+    const cabeza = `<div class="cabeza-b"><div><h2>${e.nombre}</h2>${estado()}</div><dl><dt class="tenue">Debe</dt><dd>$${suma(ps)}</dd></dl></div>`;
+    if (!e.prestamos.length) return `${cabeza}<h3>Préstamos y multas</h3><p class="tenue">Todavía no ha pedido nada. Cada préstamo será una línea de esta libreta, con su multa si la hay.</p>`;
+    const filtros = { todos: ["Todos", e.prestamos], pagar: ["Por pagar", ps], fuera: ["Sin devolver", activos()] };
+    const lista = filtros[e.filtro][1].filter((p) => !e.herramienta || p.herramienta === e.herramienta);
+    const ultima = Math.max(0, Math.ceil(lista.length / POR_PAGINA) - 1), desde = e.pagina * POR_PAGINA;
+    const celda = (p) => p.multa && !p.pagada
+      ? `<label class="marcar"><span class="monto mal">$${p.multa}<span class="solo-lector"> por ${p.herramienta}, marcar para cobrar</span></span><input type="checkbox" data-accion="marcar" data-valor="${p.id}" data-k="marcar${p.id}" ${e.marcadas.has(p.id) ? "checked" : ""} ${e.cobro ? "disabled" : ""}></label>`
+      : p.multa ? `<span class="tenue">$${p.multa}, pagada</span>` : `<span class="tenue">${p.devuelto ? "Sin multa" : multa(p.vence, HOY) ? `$${multa(p.vence, HOY)} si vuelve hoy` : "—"}</span>`;
+    return `${cabeza}
+      <div class="filtros" role="group" aria-label="Filtrar préstamos">
+        ${Object.entries(filtros).map(([k, [t, l]]) => boton("filtro", `${t} (${l.length})`, k).replace("<button", `<button aria-pressed="${e.filtro === k}"`)).join("")}
+        <select data-accion="herramienta" data-k="herramienta" aria-label="Herramienta"><option value="">Todas las herramientas</option>${HERRAMIENTAS.map((h) => `<option ${h === e.herramienta ? "selected" : ""}>${h}</option>`).join("")}</select>
+      </div>
+      ${lista.length ? `<table><caption class="solo-lector">Préstamos y multas, del más nuevo al más viejo</caption>
+        <thead><tr><th scope="col">Herramienta</th><th scope="col">Salió</th><th scope="col">Debía volver</th><th scope="col">Volvió</th><th scope="col">Multa</th></tr></thead>
+        <tbody>${lista.slice(desde, desde + POR_PAGINA).map((p) => `<tr class="${e.marcadas.has(p.id) ? "marcada" : ""}"><th scope="row">${p.herramienta}</th><td data-columna="Salió">${fecha(p.desde)}</td><td data-columna="Debía volver">${fecha(p.vence)}</td><td data-columna="Volvió">${p.devuelto ? fecha(p.devuelto) : multa(p.vence, HOY) ? `<strong class="mal">No, ${diasTarde(p)}</strong>` : "La tiene"}</td><td data-columna="Multa">${celda(p)}</td></tr>`).join("")}</tbody></table>`
+        : `<p>Ningún préstamo con este filtro.</p><div class="mas">${boton("limpiar", "Ver todos los préstamos")}</div>`}
+      ${ultima ? `<div class="paginas">${e.pagina ? boton("pagina", "Más nuevos", -1) : "<span></span>"}<span class="chico tenue">${desde + 1} a ${Math.min(desde + POR_PAGINA, lista.length)} de ${lista.length}</span>${e.pagina < ultima ? boton("pagina", "Más viejos", 1) : "<span></span>"}</div>` : ""}
+      ${ps.length || e.hecho ? `<div class="barra">${avisoHecho()}${!ps.length ? "" : cobroEnMarcha() || `<div class="linea">
+        <span>${sel.length ? `<strong>${cuantas(sel.length, "multa marcada", "multas marcadas")}, $${suma(sel)}</strong>` : "Marca las multas que va a pagar."}</span>
+        <div class="botones">${sel.length < ps.length ? boton("todas", `Marcar ${ps.length === 1 ? "la multa" : `las ${ps.length}`}`) : ""}${sel.length ? boton("pedir", `Cobrar $${suma(sel)}${libera(sel) ? " y desbloquear" : ""}`, "marcadas", "fuerte") : ""}</div></div>`}</div>` : ""}`;
+  },
+
+  C() {
+    const ps = pendientes(), sel = marcados(), total = suma(sel);
+    const volver = (a, t) => boton("paso", t, a);
+    if (e.paso === "historial") {
+      const anios = Object.entries(e.prestamos.reduce((g, p) => ((g[p.desde.slice(0, 4)] ??= []).push(p), g), {})).reverse();
+      return `<h2 tabindex="-1" data-titulo>Historial</h2><p class="tenue">${e.nombre}</p>
+        <div style="margin-top:20px">${anios.map(([a, l], i) => `<details ${i ? "" : "open"}><summary><span>${a}</span><span class="chico tenue">${cuantas(l.length, "préstamo", "préstamos")}</span></summary><ul>${l.map(filaHistorial).join("")}</ul></details>`).join("")}</div>
+        <div class="botones">${volver("cuenta", "Volver a la cuenta")}</div>`;
+    }
+    if (e.paso === "elegir") return `<div class="paso"><p class="tenue">Paso 1 de 3, ${e.nombre}</p><h2 tabindex="-1" data-titulo>¿Qué va a pagar?</h2>
+      <div style="margin-top:16px">${ps.map((p) => `<label class="opcion"><input type="checkbox" data-accion="marcar" data-valor="${p.id}" data-k="marcar${p.id}" ${e.marcadas.has(p.id) ? "checked" : ""}><span>${p.herramienta}<br><span class="chico tenue">Volvió el ${fecha(p.devuelto)}, ${diasTarde(p)}</span></span><span class="monto">$${p.multa}</span></label>`).join("")}
+      <p class="total"><span>Total</span><span class="monto">$${total}</span></p>
+      ${e.bloqueado && sel.length ? `<p class="${libera(sel) ? "bien" : "mal"}">${libera(sel) ? "Con este pago se desbloquea." : `Con este pago sigue bloqueado: aún deberá $${suma(ps) - total}.`}</p>` : ""}
+      ${sel.length ? "" : `<p class="mal">Marca al menos una multa para seguir.</p>`}</div>
+      <div class="pie">${volver("cuenta", "Volver")}${sel.length ? boton("paso", "Seguir", "recibir", "fuerte") : ""}</div></div>`;
+    if (e.paso === "recibir") return `<div class="paso"><p class="tenue">Paso 2 de 3, ${e.nombre}</p><h2 tabindex="-1" data-titulo>Recibe $${total}</h2>
+      ${e.fase === "error" ? avisoError() : `<div class="recibido"><label for="recibido">¿Con cuánto paga?</label><input type="text" inputmode="numeric" id="recibido" data-k="recibido" autocomplete="off" value="${e.recibido ?? total}" aria-describedby="cambio" ${e.fase ? "readonly" : ""}><p id="cambio" style="font-size:20px"></p></div>
+      <div class="pie">${e.fase ? cobrando : volver("elegir", "Volver") + boton("recibir", `Registrar $${total}`, "", "fuerte")}</div>`}</div>`;
+    if (e.paso === "listo") return `<div class="paso"><p class="tenue">Paso 3 de 3, ${e.nombre}</p>${avisoHecho()}
+      <div style="margin-top:16px">${estado()}${activos().some(vencida) ? `<h3>Falta que devuelva</h3><ul>${listaActivos()}</ul>` : ""}</div>
+      <div class="pie">${boton("paso", "Volver a la cuenta", "cuenta", "fuerte")}</div></div>`;
+    return `<h2 tabindex="-1" data-titulo>${e.nombre}</h2>${estado()}
+      <div class="puertas">
+        ${ps.length ? boton("paso", `<span>Cobrar<small>${cuantas(ps.length, "multa sin pagar", "multas sin pagar")}</small></span><span class="monto">$${suma(ps)}</span>`, "elegir", "fuerte") : ""}
+        ${e.prestamos.length ? boton("paso", `<span>Ver historial<small>Último: ${e.prestamos[0].herramienta}</small></span><span class="monto">${e.prestamos.length}</span>`, "historial") : `<p class="tenue">Todavía no ha pedido nada. Cuando lo haga, aquí se verá su historial.</p>`}
+      </div>
+      ${activos().length ? `<h3>Tiene ahora</h3><ul>${listaActivos()}</ul>` : ""}`;
+  },
+};
+
+// Repinta la propuesta activa y devuelve el foco: al selector pedido o al mismo control de antes.
+function pintar(foco) {
+  const app = $(`[data-propuesta="${propuesta}"] .app`), k = app.contains(document.activeElement) && document.activeElement.dataset.k;
+  app.innerHTML = `<p class="miga">Bodega</p>${PANTALLAS[propuesta]()}`;
+  if ($("#cambio")) calcularCambio();
+  const destino = foco ? $(foco, app) : k ? app.querySelector(`[data-k="${k}"]`) ?? $("[data-k=cobrando], [data-k=confirmar], [data-titulo]", app) : null;
+  destino?.focus({ preventScroll: !foco });
+}
+function calcularCambio() {
+  const total = suma(marcados()), texto = $("#recibido").value.trim(), n = /^\d+$/.test(texto) ? Number(texto) : NaN, c = $("#cambio");
+  c.className = n >= total ? "" : "mal";
+  c.textContent = Number.isNaN(n) ? "Escribe la cantidad en pesos, solo con números." : n < total ? `Faltan $${total - n}.` : `Cambio: $${n - total}`;
+  return n >= total;
+}
+
+const ACCIONES = {
+  pedir(v) { e.hecho = null; e.cobro = v === "todas" ? pendientes() : v === "marcadas" ? marcados() : pendientes().filter((p) => p.id === +v); pintar("[data-accion=confirmar]"); },
+  confirmar() { cobrar(e.cobro); },
+  reintentar() { cobrar(e.cobro); },
+  cancelar() { e.cobro = null; e.fase = ""; if (e.paso !== "cuenta") e.paso = "elegir"; pintar("[data-accion=pedir], [data-titulo]"); },
+  mas() { e.ver += 20; pintar(e.ver < e.prestamos.length ? undefined : "[data-conteo]"); decir(`Se ven ${Math.min(e.ver, e.prestamos.length)} de ${e.prestamos.length} préstamos.`); },
+  filtro(v) { e.filtro = v; e.pagina = 0; pintar(); },
+  limpiar() { e.filtro = "todos"; e.herramienta = ""; e.pagina = 0; pintar("[data-accion=filtro]"); },
+  pagina(v) { e.pagina += +v; pintar(".filtros button"); },
+  todas() { e.hecho = null; pendientes().forEach((p) => e.marcadas.add(p.id)); pintar("[data-accion=pedir]"); },
+  marcar(v) { e.hecho = null; e.marcadas.has(+v) ? e.marcadas.delete(+v) : e.marcadas.add(+v); pintar(); },
+  paso(v) {
+    if (v === "elegir" && e.paso === "cuenta") { e.hecho = null; e.recibido = null; pendientes().forEach((p) => e.marcadas.add(p.id)); }
+    if (v === "recibir") e.recibido = null;
+    e.paso = v; pintar("[data-titulo]");
+  },
+  recibir() { calcularCambio() ? cobrar(marcados()) : $("#recibido").focus(); },
+};
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-accion]");
+  if (b) ACCIONES[b.dataset.accion](b.dataset.valor);
+});
+document.addEventListener("change", (ev) => {
+  const { accion, valor } = ev.target.dataset;
+  if (accion === "marcar") ACCIONES.marcar(valor);
+  if (accion === "herramienta") { e.herramienta = ev.target.value; e.pagina = 0; pintar(); }
+});
+document.addEventListener("input", (ev) => { if (ev.target.id === "recibido") { e.recibido = ev.target.value; calcularCambio(); } });
+
+/* ---------- Mandos: escenario, ancho, pestañas, tema ---------- */
+$$("[data-escenario]").forEach((b) => b.onclick = () => {
+  const ancho = "ancho" in b.dataset;
+  $$("[data-escenario]").filter((x) => ("ancho" in x.dataset) === ancho).forEach((x) => x.setAttribute("aria-pressed", x === b));
+  if (ancho) document.body.classList.toggle("movil", b.dataset.escenario === "movil");
+  else { escenario = b.dataset.escenario; reiniciar(); }
+});
+$("#reiniciar").onclick = () => { reiniciar(); decir("Datos reiniciados."); };
+
+const pestanas = $$("[role=tab]");
+function abrir(tab) {
+  propuesta = tab.id.slice(-1);
+  pestanas.forEach((t) => { t.setAttribute("aria-selected", t === tab); t.tabIndex = t === tab ? 0 : -1; });
+  $$("[data-propuesta]").forEach((p) => { p.hidden = p.dataset.propuesta !== propuesta; if (p.hidden) $(".app", p).innerHTML = ""; });
+  reiniciar();
+  tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+pestanas.forEach((t, i) => {
+  t.onclick = () => abrir(t);
+  t.onkeydown = (ev) => {
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: pestanas.length - 1 }[ev.key];
+    if (n === undefined) return;
+    ev.preventDefault();
+    const d = pestanas[(n + pestanas.length) % pestanas.length]; d.focus(); abrir(d);
+  };
+});
+
+const sistema = matchMedia("(prefers-color-scheme: dark)");
+const actual = () => document.documentElement.dataset.tema ?? (sistema.matches ? "oscuro" : "claro");
+const rotular = () => { $("#tema span").textContent = actual() === "oscuro" ? "Ver en claro" : "Ver en oscuro"; };
+$("#tema").onclick = () => {
+  const nuevo = actual() === "oscuro" ? "claro" : "oscuro", igual = (nuevo === "oscuro") === sistema.matches;
+  // Si coincide con el sistema no se fija nada: vuelve a seguirlo.
+  if (igual) delete document.documentElement.dataset.tema; else document.documentElement.dataset.tema = nuevo;
+  try { igual ? localStorage.removeItem("maqueta-tema") : localStorage.setItem("maqueta-tema", nuevo); } catch {}
+  rotular();
+};
+sistema.addEventListener("change", rotular);
+
+/* ---------- Decisiones ---------- */
+const PROPUESTAS = {
+  A: ["Cobrar primero", "Una sola columna: nombre y si puede pedir prestado; la deuda total con un botón que la cobra entera; sus multas, cada una con «Cobrar solo esta»; lo que tiene ahora; y al final el historial, de 5 en adelante con «Ver más»."],
+  B: ["Libreta", "Una sola tabla de préstamos, del más nuevo al más viejo, con la multa en la fila del préstamo que la causó; filtros con su conteo y por herramienta; páginas de 25; casillas en las multas sin pagar y una barra fija abajo con el total marcado y el botón de cobrar. En el celular cada fila se apila."],
+  C: ["Un paso a la vez", "Una portada con el estado, lo que tiene ahora y dos botones grandes: «Cobrar» y «Ver historial». Cobrar son tres pasos: elegir multas (todas marcadas), recibir el dinero con el cambio calculado, y el resultado. El historial es otra pantalla, agrupada por año."],
+};
+const PIEZAS = {
+  A: ["Un botón único que cobra toda la deuda y dice si con eso se desbloquea (de A).", "«Cobrar solo esta» junto a cada multa, sin casillas que marcar (de A).", "El historial muestra 5 préstamos y crece con «Ver más» (de A)."],
+  B: ["Cada multa aparece en la fila del préstamo que la causó (de B).", "Filtros «Todos», «Por pagar» y «Sin devolver» con su conteo, y otro por herramienta (de B).", "Una barra fija abajo con el total de las multas marcadas y el botón de cobrar (de B)."],
+  C: ["Al cobrar se escribe con cuánto paga y la pantalla calcula el cambio (de C).", "El historial se agrupa por año y solo el más reciente está abierto (de C).", "Al terminar el cobro, una pantalla dice cómo quedó el socio y qué le falta devolver (de C)."],
+};
+const PREGUNTAS = [
+  ["pago-parcial", "¿Se puede pagar solo una parte de la deuda?", "La tabla multas solo guarda pagada en 0 o 1: no caben abonos.", ["Sí, pero multas completas: elige cuáles paga", "No, paga toda la deuda o nada", "Sí, cualquier cantidad como abono (hay que cambiar las tablas)"]],
+  ["quien-registra", "¿Quién puede registrar un pago?", "Bodega no tiene usuarios ni contraseñas: hoy, quien abra la página podría marcar una multa como pagada.", ["Cualquiera que atienda, sin anotar quién", "Cualquiera que atienda, y se anota quién cobró", "Solo personas autorizadas, con clave"]],
+  ["desbloqueo", "¿Cuándo se desbloquea el socio?", "La app bloquea desde $50 de deuda, pero nada desbloquea todavía.", ["Solo, cuando su deuda baja de $50", "Solo, cuando su deuda llega a $0", "A mano: lo decide quien atiende"]],
+  ["vencida-sin-devolver", "¿Se desbloquea si aún tiene una herramienta vencida?", "La multa nace al devolver. Puede pagar todo hoy, llevarse otra herramienta y volver a bloquearse mañana.", ["Sí, con un aviso de lo que deberá al devolver", "No, primero tiene que devolverla", "Sí, sin aviso"]],
+  ["que-se-guarda", "¿Qué se guarda de cada pago?", "La tabla multas no tiene fecha de pago: con lo que hay no se puede cuadrar la caja.", ["Fecha y monto", "Fecha, monto y forma de pago", "Solo que está pagada, como hoy"]],
+  ["deshacer", "¿Y si se cobra por error?", "Registrar un pago puede desbloquear a alguien.", ["Se confirma antes y no se deshace desde la página", "Se puede deshacer el mismo día", "Lo deshace solo una persona autorizada"]],
+  ["perdonar", "¿Se puede perdonar una multa?", "Si no existe la opción, la gente registrará pagos que no recibió.", ["No por ahora; se decide en otro ticket", "Sí, con un motivo escrito y sin contarla como pago"]],
+  ["quien-ve", "¿Quién puede ver la cuenta de un socio?", "Muestra deudas y qué se llevó cada quien, y la página es la misma para todos.", ["Solo quien atiende", "Quien atiende y el propio socio", "Cualquiera que abra la página"]],
+  ["multas-negativas", "¿Qué hacemos con las multas negativas viejas?", "El ticket #11 sigue abierto: si quedan, restan de la deuda y se cobraría de menos.", ["Esperar a que #11 esté resuelto antes de cobrar", "Mostrarlas aparte y no restarlas", "Restarlas, como hace la app hoy"]],
+];
+const radio = (name, valor, texto) => `<label class="elige"><input type="radio" name="${name}" value="${valor}"><span>${texto}</span></label>`;
+$("#base").innerHTML = Object.entries(PROPUESTAS).map(([k, [t]]) => radio("base", k, `${k}. ${t}`)).join("");
+$("#opiniones").innerHTML = Object.entries(PROPUESTAS).map(([k, [t]]) => `<fieldset><legend>${k}. ${t}</legend><div class="en-linea">${["Me gusta", "Más o menos", "No"].map((o) => radio(`opinion-${k}`, o, o)).join("")}</div></fieldset>`).join("");
+$("#piezas").innerHTML = Object.entries(PIEZAS).map(([k, l]) => `<fieldset data-piezas="${k}"><legend>De ${k}. ${PROPUESTAS[k][0]}</legend>${l.map((t) => `<label class="elige"><input type="checkbox" name="pieza-${k}" value="${t}"><span>${t}</span></label>`).join("")}</fieldset>`).join("");
+$("#preguntas").innerHTML = PREGUNTAS.map(([id, t, porque, ops]) => `<fieldset data-pregunta="${id}"><legend>${t}</legend><p class="chico tenue">${porque}</p>${[...ops, "Aún no lo sé"].map((o) => radio(id, o, o)).join("")}</fieldset>`).join("");
+
+const form = $("#decisiones"), CLAVE = "maqueta-cuenta-socio";
+function armarPrompt() {
+  const f = new FormData(form), base = f.get("base"), notas = f.get("notas").trim();
+  const piezas = "ABC".split("").filter((k) => k !== base).flatMap((k) => f.getAll(`pieza-${k}`));
+  const resp = PREGUNTAS.map(([id, t]) => [t, f.get(id)]), faltan = resp.filter(([, r]) => !r || r === "Aún no lo sé").map(([t]) => t);
+  const lista = (l) => l.map((t) => `- ${t}`).join("\n");
+  return `Construye la pantalla «Cuenta del socio» de Bodega. Junta los tickets #4 (historial de préstamos de un socio) y #6 (pagar una multa y desbloquear al socio), de datos/tickets.md. La usa quien atiende el mostrador, a menudo en una computadora vieja o en el celular.
+
+La maqueta es docs/maquetas/cuenta-socio.html: ábrela para ver el comportamiento. Es una guía, no código para copiar, y sus datos son inventados.
+${!base || faltan.length ? `
+## Antes de programar, pregúntame
+${lista([...(base ? [] : ["¿Cuál es la propuesta base: A, B o C?"]), ...faltan])}
+No las contestes por tu cuenta: cambian el dinero que se cobra, quién queda bloqueado o los datos que se guardan.
+` : ""}
+## Qué construir
+Propuesta base: ${base ? `${base}, ${PROPUESTAS[base][0]}. ${PROPUESTAS[base][1]}` : "SIN ELEGIR."}
+
+Piezas de las otras propuestas:
+${piezas.length ? lista(piezas) : "- Ninguna."}
+
+Opinión de cada propuesta:
+${lista(Object.keys(PROPUESTAS).map((k) => `${k}, ${PROPUESTAS[k][0]}: ${f.get(`opinion-${k}`) ?? "sin opinión"}.`))}
+
+## Decisiones de producto
+${lista(resp.map(([t, r]) => `${t} ${r && r !== "Aún no lo sé" ? r + "." : "PENDIENTE."}`))}
+Si una decisión contradice a la maqueta, manda la decisión. La maqueta supone multas completas y desbloqueo automático por debajo de $50.
+
+## Notas
+${notas || "Ninguna."}
+
+## Contexto real
+- public/index.html: la página actual, un solo archivo con HTML, CSS y JS sin framework ni dependencias. Usa system-ui, títulos en ui-serif/Georgia, fondo #faf9f7, texto #1c1917, líneas #d6d3d1 y texto tenue #78716c.
+- src/servidor.ts: Bun.serve con GET /, GET /salud, GET /api/herramientas, POST /api/prestamos y POST /api/devoluciones. Un ErrorBodega responde 409 con {"error": "…"}. No hay rutas para listar socios, ver un historial ni pagar: hay que crearlas.
+- src/bodega.ts: herramientas(), prestar() y devolver(). Préstamo de 7 días (DIAS_PRESTAMO) y máximo 2 a la vez (MAX_ACTIVOS).
+- src/db.ts, tablas en SQLite:
+  - herramientas (id, nombre, categoria)
+  - socios (id, nombre, bloqueado 0/1)
+  - prestamos (id, herramienta, socio, desde, vence, devuelto; devuelto es NULL mientras la tiene)
+  - multas (id, socio, prestamo, monto, pagada 0/1). No guarda fecha de pago, quién cobró ni abonos.
+  - abrir() solo hace CREATE TABLE IF NOT EXISTS: una columna nueva necesita una migración que conserve los datos de bodega.db.
+- Las fechas son texto AAAA-MM-DD. BODEGA_HOY fija el día en las pruebas. Sin ella el día es UTC (ticket #12).
+
+## Reglas de multas (src/multas.ts)
+- 10 pesos por día de retraso, con tope de 100 por préstamo. A tiempo o antes: 0.
+- La multa se crea al devolver. Una herramienta vencida que sigue fuera todavía no tiene multa: muéstralo como «si la devuelve hoy», nunca como deuda.
+- devolver() bloquea al socio cuando sus multas sin pagar suman 50 o más. Hoy nada lo desbloquea.
+- Puede haber multas negativas guardadas de antes del arreglo #3 (ticket #11). No las corrijas aquí.
+
+## Reglas para cobrar
+- El navegador manda qué se paga y el servidor calcula el monto: nunca confíes en un total que venga de la página.
+- Marcar el pago y desbloquear van en una sola transacción.
+- Repetir la misma petición no cobra ni registra dos veces, y no se puede pagar la multa de otro socio.
+- Si no hay respuesta, la pantalla no dice que falló ni que se pagó: dice que no se sabe, pide no cobrar otra vez y deja reintentar sin riesgo.
+
+## Calidad
+- Vacío: un socio sin préstamos ni multas ve un texto claro, sin tablas vacías ni botones de cobrar.
+- Cientos: con 340 préstamos carga rápido, no los pinta todos de golpe y se puede llegar al más viejo.
+- Error: ningún fallo de red pierde lo que ya se había marcado ni deja un botón muerto.
+- 360 px: sin desplazamiento horizontal, botones de al menos 44 px de alto y nombres largos con acentos completos, sin cortar.
+- Claro y oscuro: sigue prefers-color-scheme. Contraste mínimo de 4.5:1 en texto y 3:1 en bordes de controles. Nada se distingue solo por el color. Ningún texto de menos de 11 px.
+- Teclado: todo se alcanza con Tab, el foco se ve y no se pierde al repintar, y los resultados se anuncian con role="status".
+- Los nombres se escriben con textContent, no con innerHTML.
+
+## Para darlo por hecho
+- Lee CLAUDE.md. Todo cambio en src/multas.ts, y toda lógica de pago o desbloqueo, lleva una prueba que falle sin el cambio.
+- Prueba al menos: pagar y desbloquear, pagar y seguir bloqueado, pagar dos veces, pagar una multa ajena, socio desconocido y socio sin préstamos.
+- bash scripts/check.sh en verde y la skill /verify con la app de verdad. No cambies scripts/check.sh ni tests/aceptacion/: si algo ahí te parece mal, para y dilo.
+`;
+}
+function actualizar() {
+  const base = new FormData(form).get("base");
+  $$("[data-piezas]").forEach((p) => { p.hidden = p.dataset.piezas === base; });
+  $("#nota-piezas").textContent = base ? `Las piezas de ${base} ya vienen en la base.` : "Elige una propuesta base y aquí quedarán solo las piezas de las otras dos.";
+  $("#prompt").value = armarPrompt();
+}
+form.addEventListener("submit", (ev) => ev.preventDefault());
+form.addEventListener("input", (ev) => {
+  if (ev.target.id === "prompt") return;
+  actualizar();
+  try { localStorage.setItem(CLAVE, JSON.stringify([...new FormData(form)])); } catch {}
+});
+try {
+  for (const [n, v] of JSON.parse(localStorage.getItem(CLAVE)) ?? []) {
+    if (n === "notas") $("#notas").value = v;
+    else { const c = $$("input", form).find((x) => x.name === n && x.value === v); if (c) c.checked = true; }
+  }
+} catch {}
+$("[data-exportar]").onclick = async () => {
+  const t = $("#prompt"); let ok = true;
+  try { await navigator.clipboard.writeText(t.value); }
+  catch { t.focus(); t.select(); ok = document.execCommand("copy"); }
+  $("#copiado").textContent = ok ? "Prompt copiado." : "No se pudo copiar. El texto está seleccionado: usa Ctrl+C.";
+};
+
+rotular(); actualizar(); reiniciar();
+</script>
+</body>
+</html>

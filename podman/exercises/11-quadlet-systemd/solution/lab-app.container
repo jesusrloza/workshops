@@ -1,0 +1,17 @@
+[Unit]
+Description=lab · app (ejercicio 06)
+Requires=lab-redis.service
+After=lab-redis.service
+
+[Container]
+ContainerName=lab-app
+Image=localhost/lab-app:1.0
+Network=lab-red.network
+PublishPort=5000:5000
+Environment=REDIS_HOST=lab-redis
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

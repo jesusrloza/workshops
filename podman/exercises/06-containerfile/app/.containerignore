@@ -1,0 +1,6 @@
+# Lo que NO se envía al contexto de build
+__pycache__/
+*.pyc
+.venv/
+Containerfile*
+.containerignore

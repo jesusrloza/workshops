@@ -1,0 +1,9 @@
+Muéstrame tres formas distintas de resolver el ticket #16 («Limitar mensajes por segundo de cada jugador») en este repo, lado a lado en un solo archivo HTML. Para cada una: el código mínimo, pros y contras, y las mismas cifras para comparar (líneas nuevas, facilidad de prueba, memoria por jugador). Termina con tu recomendación y por qué. Mira referencia/limitador.py antes de proponer.
+
+Marcas para revisarlo con un script:
+- cada enfoque va en un elemento con data-enfoque="nombre-corto";
+- dentro de cada enfoque, cada cifra va en un elemento con data-criterio="lineas", data-criterio="pruebas" y data-criterio="memoria" (los mismos tres en todos);
+- el enfoque recomendado lleva además data-recomendado;
+- cuando cites código que ya existe, escribe la ruta y la línea dentro de <code>, así: src/servidor.ts:12.
+
+Guarda el archivo en salida/enfoques.html.

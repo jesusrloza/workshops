@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket #16: plan para limitar mensajes</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --caja: #fffefc; --tinta: #26231f; --suave: #67615a; --linea: #d9d4cc;
+    --acento: #a21caf; --bien: #15703a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --caja: #22201d; --tinta: #ece8e1; --suave: #aaa399; --linea: #454039;
+      --acento: #e879f9; --bien: #6fcf8f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.6 system-ui, sans-serif; overflow-wrap: break-word; }
+  main { max-width: 800px; margin: 0 auto; padding: 56px 20px 96px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 72px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(32px, 7vw, 44px); }
+  h2 { font-size: 30px; }
+  h3 { font-size: 24px; }
+  p, ul, ol { margin: 0; max-width: 70ch; }
+  ul, ol { padding-left: 1.4em; display: grid; gap: 10px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  strong { font-weight: 650; }
+  code { font: .88em/1.5 var(--mono); overflow-wrap: anywhere; }
+  .etiqueta, th { font: 600 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+  .nota { font-size: 14px; line-height: 1.5; color: var(--suave); }
+
+  section, .hito { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .hitos { gap: 28px; }
+  .hito { padding: 24px 20px; background: var(--caja); border: 1.5px solid var(--linea); border-radius: 14px; }
+  .hito header { display: grid; gap: 6px; }
+  .verifica { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; border: 1.5px solid var(--bien); border-radius: 10px; }
+  .verifica .etiqueta { color: var(--bien); }
+  @media (min-width: 700px) { .hito { padding: 32px; } }
+
+  pre { margin: 0; padding: 14px; border: 1.5px solid var(--linea); border-radius: 10px; background: var(--fondo);
+    font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+  pre.cambio { display: grid; grid-template-columns: minmax(0, 1fr); }
+  pre span { display: block; padding-left: 2ch; }
+  pre span::before { display: inline-block; width: 2ch; margin-left: -2ch; content: " "; }
+  pre .mas { font-weight: 600; }
+  pre .mas::before { content: "+"; }
+  pre .menos { color: var(--suave); }
+  pre .menos::before { content: "−"; }
+
+  .flujo { display: grid; gap: 32px; align-items: start; }
+  @media (min-width: 700px) { .flujo { grid-template-columns: 340px minmax(0, 1fr); } }
+  svg { display: block; width: 100%; max-width: 400px; height: auto; }
+  svg rect { fill: var(--caja); stroke: var(--linea); stroke-width: 1.5; }
+  svg .clave { stroke: var(--acento); }
+  svg .via { fill: none; stroke: var(--suave); stroke-width: 1.5; }
+  svg .espera { stroke-dasharray: 4 4; }
+  svg .punta { fill: var(--suave); }
+  svg text { fill: var(--tinta); font: 600 14px system-ui, sans-serif; }
+  svg .sub { fill: var(--suave); font: 13px var(--mono); }
+  svg .lado { font-size: 13px; }
+  svg .menor { fill: var(--suave); font-weight: 400; font-size: 13px; }
+  @media (max-width: 350px) { main { padding-inline: 12px; } }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; }
+  th, td { padding: 14px 16px 14px 0; vertical-align: top; border-bottom: 1.5px solid var(--linea); }
+  td { width: 34%; font-size: 15px; }
+  td:first-child { width: 32%; font-weight: 650; }
+  @media (max-width: 699px) {
+    table, tbody, tr, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { padding: 20px 0; border-top: 1.5px solid var(--linea); display: grid; gap: 12px; }
+    td, td:first-child { width: auto; padding: 0; border: 0; font-size: 16px; }
+    td[data-col]::before { content: attr(data-col); display: block; font: 600 12px/1.8 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<section>
+  <p class="etiqueta">Ticket #16 · plan de implementación</p>
+  <h1>Limitar los mensajes de cada jugador</h1>
+  <p>Hoy el servidor atiende todos los mensajes que recibe (<code>src/servidor.ts:32</code>). Con este plan, cada conexión tendrá una <strong>cubeta de fichas</strong>: cada mensaje gasta una y, si no quedan, se descarta. Quien insiste demasiado queda desconectado.</p>
+  <ul>
+    <li><strong>Ráfaga:</strong> 10 mensajes seguidos como máximo.</li>
+    <li><strong>Ritmo:</strong> se reponen 30 fichas por segundo.</li>
+    <li><strong>Expulsión:</strong> tras 50 descartes seguidos, con el código 1008.</li>
+  </ul>
+  <p>Son los números de <code>referencia/limitador.py:9</code>. El trabajo va en cuatro hitos, y cada uno puede ser un commit o un PR aparte.</p>
+  <p class="nota">El código de este plan está revisado contra el repo, pero no se ha ejecutado. Las líneas citadas son las de <code>main</code> en el commit 23e5356; se moverán a medida que edites.</p>
+</section>
+
+<section>
+  <h2>Antes de empezar</h2>
+  <ul>
+    <li><strong>Pregunta quién lleva el limitador.</strong> Las notas lo dan por hecho al 30 % (<code>datos/semana.md:4</code>), pero no está en <code>main</code> ni en la rama <code>podio</code>. Si existe, compáralo con el hito 1.</li>
+    <li><strong>El límite queda siempre activo.</strong> El flag <code>limite_mensajes</code> está en <code>false</code> (<code>config/flags.json:8</code>), pero ningún código lee ese archivo. Este plan no añade esa lectura. Si la quieres, decídelo antes del hito 3.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>El camino de un mensaje</h2>
+  <p>El mensaje no mueve a nadie al llegar. Solo cambia la dirección guardada, y <code>avanzar()</code> la usa en el siguiente tick. El límite va justo antes de interpretar el mensaje.</p>
+  <div class="flujo">
+    <svg viewBox="0 0 340 480" role="img" aria-labelledby="flujo-titulo">
+      <title id="flujo-titulo">Tecla, envío, cubeta, dirección guardada y avanzar. Si no queda ficha, el mensaje se descarta; con 50 descartes seguidos se cierra la conexión.</title>
+      <defs>
+        <marker id="punta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="punta" d="M0 0l8 4-8 4z"/></marker>
+      </defs>
+
+      <text class="sub" x="8" y="16">NAVEGADOR</text>
+      <rect x="8" y="26" width="200" height="56" rx="10"/>
+      <text x="22" y="50">1 · Pulsas o sueltas</text>
+      <text class="sub" x="22" y="69">keydown, keyup</text>
+      <path class="via" d="M108 82v23" marker-end="url(#punta)"/>
+
+      <rect x="8" y="106" width="200" height="56" rx="10"/>
+      <text x="22" y="130">2 · Envía la dirección</text>
+      <text class="sub" x="22" y="149">ws.send()</text>
+      <path class="via" d="M108 162v51" marker-end="url(#punta)"/>
+      <text class="sub" x="124" y="192">SERVIDOR, AL LLEGAR</text>
+
+      <rect class="clave" x="8" y="214" width="200" height="56" rx="10"/>
+      <text x="22" y="238">3 · ¿Queda una ficha?</text>
+      <text class="sub" x="22" y="257">cubeta.permitir()</text>
+      <path class="via" d="M208 242h27" marker-end="url(#punta)"/>
+      <text class="menor" x="221" y="232" text-anchor="middle">no</text>
+      <rect x="236" y="204" width="98" height="76" rx="10"/>
+      <text class="lado" x="285" y="228" text-anchor="middle">Se descarta</text>
+      <text class="menor" x="285" y="248" text-anchor="middle">50 seguidos:</text>
+      <text class="menor" x="285" y="265" text-anchor="middle">cierra, 1008</text>
+      <path class="via" d="M108 270v35" marker-end="url(#punta)"/>
+      <text class="menor" x="124" y="293">sí</text>
+
+      <rect x="8" y="306" width="200" height="56" rx="10"/>
+      <text x="22" y="330">4 · Guarda la dirección</text>
+      <text class="sub" x="22" y="349">dirigir()</text>
+      <path class="via espera" d="M108 362v51" marker-end="url(#punta)"/>
+      <text class="sub" x="124" y="392">SERVIDOR, CADA 50 MS</text>
+
+      <rect x="8" y="414" width="200" height="56" rx="10"/>
+      <text x="22" y="438">5 · Mueve a todos</text>
+      <text class="sub" x="22" y="457">avanzar()</text>
+    </svg>
+    <ol>
+      <li>El navegador avisa de cada tecla, también de las que se repiten solas al mantenerla (<code>public/index.html:59</code>). El hito 2 quita esas repeticiones.</li>
+      <li>Envía <code>{ x, y }</code> si la conexión está abierta (<code>public/index.html:61</code>).</li>
+      <li><strong>Lo nuevo.</strong> Al entrar en <code>message</code> (<code>src/servidor.ts:32</code>) se pide una ficha. Sin ficha no se llega a <code>JSON.parse</code>. Si se cierra la conexión, el jugador sale de la partida por el camino que ya existe (<code>src/servidor.ts:41</code>).</li>
+      <li>Se interpreta el mensaje (<code>src/servidor.ts:34</code>) y se guarda la dirección en el jugador (<code>src/motor.ts:58</code>).</li>
+      <li>El tick llama a <code>avanzar()</code> (<code>src/servidor.ts:47</code>), que mueve a cada jugador según su dirección (<code>src/motor.ts:64</code>).</li>
+    </ol>
+  </div>
+</section>
+
+<section class="hitos">
+  <h2>Los cuatro hitos</h2>
+  <p>El 1 y el 2 son independientes. El 3 necesita los dos: si el servidor empieza a descartar mientras el cliente aún envía repeticiones, puede perderse el aviso de soltar la tecla y la luciérnaga sigue andando sola.</p>
+
+  <article class="hito" data-hito="1">
+    <header>
+      <p class="etiqueta">Hito 1 · módulo nuevo</p>
+      <h3>La cubeta, con sus pruebas</h3>
+    </header>
+    <p>Es la clase de <code>referencia/limitador.py:14</code> pasada a TypeScript. La hora entra como argumento, en segundos, para probarla sin esperas. Nadie la usa todavía, así que el juego no cambia.</p>
+    <p class="etiqueta">Nuevo: src/limitador.ts</p>
+<pre>// Cubeta de fichas por conexión: ver referencia/limitador.py
+const CAPACIDAD = 10; // ráfaga máxima
+const RITMO = 30; // fichas por segundo
+export const EXCESOS_MAX = 50; // descartes seguidos antes de expulsar
+
+export class Cubeta {
+  fichas = CAPACIDAD; // empieza llena
+  ultimo = 0;
+  excesos = 0;
+
+  permitir(t = performance.now() / 1000): boolean {
+    this.fichas = Math.min(CAPACIDAD, this.fichas + (t - this.ultimo) * RITMO);
+    this.ultimo = t;
+    if (this.fichas &lt; 1) {
+      this.excesos++;
+      return false;
+    }
+    this.fichas--;
+    this.excesos = 0;
+    return true;
+  }
+}</pre>
+    <p class="etiqueta">Nuevo: tests/limitador.test.ts</p>
+<pre>import { expect, test } from "bun:test";
+import { Cubeta, EXCESOS_MAX } from "../src/limitador";
+
+test("la cubeta corta la ráfaga y se rellena", () =&gt; {
+  const c = new Cubeta();
+  for (let i = 0; i &lt; 10; i++) expect(c.permitir(100)).toBe(true);
+  expect(c.permitir(100)).toBe(false);
+  expect(c.permitir(100.1)).toBe(true);
+});
+
+test("un mensaje aceptado pone los excesos a cero", () =&gt; {
+  const c = new Cubeta();
+  for (let i = 0; i &lt; 10 + EXCESOS_MAX; i++) c.permitir(100);
+  expect(c.excesos).toBe(EXCESOS_MAX);
+  c.permitir(101);
+  expect(c.excesos).toBe(0);
+});</pre>
+    <div class="verifica" data-verifica>
+      <p class="etiqueta">Está hecho cuando</p>
+<pre>bun test tests/limitador.test.ts</pre>
+      <p>Pasan las 2 pruebas.</p>
+    </div>
+  </article>
+
+  <article class="hito" data-hito="2">
+    <header>
+      <p class="etiqueta">Hito 2 · cliente</p>
+      <h3>No enviar las repeticiones del teclado</h3>
+    </header>
+    <p>Una línea al principio del manejador de teclas, <code>public/index.html:59</code>. Mantener una tecla pasa de enviar decenas de mensajes a enviar dos: uno al pulsar y otro al soltar.</p>
+<pre class="cambio">
+<span>addEventListener(tipo, (e) =&gt; {</span>
+<span class="mas">  if (e.repeat) return;</span>
+<span>  tipo === "keydown" ? teclas.add(e.key) : teclas.delete(e.key);</span>
+</pre>
+    <div class="verifica" data-verifica>
+      <p class="etiqueta">Está hecho cuando</p>
+<pre>bun run start</pre>
+      <p>Abre <code>http://localhost:4321</code> con las herramientas del navegador en Red → WS → Mensajes, y recarga. Mantén → tres segundos y suelta. Deben salir <strong>exactamente 2 mensajes</strong>, y la luciérnaga anda y se para como antes.</p>
+    </div>
+  </article>
+
+  <article class="hito" data-hito="3">
+    <header>
+      <p class="etiqueta">Hito 3 · servidor</p>
+      <h3>Descartar lo que pasa del límite</h3>
+    </header>
+    <p>Cada conexión recibe su cubeta al entrar. Aún no se expulsa a nadie. Cambian el import (<code>src/servidor.ts:3</code>), el tipo de los datos (<code>src/servidor.ts:10</code>), su valor inicial (<code>src/servidor.ts:16</code>) y <code>message</code> (<code>src/servidor.ts:32</code>).</p>
+<pre class="cambio">
+<span class="mas">import { Cubeta } from "./limitador";</span>
+</pre>
+<pre class="cambio">
+<span class="menos">Bun.serve&lt;{ id: string; nombre: string }&gt;({</span>
+<span class="mas">Bun.serve&lt;{ id: string; nombre: string; cubeta: Cubeta }&gt;({</span>
+</pre>
+<pre class="cambio">
+<span class="menos">return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre } })</span>
+<span class="mas">return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre, cubeta: new Cubeta() } })</span>
+</pre>
+<pre class="cambio">
+<span>message(ws, msg) {</span>
+<span class="mas">  if (!ws.data.cubeta.permitir()) return;</span>
+<span>  try {</span>
+</pre>
+    <p>La prueba arranca el servidor de verdad en un puerto libre. Es la primera que tiene (<code>datos/tickets.md:13</code>, ticket #23).</p>
+    <p class="etiqueta">Nuevo: tests/servidor.test.ts</p>
+<pre>import { afterAll, beforeAll, expect, test } from "bun:test";
+
+let proceso: Bun.Subprocess&lt;"ignore", "pipe", "inherit"&gt;;
+let host = "";
+
+beforeAll(async () =&gt; {
+  proceso = Bun.spawn([process.execPath, "src/servidor.ts"], {
+    cwd: `${import.meta.dir}/..`,
+    env: { ...process.env, PUERTO: "0" }, // 0: un puerto libre
+    stdin: "ignore", stdout: "pipe", stderr: "inherit",
+  });
+  const { value } = await proceso.stdout.getReader().read();
+  host = new TextDecoder().decode(value).match(/localhost:\d+/)![0];
+});
+afterAll(() =&gt; proceso.kill());
+
+async function entrar(nombre: string) {
+  const ws = new WebSocket(`ws://${host}/ws?nombre=${nombre}`);
+  await new Promise((r) =&gt; (ws.onopen = r));
+  return ws;
+}
+
+// Espera a que se procese lo enviado y devuelve los jugadores del siguiente tick.
+async function jugadores(ws: WebSocket): Promise&lt;any[]&gt; {
+  await Bun.sleep(200);
+  return new Promise((r) =&gt; (ws.onmessage = (e) =&gt; r(JSON.parse(String(e.data)).jugadores)));
+}
+
+test("sin fichas, el mensaje no cambia la dirección", async () =&gt; {
+  const ws = await entrar("Ana");
+  for (let i = 0; i &lt; 40; i++) ws.send('{"x":1,"y":0}');
+  ws.send('{"x":-1,"y":0}'); // llega sin fichas: se descarta
+  const ana = (await jugadores(ws)).find((j) =&gt; j.nombre === "Ana");
+  expect(ana.dir.x).toBe(1);
+  ws.close();
+});</pre>
+    <div class="verifica" data-verifica>
+      <p class="etiqueta">Está hecho cuando</p>
+<pre>bun test tests/servidor.test.ts</pre>
+      <p>Pasa la prueba. Comprueba también que sirve: si comentas la línea nueva de <code>message</code>, debe fallar con <code>-1</code> en lugar de <code>1</code>.</p>
+    </div>
+  </article>
+
+  <article class="hito" data-hito="4">
+    <header>
+      <p class="etiqueta">Hito 4 · servidor</p>
+      <h3>Expulsar a quien insiste</h3>
+    </header>
+    <p>La línea del hito 3 se amplía para cerrar la conexión al llegar a 50 descartes seguidos. No hay que borrar al jugador a mano: <code>close</code> ya lo hace (<code>src/servidor.ts:40</code>).</p>
+<pre class="cambio">
+<span class="menos">import { Cubeta } from "./limitador";</span>
+<span class="mas">import { Cubeta, EXCESOS_MAX } from "./limitador";</span>
+</pre>
+<pre class="cambio">
+<span>message(ws, msg) {</span>
+<span class="menos">  if (!ws.data.cubeta.permitir()) return;</span>
+<span class="mas">  const { cubeta } = ws.data;</span>
+<span class="mas">  if (!cubeta.permitir()) {</span>
+<span class="mas">    if (cubeta.excesos &gt;= EXCESOS_MAX) ws.close(1008, "Demasiados mensajes");</span>
+<span class="mas">    return;</span>
+<span class="mas">  }</span>
+<span>  try {</span>
+</pre>
+    <p class="etiqueta">Al final de tests/servidor.test.ts</p>
+<pre>test("quien inunda sale con 1008 y los demás siguen", async () =&gt; {
+  const bea = await entrar("Bea");
+  const abusa = await entrar("Abusa");
+  const cierre = new Promise&lt;CloseEvent&gt;((r) =&gt; (abusa.onclose = r));
+  for (let i = 0; i &lt; 500; i++) abusa.send('{"x":1,"y":0}');
+  expect((await cierre).code).toBe(1008);
+  const nombres = (await jugadores(bea)).map((j) =&gt; j.nombre);
+  expect(nombres).toContain("Bea");
+  expect(nombres).not.toContain("Abusa");
+  bea.close();
+});</pre>
+    <div class="verifica" data-verifica>
+      <p class="etiqueta">Está hecho cuando</p>
+<pre>bun test</pre>
+      <p>Pasan las 9 pruebas: las 5 del motor, 2 de la cubeta y 2 del servidor. Después juega un minuto con dos pestañas, cambiando de dirección lo más rápido que puedas: nadie debe salir expulsado.</p>
+    </div>
+  </article>
+</section>
+
+<section>
+  <h2>Riesgos</h2>
+  <table role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader">Riesgo</th><th role="columnheader">Cómo se nota</th><th role="columnheader">Qué hacer</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row" data-riesgo>
+        <td role="cell">Se pierde el aviso de soltar una tecla</td>
+        <td role="cell" data-col="Cómo se nota">Tras un corte de red llegan juntos más de 10 mensajes y se descartan los últimos. La luciérnaga anda sola hasta la siguiente tecla.</td>
+        <td role="cell" data-col="Qué hacer">El hito 2 lo hace raro. Si se ve en clase, sube <code>CAPACIDAD</code>.</td>
+      </tr>
+      <tr role="row" data-riesgo>
+        <td role="cell">Tecla pulsada antes de conectar</td>
+        <td role="cell" data-col="Cómo se nota">Hoy lo arregla la siguiente repetición. Tras el hito 2, no se mueve hasta que se pulse o suelte otra tecla.</td>
+        <td role="cell" data-col="Qué hacer">Aceptarlo. Si molesta, enviar <code>dir()</code> al abrirse la conexión.</td>
+      </tr>
+      <tr role="row" data-riesgo>
+        <td role="cell">Un abuso moderado no se expulsa</td>
+        <td role="cell" data-col="Cómo se nota">Cada mensaje aceptado pone los excesos a cero. A ritmo constante, solo se expulsa desde unos 1.500 mensajes por segundo.</td>
+        <td role="cell" data-col="Qué hacer">Empezar con 50: lo que sobra ya se descarta. Con 10 bastarían unos 330 por segundo, pero 20 mensajes de golpe tras un corte de red expulsarían a alguien inocente.</td>
+      </tr>
+      <tr role="row" data-riesgo>
+        <td role="cell">El límite es por conexión</td>
+        <td role="cell" data-col="Cómo se nota">Quien abre varias pestañas, o vuelve a entrar tras la expulsión, recibe una cubeta llena (<code>src/servidor.ts:16</code>).</td>
+        <td role="cell" data-col="Qué hacer">Dejarlo fuera del #16. Limitar por IP castigaría a una clase entera que comparte red.</td>
+      </tr>
+      <tr role="row" data-riesgo>
+        <td role="cell">El expulsado no sabe qué pasó</td>
+        <td role="cell" data-col="Cómo se nota">El prado se queda quieto y sin aviso: el cliente solo escucha mensajes (<code>public/index.html:30</code>).</td>
+        <td role="cell" data-col="Qué hacer">Recargar la página. El aviso encaja en el ticket #18, de reconexión.</td>
+      </tr>
+      <tr role="row" data-riesgo>
+        <td role="cell">Pocos mensajes, pero enormes</td>
+        <td role="cell" data-col="Cómo se nota">La cubeta cuenta mensajes, no bytes. Un texto muy largo gasta una sola ficha y se interpreta entero.</td>
+        <td role="cell" data-col="Qué hacer">Proponer aparte <code>maxPayloadLength: 64</code> en <code>src/servidor.ts:26</code>. El cliente envía 15 bytes como mucho.</td>
+      </tr>
+      <tr role="row" data-riesgo>
+        <td role="cell">La prueba del hito 3 falla a veces</td>
+        <td role="cell" data-col="Cómo se nota">En una máquina muy cargada, los 41 mensajes tardan más de 33 ms, se repone una ficha y el último se acepta.</td>
+        <td role="cell" data-col="Qué hacer">Repetirla. Si ocurre a menudo, dejar esa regla solo en la prueba de la cubeta.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Lo que no arregla</h2>
+  <p>Las caídas del incidente siguen siendo posibles: si <code>avanzar()</code> lanza un error, el proceso termina (<code>src/servidor.ts:2</code>). Eso es el ticket #26 y va aparte.</p>
+  <p><strong>Para volver atrás,</strong> revierte los hitos 4 y 3, en ese orden. El 1 y el 2 pueden quedarse: no descartan nada en el servidor.</p>
+</section>
+
+</main>
+</body>
+</html>

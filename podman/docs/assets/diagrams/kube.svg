@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-labelledby="t-kube" class="diagram"><title id="t-kube">Podman y Kubernetes: kube generate convierte un pod en YAML; kube play y kubectl lo ejecutan</title><style>
+.d-bg{fill:var(--dg-bg,#f8fafc)}
+.d-box{fill:var(--dg-box,#ffffff);stroke:var(--dg-line,#94a3b8);stroke-width:1.5}
+.d-p{fill:var(--dg-p-fill,#ede9fe);stroke:var(--dg-p,#7c3aed);stroke-width:1.5}
+.d-t{fill:var(--dg-t-fill,#ccfbf1);stroke:var(--dg-t,#0d9488);stroke-width:1.5}
+.d-a{fill:var(--dg-a-fill,#fef3c7);stroke:var(--dg-a,#d97706);stroke-width:1.5}
+.d-r{fill:var(--dg-r-fill,#fee2e2);stroke:var(--dg-r,#dc2626);stroke-width:1.5}
+.d-zone{fill:none;stroke:var(--dg-line,#94a3b8);stroke-width:1.5;stroke-dasharray:6 4}
+.d-zp{fill:none;stroke:var(--dg-p,#7c3aed);stroke-width:2;stroke-dasharray:7 4}
+.d-txt{fill:var(--dg-text,#0f172a);font:600 14px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-sm{fill:var(--dg-text,#0f172a);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-mono{fill:var(--dg-text,#0f172a);font:500 12px ui-monospace,'JetBrains Mono',Menlo,monospace}
+.d-mut{fill:var(--dg-muted,#64748b);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-ttl{fill:var(--dg-muted,#64748b);font:700 11px 'Atkinson Hyperlegible Next',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.d-arr{stroke:var(--dg-arrow,#475569);stroke-width:1.8;fill:none}
+.d-arrp{stroke:var(--dg-p,#7c3aed);stroke-width:2;fill:none}
+.d-head{fill:var(--dg-arrow,#475569)}
+.d-headp{fill:var(--dg-p,#7c3aed)}
+.d-arrok{stroke:var(--dg-ok,#15803d);stroke-width:2;fill:none}
+.d-arrno{stroke:var(--dg-r,#dc2626);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.d-headok{fill:var(--dg-ok,#15803d)}
+.d-headno{fill:var(--dg-r,#dc2626)}
+.d-ico{fill:none;stroke:var(--dg-text,#0f172a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.d-ico-ok{stroke:var(--dg-ok,#15803d)}
+.d-ico-no{stroke:var(--dg-r,#dc2626)}
+</style><defs><marker id="hn-kube" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="tn-kube" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="hp-kube" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="tp-kube" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="hok-kube" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="tok-kube" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="hno-kube" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker><marker id="tno-kube" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker></defs><rect width="760" height="240" rx="14" class="d-bg"/><rect x="20" y="70" width="170" height="90" rx="10" class="d-t"/><text x="105.0" y="105.0" class="d-txt" text-anchor="middle">Pod en Podman</text><text x="105.0" y="123.0" class="d-mono" text-anchor="middle">lab-pod</text><text x="105.0" y="139.0" class="d-mut" text-anchor="middle">(creado con comandos)</text><rect x="300" y="70" width="160" height="90" rx="10" class="d-a"/><text x="380.0" y="105.0" class="d-txt" text-anchor="middle">lab-pod.yaml</text><text x="380.0" y="123.0" class="d-mono" text-anchor="middle">kind: Pod</text><text x="380.0" y="139.0" class="d-mut" text-anchor="middle">ConfigMap · PVC</text><rect x="570" y="70" width="170" height="90" rx="10" class="d-p"/><text x="655.0" y="112.0" class="d-txt" text-anchor="middle">Kubernetes</text><text x="655.0" y="130.0" class="d-mut" text-anchor="middle">kind · k3s · OpenShift</text><line x1="194" y1="100" x2="296" y2="100" class="d-arr" marker-end="url(#hn-kube)"/><text x="245.0" y="90" class="d-mono" text-anchor="middle">kube generate</text><line x1="296" y1="135" x2="194" y2="135" class="d-arr" marker-end="url(#hn-kube)"/><text x="245.0" y="156" class="d-mono" text-anchor="middle">kube play</text><line x1="464" y1="115" x2="566" y2="115" class="d-arr" marker-end="url(#hn-kube)"/><text x="515.0" y="105" class="d-mono" text-anchor="middle">kubectl apply</text><text x="380" y="210" class="d-mut" text-anchor="middle">Mismo archivo en tu laptop (podman kube play) y en producción (kubectl apply -f).</text></svg>

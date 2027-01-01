@@ -1,0 +1,13 @@
+# Excepciones justificadas para localhost/sc-app:mala (formato YAML de Trivy).
+# Cada una dice QUÉ se ignora (id + purls), POR QUÉ (statement) y HASTA CUÁNDO (expired_at).
+vulnerabilities:
+  - id: CVE-2024-6345
+    purls:
+      - pkg:pypi/setuptools@65.5.1
+    statement: "setuptools solo se usa en el build para instalar dependencias; la app no lo importa. Se quita de la imagen final con multi-stage (módulo 04)."
+    expired_at: 2027-03-31
+  - id: CVE-2025-47273
+    purls:
+      - pkg:pypi/setuptools@65.5.1
+    statement: "Mismo caso: PackageIndex solo se usa al instalar paquetes en el build, nunca en ejecución. Se quita en el módulo 04."
+    expired_at: 2027-03-31

@@ -1,0 +1,41 @@
+# Archivos que crean los alumnos al hacer los talleres
+podman/exercises/04-puertos-web/site/404.html
+podman/exercises/10-compose/.env
+podman/exercises/12-reto-final/Containerfile
+podman/exercises/12-reto-final/lab-final.yaml
+podman/exercises/06-containerfile/app/.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Respuestas que escriben los alumnos en Redes Linux
+redes-linux/exercises/*/respuestas.txt
+# Averías ya practicadas en el ejercicio 14
+redes-linux/exercises/14-diagnostico/.averias
+
+# Ajustes de Claude solo para esta máquina
+CLAUDE.local.md
+
+# Configuración local de Obsidian (el vault se edita con él)
+.obsidian/
+seguridad-redes/exercises/*/hallazgos.txt
+seguridad-redes/exercises/02-firewall-host/srv.nft
+
+# Lo que exportan los alumnos en n8n
+n8n/exercises/*/*-exportado.json
+n8n-lab-datos.tar
+
+# Proyectos que crean los alumnos en Rust
+rust/lab/
+.claude/worktrees/
+
+# Maquetas locales para decidir diseño (no se publican)
+docs/mockups/
+
+# Lo que genera Seguridad de contenedores (imágenes exportadas y reportes)
+seguridad-contenedores/trabajo/
+seguridad-contenedores/evidencias/
+ingenieria-agentes/lab/
+html-agentes/lab/
+fabrica/lab/

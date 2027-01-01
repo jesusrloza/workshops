@@ -1,0 +1,10 @@
+# Ejercicio 01 · Tu máquina en la red
+# Escribe cada valor después del "=". Lo que va tras "#" es un comentario.
+
+interfaz =        # la interfaz por la que sale tu tráfico hacia internet (paso 3)
+ip =              # tu IPv4 en esa interfaz, SIN el /prefijo (paso 2)
+prefijo =         # el prefijo de esa IPv4, solo el número: p. ej. 24 (paso 2)
+gateway =         # la IP de tu puerta de enlace (paso 3)
+mac_gateway =     # la MAC de tu puerta de enlace (paso 5)
+dns =             # la IP de un servidor DNS que usa tu máquina (paso 7)
+puerto_local =    # un puerto TCP que escucha SOLO para tu máquina: 127.x o [::1] (paso 6)

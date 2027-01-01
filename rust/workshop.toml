@@ -1,0 +1,159 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "rust"
+name = "Fundamentos de Rust"
+icon = "anvil"   # ícono de Lucide: los disponibles están en _shared/lucide.json
+summary = "Rust de lo básico a lo avanzado: instalación, Cargo, el sistema de tipos, ownership, errores, traits y una migración real de Python a Rust"
+level = "Intermedio (ya programas en TS, Python u otro lenguaje)"
+duration = "~10–12 h"
+status = "disponible"
+
+[home]
+eyebrow = "Laboratorio práctico · Rust"
+title_html = "Escribe Rust. <em>Deja que el compilador trabaje para ti.</em>"
+lead_html = """Instalas Rust, escribes tu primer binario y recorres el lenguaje de lo básico a lo avanzado: tipos, <em>ownership</em>, errores, traits y pruebas.
+  Si vienes de TypeScript o Python, los avisos 🔁 te muestran el equivalente en lo que ya conoces.
+  El hilo conductor es un script de Python que resume un log de accesos: al final del taller lo reescribes en Rust y mides la diferencia.
+  Cada paso tiene el comando exacto, la salida que deberías ver y un <code>check.sh</code> que verifica tu trabajo."""
+first_check = "exercises/01-instalacion/check.sh"
+
+[docs]
+prompts = []   # prompts de sesiones interactivas en los bloques console, además de "$" (regex)
+
+# Paleta: naranja óxido. El build revisa el contraste; el resultado se ve en docs/diseno.html.
+[theme]
+accent      = ["#b7410e", "#fb923c"]
+accent-soft = ["#fdebe1", "#3a2114"]
+accent-text = ["#9a3412", "#fdba74"]
+code-prompt = ["#fb923c", "#fb923c"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos", "01-instalacion", "02-hola-cargo"]
+
+[[groups]]
+name = "El lenguaje"
+pages = ["03-variables-tipos", "04-funciones", "05-ownership", "06-structs-enums", "07-errores", "08-colecciones", "09-traits", "10-modulos"]
+
+[[groups]]
+name = "La migración"
+pages = ["11-migracion", "12-reto-final"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"01-instalacion" = "download"
+"02-hola-cargo" = "package"
+"03-variables-tipos" = "variable"
+"04-funciones" = "route"
+"05-ownership" = "handshake"
+"06-structs-enums" = "shapes"
+"07-errores" = "triangle-exclamation-point"
+"08-colecciones" = "boxes"
+"09-traits" = "puzzle"
+"10-modulos" = "test-tube"
+"11-migracion" = "arrow-left-right"
+"12-reto-final" = "rocket"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+slow = 'cargo .*\b(build|clippy)\b|rustup'
+# Salidas que muestran un fallo a propósito (cargo fmt --check enseña el diff)
+expected_errors = ['Diff in', 'panicked', 'FAILED', 'caso\(s\) distintos']
+
+# Lo que el alumno escribe en su editor se copia de la solución
+[test.before_step."02-hola-cargo"]
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/02-hola-cargo/solution/paso4.rs src/main.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/02-hola-cargo/solution/paso5.rs src/main.rs"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/02-hola-cargo/solution/paso6.rs src/main.rs"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/02-hola-cargo/solution/paso7.rs src/main.rs"
+"Paso 8" = "cp $LAB_WORKSHOP/exercises/02-hola-cargo/solution/main.rs src/main.rs"
+
+[test.before_step."03-variables-tipos"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/paso2.rs src/main.rs"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/paso3.rs src/main.rs"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/paso4.rs src/main.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/paso5.rs src/main.rs"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/paso6.rs src/main.rs"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/paso7.rs src/main.rs"
+"Paso 8" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/paso8.rs src/main.rs"
+"Paso 9" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/paso9.rs src/main.rs"
+"Paso 10" = "cp $LAB_WORKSHOP/exercises/03-variables-tipos/solution/main.rs src/main.rs"
+
+[test.before_step."04-funciones"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/paso2.rs src/main.rs"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/paso3.rs src/main.rs"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/paso4.rs src/main.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/paso5.rs src/main.rs"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/paso6.rs src/main.rs"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/paso7.rs src/main.rs"
+"Paso 8" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/paso8.rs src/main.rs"
+"Paso 9" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/paso9.rs src/main.rs"
+"Paso 10" = "cp $LAB_WORKSHOP/exercises/04-funciones/solution/main.rs src/main.rs"
+
+[test.before_step."05-ownership"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso2.rs src/main.rs"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso3.rs src/main.rs"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso4.rs src/main.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso5.rs src/main.rs"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso6.rs src/main.rs"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso7.rs src/main.rs"
+"Paso 8" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso8.rs src/main.rs"
+"Paso 9" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso9.rs src/main.rs"
+"Paso 10" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/paso10.rs src/main.rs"
+"Paso 11" = "cp $LAB_WORKSHOP/exercises/05-ownership/solution/main.rs src/main.rs"
+
+[test.before_step."06-structs-enums"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/06-structs-enums/solution/paso2.rs src/main.rs"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/06-structs-enums/solution/paso3.rs src/main.rs"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/06-structs-enums/solution/paso4.rs src/main.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/06-structs-enums/solution/paso5.rs src/main.rs"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/06-structs-enums/solution/paso6.rs src/main.rs"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/06-structs-enums/solution/main.rs src/main.rs"
+
+[test.before_step."07-errores"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/07-errores/solution/paso2.rs src/main.rs"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/07-errores/solution/paso3.rs src/main.rs"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/07-errores/solution/paso4.rs src/main.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/07-errores/solution/paso5.rs src/main.rs"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/07-errores/solution/paso6.rs src/main.rs"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/07-errores/solution/main.rs src/main.rs"
+
+[test.before_step."08-colecciones"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/08-colecciones/solution/paso2.rs src/main.rs"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/08-colecciones/solution/paso3.rs src/main.rs"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/08-colecciones/solution/paso4.rs src/main.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/08-colecciones/solution/paso5.rs src/main.rs"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/08-colecciones/solution/paso6.rs src/main.rs"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/08-colecciones/solution/main.rs src/main.rs"
+
+[test.before_step."09-traits"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/09-traits/solution/paso2.rs src/main.rs"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/09-traits/solution/paso3.rs src/main.rs"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/09-traits/solution/paso4.rs src/main.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/09-traits/solution/paso5.rs src/main.rs"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/09-traits/solution/paso6.rs src/main.rs"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/09-traits/solution/paso7.rs src/main.rs"
+"Paso 8" = "cp $LAB_WORKSHOP/exercises/09-traits/solution/main.rs src/main.rs"
+
+[test.before_step."10-modulos"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/10-modulos/solution/paso2/src/*.rs src/"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/10-modulos/solution/paso3/src/*.rs src/"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/10-modulos/solution/paso4/src/*.rs src/"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/10-modulos/solution/paso5/src/*.rs src/"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/10-modulos/solution/paso6/src/*.rs src/"
+"Paso 7" = "cp $LAB_WORKSHOP/exercises/10-modulos/solution/src/*.rs src/"
+
+[test.before_step."11-migracion"]
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/11-migracion/solution/paso4/src/*.rs lab/logstats/src/"
+"Paso 6" = "cp $LAB_WORKSHOP/exercises/11-migracion/solution/src/*.rs lab/logstats/src/"
+
+[test.before_step."12-reto-final"]
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/12-reto-final/solution/logstats.py lab/logstats.py"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/12-reto-final/solution/paso4/lib.rs lab/logstats/src/lib.rs"
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/12-reto-final/solution/src/*.rs src/"

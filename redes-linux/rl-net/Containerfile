@@ -1,0 +1,17 @@
+# Imagen de los "equipos" del taller de Redes Linux: un Alpine con herramientas de red.
+# Se construye una vez (ejercicio 00b) y después todo el taller funciona offline.
+#   podman build -t localhost/rl-net:1 rl-net/
+FROM docker.io/library/alpine:3.22
+
+RUN apk add --no-cache \
+      iproute2 iproute2-ss iputils iputils-tracepath traceroute mtr \
+      nftables conntrack-tools ethtool bridge-utils \
+      tcpdump tshark \
+      bind-tools curl socat netcat-openbsd openssl \
+      dnsmasq frr iperf3 \
+      busybox-extras bash less nano
+
+# Prompt "equipo:carpeta#" para que se vea siempre en qué equipo estás
+ENV PS1='\h:\w\$ '
+# PID 1: duerme, pero termina en cuanto recibe SIGTERM (podman stop/rm no espera 10 s)
+CMD ["sh", "-c", "trap 'exit 0' TERM INT; sleep infinity & wait"]

@@ -1,0 +1,10 @@
+# Quadlet .kube: systemd ejecuta 'podman kube play' con este YAML.
+[Unit]
+Description=lab · stack Kubernetes YAML (app + redis) gestionado por systemd
+
+[Kube]
+# Ruta absoluta o relativa a este archivo. La ajusta el README (paso 7).
+Yaml=%h/.config/containers/systemd/lab-kube.yaml
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · Estado semana 50 (7–12 dic 2026)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --texto: #1c1917; --suave: #57534e; --borde: #d6d3d1; --caja: #ffffff;
+    --acento: #a21caf; --bien: #15803d; --fallo: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --texto: #f5f5f4; --suave: #a8a29e; --borde: #44403c; --caja: #231f1d;
+      --acento: #e879f9; --bien: #4ade80; --fallo: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--texto);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 70ch; margin: 0 auto; padding: 4rem 1.5rem 5rem; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2rem; margin: .25rem 0 .5rem; }
+  h2 { font-size: 1.35rem; margin: 3.5rem 0 1rem; }
+  p { margin: 0 0 1rem; }
+  .etiqueta {
+    font: 600 .72rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    text-transform: uppercase; letter-spacing: .08em; color: var(--suave);
+  }
+  .sub { color: var(--suave); }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; margin: 0;
+        padding: 1rem 1.1rem; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--caja); }
+  code { overflow-wrap: anywhere; }
+  .acento { color: var(--acento); }
+  .bien { color: var(--bien); }
+  .fallo { color: var(--fallo); }
+
+  .cifras { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2.5rem; }
+  .cifra { border: 1.5px solid var(--borde); border-radius: 12px; padding: 1.1rem 1.2rem; background: var(--caja); }
+  .cifra .valor { font: 600 2.2rem/1.1 ui-serif, Georgia, serif; margin: .4rem 0 .3rem; }
+  .cifra .cambio { font-size: .9rem; color: var(--suave); margin: 0; }
+  .cifra.alerta { border-color: var(--fallo); }
+
+  ol.destacados { padding: 0; margin: 0; list-style: none; counter-reset: d; }
+  ol.destacados li { counter-increment: d; border: 1.5px solid var(--borde); border-radius: 12px;
+                     padding: 1.1rem 1.2rem 1.1rem 3.2rem; margin-bottom: 1rem; position: relative; background: var(--caja); }
+  ol.destacados li::before { content: counter(d); position: absolute; left: 1.2rem; top: 1.05rem;
+                             font: 600 1.1rem/1.6 ui-serif, Georgia, serif; color: var(--acento); }
+  ol.destacados li.principal { border-color: var(--acento); }
+  ol.destacados strong { display: block; margin-bottom: .2rem; }
+  ol.destacados p { margin: 0; }
+
+  .tabla { border: 1.5px solid var(--borde); border-radius: 12px; overflow: hidden; background: var(--caja); }
+  table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+  th, td { text-align: left; vertical-align: top; padding: .75rem .9rem; border-bottom: 1.5px solid var(--borde); }
+  tr:last-child td { border-bottom: 0; }
+  th { font: 600 .72rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+       text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  td .etiqueta { display: block; margin-top: .2rem; }
+  .riesgo { font-weight: 600; white-space: nowrap; }
+
+  figure { margin: 0; border: 1.5px solid var(--borde); border-radius: 12px; padding: 1.2rem; background: var(--caja); }
+  figure svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+  figcaption { margin-top: .75rem; font-size: .9rem; color: var(--suave); }
+  .barra { fill: var(--suave); }
+  .barra.rama { fill: none; stroke: var(--suave); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .eje { stroke: var(--borde); stroke-width: 1.5; }
+  .txt { fill: var(--texto); font: 600 12px ui-monospace, Menlo, Consolas, monospace; }
+  .txt-suave { fill: var(--suave); font: 11px ui-monospace, Menlo, Consolas, monospace; }
+
+  footer { margin-top: 3.5rem; font-size: .88rem; color: var(--suave); }
+  @media (max-width: 560px) {
+    .cifras { grid-template-columns: 1fr; }
+    th:nth-child(2), td:nth-child(2) { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="etiqueta">Reporte de estado · Semana 50 · 7–12 dic 2026</p>
+  <h1>Luciérnagas: jugable, pero se cae</h1>
+  <p class="sub">El núcleo del juego salió y se usó en clase. El fallo que lo tumbó
+  dos veces el 10 dic sigue en el código de <code>main</code>.</p>
+
+  <section class="cifras" aria-label="Cifras de la semana">
+    <div class="cifra">
+      <div class="etiqueta">Commits</div>
+      <div class="valor">7</div>
+      <p class="cambio">6 en <code>main</code> y 1 en la rama <code>podio</code>. Sin periodo anterior: el repo empezó el 7 dic.</p>
+    </div>
+    <div class="cifra">
+      <div class="etiqueta">Partidas en clase</div>
+      <div class="valor">14</div>
+      <p class="cambio">Máximo 9 jugadores a la vez. Sin periodo anterior.</p>
+    </div>
+    <div class="cifra alerta">
+      <div class="etiqueta">Caídas del servidor</div>
+      <div class="valor fallo">2</div>
+      <p class="cambio">Ambas el jueves 10 dic (#26); las notas dicen «miércoles». Sin periodo anterior.</p>
+    </div>
+    <div class="cifra">
+      <div class="etiqueta">Tickets abiertos</div>
+      <div class="valor">15</div>
+      <p class="cambio">0 cerrados; 3 son bugs (#12, #15, #20) y 1 es crítico (#26). Sin periodo anterior.</p>
+    </div>
+  </section>
+
+  <h2>Lo destacado</h2>
+  <ol class="destacados">
+    <li class="principal">
+      <strong class="acento">El parche del 10 dic no está en el repo</strong>
+      <p>El canal dice «si un jugador no tiene posición, se salta», pero ningún commit lo
+      contiene: <code>avanzar()</code> en <code>src/motor.ts</code> no tiene esa guarda y el
+      <code>setInterval</code> del tick no atrapa errores. El commit del 11 dic solo añade un
+      comentario. Tampoco existe la prueba que reproduzca el fallo. Un reinicio desde
+      <code>main</code> vuelve a quedar expuesto.</p>
+    </li>
+    <li>
+      <strong>El núcleo jugable salió completo</strong>
+      <p>Motor con semilla y <span class="bien">52 líneas de pruebas</span>, servidor con tick
+      fijo de 50 ms y cliente con marcador. El tick se mantuvo en 50 ms salvo durante las caídas.</p>
+    </li>
+    <li>
+      <strong>Los flags no coinciden con el código</strong>
+      <p><code>podio</code> está activo, pero su rama (~80 %) no se ha fusionado.
+      <code>espectadores</code> está activo y requiere <code>salas</code>, que está apagado.
+      Queda pendiente decidir entre salas antes de fin de mes o primero estabilidad
+      (#23 y #26). Los datos de esta semana apuntan a estabilidad.</p>
+    </li>
+  </ol>
+
+  <h2>Lo entregado</h2>
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr><th>Entrega</th><th>Commit</th><th>Pruebas</th><th>Riesgo</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Motor: semilla, mover, acotar al prado
+            <span class="etiqueta">7 dic · Ana</span></td>
+          <td><code>3f461b2</code></td>
+          <td class="bien">Sí</td>
+          <td><span class="riesgo acento">Alto</span><br>
+            <code>avanzar()</code> lanza con un jugador sin posición (#26).</td>
+        </tr>
+        <tr>
+          <td>Servidor: WebSocket y tick de 50 ms
+            <span class="etiqueta">7 dic · Luis</span></td>
+          <td><code>d1a881b</code></td>
+          <td>No (#23)</td>
+          <td><span class="riesgo acento">Alto</span><br>
+            Un error en el tick termina el proceso.</td>
+        </tr>
+        <tr>
+          <td>Cliente: canvas, teclado, marcador
+            <span class="etiqueta">8 dic · Ana</span></td>
+          <td><code>84b71eb</code></td>
+          <td>No</td>
+          <td><span class="riesgo">Medio</span><br>
+            Bugs abiertos: #12 (parpadeo en el borde), #15.</td>
+        </tr>
+        <tr>
+          <td>Planeación: tickets, flags, limitador de referencia
+            <span class="etiqueta">9 dic · Luis</span></td>
+          <td><code>072ab97</code></td>
+          <td>—</td>
+          <td><span class="riesgo">Medio</span><br>
+            Flags incoherentes; el limitador (#16) va al ~30 %.</td>
+        </tr>
+        <tr>
+          <td>Podio y medallas <span class="etiqueta">12 dic · Ana · rama podio, sin fusionar</span></td>
+          <td><code>957d043</code></td>
+          <td class="bien">Sí</td>
+          <td><span class="riesgo">Medio</span><br>
+            El flag ya está activo sin el código en <code>main</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Commits por día</h2>
+  <figure>
+    <svg viewBox="0 0 360 170" role="img" aria-labelledby="g-titulo g-desc">
+      <title id="g-titulo">Commits por día, 7 a 12 de diciembre</title>
+      <desc id="g-desc">Lunes 7: 2; martes 8: 1; miércoles 9: 1; jueves 10: 1; viernes 11: 1; sábado 12: 1, en la rama podio.</desc>
+      <!-- área de barras: y 30 a 120 (1 commit = 45 px); etiquetas de día en y 142 -->
+      <line class="eje" x1="16" y1="120" x2="344" y2="120"/>
+      <g>
+        <rect class="barra" x="34"  y="30" width="28" height="90" rx="3"/>
+        <text class="txt" x="48"  y="22" text-anchor="middle">2</text>
+        <text class="txt-suave" x="48"  y="142" text-anchor="middle">L 7</text>
+
+        <rect class="barra" x="88"  y="75" width="28" height="45" rx="3"/>
+        <text class="txt" x="102" y="67" text-anchor="middle">1</text>
+        <text class="txt-suave" x="102" y="142" text-anchor="middle">M 8</text>
+
+        <rect class="barra" x="142" y="75" width="28" height="45" rx="3"/>
+        <text class="txt" x="156" y="67" text-anchor="middle">1</text>
+        <text class="txt-suave" x="156" y="142" text-anchor="middle">X 9</text>
+
+        <rect class="barra" x="196" y="75" width="28" height="45" rx="3"/>
+        <text class="txt" x="210" y="67" text-anchor="middle">1</text>
+        <text class="txt-suave" x="210" y="142" text-anchor="middle">J 10</text>
+
+        <rect class="barra" x="250" y="75" width="28" height="45" rx="3"/>
+        <text class="txt" x="264" y="67" text-anchor="middle">1</text>
+        <text class="txt-suave" x="264" y="142" text-anchor="middle">V 11</text>
+
+        <rect class="barra rama" x="305" y="76" width="26" height="43" rx="3"/>
+        <text class="txt" x="318" y="67" text-anchor="middle">1</text>
+        <text class="txt-suave" x="318" y="142" text-anchor="middle">S 12</text>
+      </g>
+      <text class="txt-suave" x="344" y="162" text-anchor="end">punteada: rama podio</text>
+    </svg>
+    <figcaption>El ritmo es parejo: uno o dos commits al día. Ninguno corrige el incidente.</figcaption>
+  </figure>
+
+  <footer>
+    <p>Fuentes: <code>git log --all</code> del 7 al 12 dic, <code>datos/semana.md</code>,
+    <code>datos/tickets.md</code>, <code>datos/incidente/</code> y <code>config/flags.json</code>.
+    Los datos son sintéticos. Generado el 18 dic 2026.</p>
+  </footer>
+</main>
+</body>
+</html>

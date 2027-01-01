@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De la flecha al marcador · Luciérnagas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --caja: #fffefc; --tinta: #23201c; --suave: #655f57; --borde: #d9d4cb; --acento: #a21caf;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #191715; --caja: #211f1c; --tinta: #ece8e1; --suave: #aaa399; --borde: #443f38; --acento: #e879f9; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 72px 0 96px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 27px; margin: 80px 0 12px; }
+  h3 { font-size: 20px; }
+  p { margin: 12px 0; max-width: 70ch; }
+  .idea { margin-top: 24px; }
+  code { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+  .meta { font: 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); margin-top: 64px; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 4px; }
+
+  /* Diagrama: 1 unidad = 1 px. En pantallas estrechas las cajas se recolocan, no se encogen. */
+  figure { margin: 28px 0 0; }
+  figcaption { color: var(--suave); font-size: 15px; margin-top: 16px; max-width: 70ch; }
+  svg { display: block; width: 760px; height: 432px; margin: 0 auto; }
+  svg text { fill: var(--tinta); font: 11px var(--mono); }
+  .zona { fill: none; stroke: var(--borde); stroke-width: 1.5; }
+  .caja rect { fill: var(--caja); stroke: var(--borde); stroke-width: 1.5; }
+  .caja[data-camino] rect { stroke: var(--acento); }
+  svg .t { font: 600 14px system-ui, sans-serif; }
+  svg .f { font-size: 12px; }
+  svg .r, svg .rot, svg .z { fill: var(--suave); }
+  svg .z { letter-spacing: .08em; }
+  svg .n { fill: var(--acento); text-anchor: end; }
+  .flecha { fill: none; stroke: var(--suave); stroke-width: 1.5; marker-end: url(#p-gris); }
+  .flecha[data-camino] { stroke: var(--acento); stroke-width: 2; marker-end: url(#p-acento); }
+  .espera { stroke-dasharray: 5 4; }
+  .estrecho { display: none; }
+  #c-teclado { transform: translate(16px, 48px); }
+  #c-mensaje { transform: translate(332px, 48px); }
+  #c-direccion { transform: translate(564px, 48px); }
+  #c-reloj { transform: translate(332px, 192px); }
+  #c-avance { transform: translate(564px, 192px); }
+  #c-foto { transform: translate(564px, 336px); }
+  #c-envio { transform: translate(332px, 336px); }
+  #c-marcador { transform: translate(16px, 336px); }
+  #c-prado { transform: translate(16px, 192px); }
+
+  /* Recorrido */
+  ol.pasos { list-style: none; margin: 32px 0 0; padding: 0; }
+  .pasos > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding: 32px 0; border-top: 1.5px solid var(--borde); }
+  .num { font: 600 24px/1.2 ui-serif, Georgia, serif; color: var(--acento); }
+  .donde { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+  .ruta { font: 13px/1.5 var(--mono); color: var(--suave); overflow-wrap: anywhere; }
+  .lado { font: 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border: 1.5px solid var(--tinta); border-radius: 10px; }
+  .servidor { background: var(--tinta); color: var(--fondo); }
+  .pausa { border: 1.5px dashed var(--acento); border-radius: 12px; padding: 12px 16px; margin: 16px 0; max-width: 70ch; }
+  .pausa b { display: block; font: 600 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--acento); margin-bottom: 4px; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; width: fit-content; font-size: 15px; padding: 4px 0; }
+  summary:hover { color: var(--acento); }
+  pre { margin: 8px 0 0; padding: 14px 16px; background: var(--caja); border: 1.5px solid var(--borde); border-radius: 12px; font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { font-size: 1em; }
+  pre span { display: block; position: relative; padding-left: 36px; }
+  pre span::before { content: attr(data-n); position: absolute; left: 0; color: var(--suave); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1.5px solid var(--borde); }
+  th { font-weight: 600; }
+  thead th { font: 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+
+  @media (max-width: 807px) {
+    main { max-width: 640px; padding: 40px 16px 64px; }
+    h1 { font-size: 32px; }
+    h2 { margin-top: 60px; }
+    .pasos > li { grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; }
+    th, td { padding-right: 10px; }
+    svg { width: 288px; height: 1212px; }
+    .ancho { display: none; }
+    .estrecho { display: inline; }
+    #c-teclado { transform: translate(54px, 36px); }
+    #c-mensaje { transform: translate(54px, 216px); }
+    #c-direccion { transform: translate(54px, 336px); }
+    #c-reloj { transform: translate(54px, 456px); }
+    #c-avance { transform: translate(54px, 576px); }
+    #c-foto { transform: translate(54px, 696px); }
+    #c-envio { transform: translate(54px, 816px); }
+    #c-marcador { transform: translate(54px, 996px); }
+    #c-prado { transform: translate(54px, 1116px); }
+  }
+  /* La página no tiene animaciones; esto lo garantiza si alguien las añade. */
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>De la flecha al marcador</h1>
+  <p class="idea">La flecha nunca viaja como punto: viaja como dirección. El navegador solo dice al servidor hacia dónde quiere ir el jugador, y el servidor lo apunta. Un reloj que salta cada 50 ms mueve a todos, comprueba quién tiene una luz al alcance y suma los puntos. En ese mismo salto envía el estado completo a todos los navegadores, y cada uno rehace su marcador con lo que recibe. Por eso todos ven la misma cuenta, y por eso pulsar una flecha solo da un punto si el movimiento acaba cerca de una luz.</p>
+</header>
+
+<section aria-labelledby="h-mapa">
+<h2 id="h-mapa">El mapa</h2>
+<figure>
+<svg role="img" aria-label="Camino principal: el teclado, en el navegador, envía un mensaje al servidor; este guarda la dirección, espera al reloj, avanza la partida y suma el punto, hace la foto del estado y la envía a todos; cada navegador actualiza su marcador. Aparte, el navegador redibuja también el prado.">
+  <defs>
+    <marker id="p-acento" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--acento)"/></marker>
+    <marker id="p-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" style="fill:var(--suave)"/></marker>
+  </defs>
+
+  <g class="ancho">
+    <rect class="zona" x="1" y="1" width="210" height="430" rx="14"/>
+    <rect class="zona" x="317" y="1" width="442" height="430" rx="14"/>
+    <text class="z" x="16" y="28">NAVEGADOR</text>
+    <text class="z" x="332" y="28">SERVIDOR</text>
+    <path class="flecha espera" data-camino d="M196 88H330"/>
+    <text class="rot" x="264" y="78" text-anchor="middle">red</text>
+    <path class="flecha" data-camino d="M512 88H562"/>
+    <path class="flecha espera" data-camino d="M654 128V160H422V190"/>
+    <text class="rot" x="538" y="150" text-anchor="middle">espera al reloj: 0–50 ms</text>
+    <path class="flecha" data-camino d="M512 232H562"/>
+    <path class="flecha" data-camino d="M654 272V334"/>
+    <text class="rot" x="642" y="308" text-anchor="end">mismo salto</text>
+    <path class="flecha" data-camino d="M564 376H514"/>
+    <path class="flecha espera" data-camino d="M332 376H198"/>
+    <text class="rot" x="264" y="366" text-anchor="middle">red</text>
+    <path class="flecha" d="M106 336V274"/>
+    <text class="rot" x="118" y="308">y redibuja</text>
+  </g>
+
+  <g class="estrecho">
+    <rect class="zona" x="1" y="1" width="286" height="131" rx="14"/>
+    <rect class="zona" x="1" y="180" width="286" height="732" rx="14"/>
+    <rect class="zona" x="1" y="960" width="286" height="251" rx="14"/>
+    <text class="z" x="16" y="22">NAVEGADOR</text>
+    <text class="z" x="16" y="202">SERVIDOR</text>
+    <text class="z" x="16" y="982">NAVEGADOR</text>
+    <path class="flecha espera" data-camino d="M144 116V214"/>
+    <text class="rot" x="156" y="160">red</text>
+    <path class="flecha" data-camino d="M144 296V334"/>
+    <path class="flecha espera" data-camino d="M144 416V454"/>
+    <text class="rot" x="156" y="438">espera: 0–50 ms</text>
+    <path class="flecha" data-camino d="M144 536V574"/>
+    <path class="flecha" data-camino d="M144 656V694"/>
+    <text class="rot" x="156" y="678">mismo salto</text>
+    <path class="flecha" data-camino d="M144 776V814"/>
+    <path class="flecha espera" data-camino d="M144 896V994"/>
+    <text class="rot" x="156" y="940">red</text>
+    <path class="flecha" d="M144 1076V1114"/>
+    <text class="rot" x="156" y="1098">y redibuja</text>
+  </g>
+
+  <g class="caja" id="c-teclado" data-caja="teclado" data-archivo="public/index.html" data-camino><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Teclado</text><text class="n" x="166" y="25">1–3</text><text class="f" x="14" y="46">keydown, ws.send()</text><text class="r" x="14" y="66">public/index.html</text></g>
+  <g class="caja" id="c-mensaje" data-caja="mensaje" data-archivo="src/servidor.ts" data-camino><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Mensaje</text><text class="n" x="166" y="25">4</text><text class="f" x="14" y="46">message()</text><text class="r" x="14" y="66">src/servidor.ts</text></g>
+  <g class="caja" id="c-direccion" data-caja="direccion" data-archivo="src/motor.ts" data-camino><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Dirección</text><text class="n" x="166" y="25">5</text><text class="f" x="14" y="46">dirigir()</text><text class="r" x="14" y="66">src/motor.ts</text></g>
+  <g class="caja" id="c-reloj" data-caja="reloj" data-archivo="src/servidor.ts" data-camino><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Reloj</text><text class="n" x="166" y="25">6</text><text class="f" x="14" y="46">setInterval()</text><text class="r" x="14" y="66">src/servidor.ts</text></g>
+  <g class="caja" id="c-avance" data-caja="avance" data-archivo="src/motor.ts" data-camino><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Avance y punto</text><text class="n" x="166" y="25">7–8</text><text class="f" x="14" y="46">avanzar()</text><text class="r" x="14" y="66">src/motor.ts</text></g>
+  <g class="caja" id="c-foto" data-caja="foto" data-archivo="src/motor.ts" data-camino><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Foto del estado</text><text class="n" x="166" y="25">9</text><text class="f" x="14" y="46">foto()</text><text class="r" x="14" y="66">src/motor.ts</text></g>
+  <g class="caja" id="c-envio" data-caja="envio" data-archivo="src/servidor.ts" data-camino><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Envío a todos</text><text class="n" x="166" y="25">10</text><text class="f" x="14" y="46">publish()</text><text class="r" x="14" y="66">src/servidor.ts</text></g>
+  <g class="caja" id="c-marcador" data-caja="marcador" data-archivo="public/index.html" data-camino><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Marcador</text><text class="n" x="166" y="25">11–12</text><text class="f" x="14" y="46">onmessage, dibujar()</text><text class="r" x="14" y="66">public/index.html</text></g>
+  <g class="caja" id="c-prado" data-caja="prado" data-archivo="public/index.html"><rect width="180" height="80" rx="12"/><text class="t" x="14" y="25">Prado</text><text class="f" x="14" y="46">canvas</text><text class="r" x="14" y="66">public/index.html</text></g>
+</svg>
+<figcaption>En color, el camino de la flecha al marcador; en gris, lo que cuelga de él. La línea discontinua indica una espera; la continua, código que se ejecuta seguido. Los números son los pasos de abajo. «Teclado» es el navegador de quien pulsa; «Marcador» y «Prado» están en el de cada jugador.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="h-pasos">
+<h2 id="h-pasos">El recorrido, paso a paso</h2>
+<p>Se da por hecho que el jugador ya está dentro: al conectarse, el servidor lo unió a la partida y lo suscribió al canal <code>"partida"</code> (<code>src/servidor.ts:27-31</code>).</p>
+<ol class="pasos">
+
+<li data-paso="1" data-archivo="public/index.html" data-lineas="58-60"><span class="num" aria-hidden="true">1</span><div>
+<h3>El navegador oye la tecla</h3>
+<div class="donde"><span class="lado navegador">navegador</span><span class="ruta">public/index.html:58-60</span></div>
+<p>El mismo bucle registra <code>keydown</code> y <code>keyup</code>. Al pulsar, la tecla entra en el conjunto <code>teclas</code>; al soltarla, sale. Ese conjunto representa lo que está pulsado ahora mismo.</p>
+<details><summary>Ver el código</summary><pre><code><span data-n="58">for (const tipo of ["keydown", "keyup"]) {</span><span data-n="59">  addEventListener(tipo, (e) => {</span><span data-n="60">    tipo === "keydown" ? teclas.add(e.key) : teclas.delete(e.key);</span></code></pre></details>
+</div></li>
+
+<li data-paso="2" data-archivo="public/index.html" data-lineas="54-57"><span class="num" aria-hidden="true">2</span><div>
+<h3>Las teclas se convierten en dirección</h3>
+<div class="donde"><span class="lado navegador">navegador</span><span class="ruta">public/index.html:54-57</span></div>
+<p><code>dir()</code> resta los contrarios: derecha menos izquierda, abajo menos arriba. La flecha derecha sola da <code>{x: 1, y: 0}</code>; dos teclas opuestas se anulan.</p>
+<details><summary>Ver el código</summary><pre><code><span data-n="54">const dir = () => ({</span><span data-n="55">  x: (teclas.has("ArrowRight") || teclas.has("d")) - (teclas.has("ArrowLeft") || teclas.has("a")),</span><span data-n="56">  y: (teclas.has("ArrowDown") || teclas.has("s")) - (teclas.has("ArrowUp") || teclas.has("w")),</span><span data-n="57">});</span></code></pre></details>
+</div></li>
+
+<li data-paso="3" data-archivo="public/index.html" data-lineas="61"><span class="num" aria-hidden="true">3</span><div>
+<h3>La dirección sale hacia el servidor</h3>
+<div class="donde"><span class="lado navegador">navegador</span><span class="ruta">public/index.html:61</span></div>
+<p>Si el WebSocket está abierto, se envía la dirección como JSON. No van ni la posición ni los puntos: el navegador no los decide. Tampoco mueve nada en pantalla por su cuenta.</p>
+<div class="pausa"><b>Espera: la red, de ida</b>El envío no bloquea la página, pero el servidor no sabe nada hasta que llega el mensaje. El código no mide ni limita ese tiempo.</div>
+<details><summary>Ver el código</summary><pre><code><span data-n="61">if (ws.readyState === 1) ws.send(JSON.stringify(dir()));</span></code></pre></details>
+</div></li>
+
+<li data-paso="4" data-archivo="src/servidor.ts" data-lineas="32-39"><span class="num" aria-hidden="true">4</span><div>
+<h3>El servidor recibe el mensaje</h3>
+<div class="donde"><span class="lado servidor">servidor</span><span class="ruta">src/servidor.ts:32-39</span></div>
+<p>Lee <code>x</code> e <code>y</code>, convierte en 0 lo que no sea un número y llama a <code>dirigir()</code> con el identificador de esa conexión, no con uno que venga en el mensaje. Un JSON mal formado se ignora.</p>
+<details><summary>Ver el código</summary><pre><code><span data-n="32">message(ws, msg) {</span><span data-n="33">  try {</span><span data-n="34">    const { x, y } = JSON.parse(String(msg));</span><span data-n="35">    dirigir(partida, ws.data.id, { x: Number(x) || 0, y: Number(y) || 0 });</span><span data-n="36">  } catch {</span><span data-n="37">    // un mensaje mal formado se ignora: el servidor manda</span><span data-n="38">  }</span><span data-n="39">},</span></code></pre></details>
+</div></li>
+
+<li data-paso="5" data-archivo="src/motor.ts" data-lineas="53-59"><span class="num" aria-hidden="true">5</span><div>
+<h3>La dirección queda apuntada</h3>
+<div class="donde"><span class="lado servidor">servidor</span><span class="ruta">src/motor.ts:53-59</span></div>
+<p><code>dirigir()</code> se queda con el signo de cada eje y ajusta la diagonal para que no sea más rápida. Solo cambia <code>j.dir</code>: el jugador todavía no se ha movido.</p>
+<div class="pausa"><b>Espera: el próximo salto del reloj, de 0 a 50 ms</b>La dirección guardada no hace nada hasta entonces. Si el mensaje de pulsar y el de soltar llegan entre dos saltos, el segundo pisa al primero y ese toque no mueve a nadie.</div>
+<details><summary>Ver el código</summary><pre><code><span data-n="53">export function dirigir(p: Partida, id: string, dir: Dir): void {</span><span data-n="54">  const j = p.jugadores.get(id);</span><span data-n="55">  if (!j) return;</span><span data-n="56">  const x = Math.sign(dir.x), y = Math.sign(dir.y);</span><span data-n="57">  const n = Math.hypot(x, y) || 1;</span><span data-n="58">  j.dir = { x: x / n, y: y / n };</span><span data-n="59">}</span></code></pre></details>
+</div></li>
+
+<li data-paso="6" data-archivo="src/servidor.ts" data-lineas="46-49"><span class="num" aria-hidden="true">6</span><div>
+<h3>Salta el reloj</h3>
+<div class="donde"><span class="lado servidor">servidor</span><span class="ruta">src/servidor.ts:46-49</span></div>
+<p><code>setInterval</code> avanza la partida cada 50 ms, haya mensajes o no. Este bloque conecta los pasos 7 a 10, que se ejecutan seguidos, sin esperas de red ni de reloj entre ellos.</p>
+<details><summary>Ver el código</summary><pre><code><span data-n="46">setInterval(() => {</span><span data-n="47">  avanzar(partida, TICK_MS / 1000);</span><span data-n="48">  servidor.publish("partida", JSON.stringify(foto(partida)));</span><span data-n="49">}, TICK_MS);</span></code></pre></details>
+</div></li>
+
+<li data-paso="7" data-archivo="src/motor.ts" data-lineas="62-65"><span class="num" aria-hidden="true">7</span><div>
+<h3>El jugador se mueve</h3>
+<div class="donde"><span class="lado servidor">servidor</span><span class="ruta">src/motor.ts:62-65</span></div>
+<p>Cada jugador avanza en su dirección a 160 píxeles por segundo, es decir, 8 píxeles por salto. <code>dentro()</code> evita que salga del prado.</p>
+<div class="pausa"><b>Espera: llegar a una luz, uno o muchos saltos</b>Mientras no haya una luz a 24 píxeles o menos, cada salto repite el ciclo sin sumar nada. Con la flecha mantenida, una luz situada justo delante, a 104 píxeles, tarda unos 10 saltos: cerca de medio segundo.</div>
+<details><summary>Ver el código</summary><pre><code><span data-n="62">export function avanzar(p: Partida, dt: number): void {</span><span data-n="63">  for (const j of p.jugadores.values()) {</span><span data-n="64">    j.x = dentro(j.x + j.dir.x * VELOCIDAD * dt, ANCHO);</span><span data-n="65">    j.y = dentro(j.y + j.dir.y * VELOCIDAD * dt, ALTO);</span></code></pre></details>
+</div></li>
+
+<li data-paso="8" data-archivo="src/motor.ts" data-lineas="66-68"><span class="num" aria-hidden="true">8</span><div>
+<h3>La luz se convierte en punto</h3>
+<div class="donde"><span class="lado servidor">servidor</span><span class="ruta">src/motor.ts:66-68</span></div>
+<p>Se quitan las luces a 24 píxeles o menos (<code>RADIO * 2</code>) y se suma un punto por cada una. <strong>Aquí nace el punto</strong>, en la memoria del servidor. Si dos jugadores alcanzan la misma luz en el mismo salto, se la lleva quien entró antes en la partida, porque se recorre primero.</p>
+<details><summary>Ver el código</summary><pre><code><span data-n="66">const antes = p.luces.length;</span><span data-n="67">p.luces = p.luces.filter((l) => Math.hypot(l.x - j.x, l.y - j.y) > RADIO * 2);</span><span data-n="68">j.puntos += antes - p.luces.length;</span></code></pre></details>
+</div></li>
+
+<li data-paso="9" data-archivo="src/motor.ts" data-lineas="74-76"><span class="num" aria-hidden="true">9</span><div>
+<h3>Se hace la foto del estado</h3>
+<div class="donde"><span class="lado servidor">servidor</span><span class="ruta">src/motor.ts:74-76</span></div>
+<p>Tras reponer las luces que faltan (línea 70), <code>foto()</code> reúne a todos los jugadores, con sus puntos, y todas las luces. Es el estado completo, no solo lo que cambió.</p>
+<details><summary>Ver el código</summary><pre><code><span data-n="74">export function foto(p: Partida) {</span><span data-n="75">  return { jugadores: [...p.jugadores.values()], luces: p.luces };</span><span data-n="76">}</span></code></pre></details>
+</div></li>
+
+<li data-paso="10" data-archivo="src/servidor.ts" data-lineas="48"><span class="num" aria-hidden="true">10</span><div>
+<h3>La foto sale hacia todos</h3>
+<div class="donde"><span class="lado servidor">servidor</span><span class="ruta">src/servidor.ts:48</span></div>
+<p>La foto se convierte en JSON una vez y <code>publish()</code> la manda a cada conexión suscrita a <code>"partida"</code>, también a la de quien pulsó la flecha.</p>
+<div class="pausa"><b>Espera: la red, de vuelta</b>Cada navegador recibe la misma foto, pero no necesariamente en el mismo instante: depende de su conexión.</div>
+<details><summary>Ver el código</summary><pre><code><span data-n="48">servidor.publish("partida", JSON.stringify(foto(partida)));</span></code></pre></details>
+</div></li>
+
+<li data-paso="11" data-archivo="public/index.html" data-lineas="30-34"><span class="num" aria-hidden="true">11</span><div>
+<h3>Cada navegador recibe la foto</h3>
+<div class="donde"><span class="lado navegador">navegador</span><span class="ruta">public/index.html:30-34</span></div>
+<p><code>onmessage</code> lee el JSON. Si trae <code>tu</code>, es el saludo inicial con el identificador propio; si no, es una foto y pasa a <code>dibujar()</code>, que primero redibuja el prado (líneas 37-48).</p>
+<details><summary>Ver el código</summary><pre><code><span data-n="30">ws.onmessage = (e) => {</span><span data-n="31">  const m = JSON.parse(e.data);</span><span data-n="32">  if (m.tu) { yo = m.tu; return; }</span><span data-n="33">  dibujar(m);</span><span data-n="34">};</span></code></pre></details>
+</div></li>
+
+<li data-paso="12" data-archivo="public/index.html" data-lineas="49-50"><span class="num" aria-hidden="true">12</span><div>
+<h3>El punto aparece en el marcador</h3>
+<div class="donde"><span class="lado navegador">navegador</span><span class="ruta">public/index.html:49-50</span></div>
+<p>Los jugadores se ordenan de más a menos puntos y la lista se reescribe entera. El navegador no suma: muestra el número que decidió el servidor.</p>
+<div class="pausa"><b>Espera: el próximo repintado de la pantalla</b>El contenido de la página cambia al momento, pero se ve cuando el navegador pinta el siguiente fotograma: unos 16 ms o menos en una pantalla de 60 Hz sin carga.</div>
+<details><summary>Ver el código</summary><pre><code><span data-n="49">marcador.innerHTML = jugadores.toSorted((a, b) => b.puntos - a.puntos)</span><span data-n="50">  .map((j) => `&lt;li>${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li>`).join("");</span></code></pre></details>
+</div></li>
+
+</ol>
+</section>
+
+<section aria-labelledby="h-esperas">
+<h2 id="h-esperas">Qué espera a qué</h2>
+<p>Hay cinco esperas entre la tecla y el marcador. Una de ellas no es técnica, sino del juego: lo lejos que esté la luz.</p>
+<table>
+<thead><tr><th scope="col">Quién espera</th><th scope="col">A qué</th><th scope="col">Cuánto</th></tr></thead>
+<tbody>
+<tr><th scope="row">El servidor</th><td>A que llegue la dirección (paso 3)</td><td>Según la red</td></tr>
+<tr><th scope="row">La dirección guardada</th><td>Al salto del reloj (paso 5)</td><td>0–50 ms</td></tr>
+<tr><th scope="row">El punto</th><td>A que el jugador alcance una luz (paso 7)</td><td>50 ms por cada salto adicional</td></tr>
+<tr><th scope="row">Cada navegador</th><td>A que llegue la foto (paso 10)</td><td>Según su red</td></tr>
+<tr><th scope="row">Lo que se ve</th><td>Al siguiente repintado (paso 12)</td><td>Unos 16 ms o menos a 60 Hz</td></tr>
+</tbody>
+</table>
+<p>Los 50 ms son nominales: si el servidor va cargado, el salto puede retrasarse. Como <code>avanzar()</code> recibe siempre 0,05 s, en ese caso el juego va más lento en lugar de dar un salto mayor.</p>
+</section>
+
+<p class="meta">Código y líneas de main en 23e5356</p>
+</main>
+</body>
+</html>

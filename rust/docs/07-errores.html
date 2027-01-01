@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Errores: `Option` y `Result` · Fundamentos de Rust</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--accent:light-dark(#b7410e,#fb923c);--accent-soft:light-dark(#fdebe1,#3a2114);--accent-text:light-dark(#9a3412,#fdba74);--code-prompt:light-dark(#fb923c,#fb923c);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-anvil " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/></svg></span> Fundamentos de Rust</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="01-instalacion.html" data-slug="01-instalacion"><span class="nav-num">01</span><span class="nav-title">Instalación</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-hola-cargo.html" data-slug="02-hola-cargo"><span class="nav-num">02</span><span class="nav-title">Hola, Cargo</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">El lenguaje</p><ul><li><a href="03-variables-tipos.html" data-slug="03-variables-tipos"><span class="nav-num">03</span><span class="nav-title">Variables y tipos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-funciones.html" data-slug="04-funciones"><span class="nav-num">04</span><span class="nav-title">Funciones y control de flujo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-ownership.html" data-slug="05-ownership"><span class="nav-num">05</span><span class="nav-title">Ownership y borrowing</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-structs-enums.html" data-slug="06-structs-enums"><span class="nav-num">06</span><span class="nav-title">Structs, enums y `match`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-errores.html" aria-current="page" data-slug="07-errores"><span class="nav-num">07</span><span class="nav-title">Errores: `Option` y `Result`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-colecciones.html" data-slug="08-colecciones"><span class="nav-num">08</span><span class="nav-title">Colecciones e iteradores</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-traits.html" data-slug="09-traits"><span class="nav-num">09</span><span class="nav-title">Traits y genéricos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="10-modulos.html" data-slug="10-modulos"><span class="nav-num">10</span><span class="nav-title">Módulos, crates y pruebas</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">La migración</p><ul><li><a href="11-migracion.html" data-slug="11-migracion"><span class="nav-num">11</span><span class="nav-title">La migración</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="12-reto-final.html" data-slug="12-reto-final"><span class="nav-num">12</span><span class="nav-title">Reto final</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Troubleshooting</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress" data-slug="07-errores" data-steps="7"><div class="bar"><span></span></div><small></small></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-triangle-exclamation-point " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span> 07 · Errores: <code>Option</code> y <code>Result</code></h1>
+<aside class="callout goal"><svg class="icon i-target c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><p><strong>Objetivo:</strong> tratar los errores como valores: leer un <button type="button" class="term" popovertarget="gl-1"><code>Result</code></button><span class="gloss" id="gl-1" popover><strong>Result</strong> El tipo de lo que puede fallar: <code>Ok(valor)</code> o <code>Err(error)</code>. Sustituye a las excepciones: la firma de la función dice que puede fallar y el compilador obliga a decidir qué hacer con el error. Ver <a href="07-errores.html">07 · Errores</a>. <a href="glosario.html#result">Glosario →</a></span>, saber cuándo un <code>unwrap</code> es aceptable y cuándo detiene el programa, propagar errores con <code>?</code> y crear un error propio para las líneas del log. Al final, el programa lee un archivo de log de verdad, dice qué falla en cada línea inválida y sigue con las demás.</p></aside>
+<p><strong>Tiempo:</strong> 45 min · <strong>Conceptos:</strong> <code>Result&lt;T, E&gt;</code>, <code>Ok</code> y <code>Err</code>, <code>match</code> sobre un <code>Result</code>, <code>unwrap</code> y <code>expect</code>, <button type="button" class="term" popovertarget="gl-2">pánico</button><span class="gloss" id="gl-2" popover><strong>Pánico</strong> La parada inmediata del programa ante un error de lógica: un índice fuera de rango, un desbordamiento en <code>dev</code>, un <code>unwrap()</code> sobre un error. No es una excepción que se captura: indica un fallo del programa. Ver <a href="03-variables-tipos.html">03, paso 9</a>. <a href="glosario.html#pánico">Glosario →</a></span> contra error, el operador <code>?</code>, <code>main</code> que devuelve <code>Result</code>, <code>Box&lt;dyn Error&gt;</code>, <code>ok_or</code>, <em>turbofish</em> (<code>parse::&lt;u16&gt;()</code>), errores propios con un <code>enum</code>, <code>map_err</code>, <code>stdout</code> y <code>stderr</code> (<code>eprintln!</code>)</p>
+<p>En el 06, <code>desde_linea</code> convertía el estado con <code>.parse().unwrap_or(0)</code>: si el estado no era un número, la petición quedaba con estado 0 y nadie se enteraba. Era un atajo. Aquí lo haces bien: una línea inválida da un <strong>error que dice qué falló</strong>, y quien llama a la función decide qué hacer con él.</p>
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/07-errores/check.sh --pre</span></span></code></pre></div>
+<h2 id="pasos">Pasos</h2>
+<h3 id="paso-1-el-proyecto-y-un-log-con-errores" class="step"><label><input type="checkbox" class="step-check" data-key="07-errores:1"><span>Paso 1 — El proyecto y un log con errores</span></label></h3>
+<p>Crea el proyecto y un log pequeño: cinco líneas buenas del generador del taller y dos malas que añades tú, una con el estado mal escrito (<code>2OO</code>, con letras O) y otra que no es una línea de log.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo new lab/lector</span></span>
+<span class="out">    Creating binary (application) `lector` package</span>
+<span class="out">note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">python3 referencia/genera-log.py 5 &gt; lab/accesos.log</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">echo &#x27;10.0.0.9 - - [15/Dec/2026:10:00:09 +0000] &quot;GET / HTTP/1.1&quot; 2OO 512 &quot;-&quot; &quot;curl/8.20&quot;&#x27; &gt;&gt; lab/accesos.log</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">echo &#x27;esto no es una línea de log&#x27; &gt;&gt; lab/accesos.log</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">tail -n 3 lab/accesos.log</span></span>
+<span class="out">10.0.3.171 - - [15/Dec/2026:10:00:04 +0000] &quot;GET /static/style.css HTTP/1.1&quot; 200 36954 &quot;-&quot; &quot;Mozilla/5.0&quot;</span>
+<span class="out">10.0.0.9 - - [15/Dec/2026:10:00:09 +0000] &quot;GET / HTTP/1.1&quot; 2OO 512 &quot;-&quot; &quot;curl/8.20&quot;</span>
+<span class="out">esto no es una línea de log</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/lector</span></span></code></pre></div>
+<p><code>&gt;</code> crea el archivo (o lo vacía) y <code>&gt;&gt;</code> añade al final. Las comillas simples dejan pasar las dobles tal cual.</p>
+<p>En cada paso <strong>reemplazas</strong> <code>src/main.rs</code> (o la parte que se indica). Cada versión completa está en <a href="../exercises/07-errores/solution"><code>solution/</code></a> como <code>pasoN.rs</code>.</p>
+<h3 id="paso-2-result-es-otro-enum" class="step"><label><input type="checkbox" class="step-check" data-key="07-errores:2"><span>Paso 2 — <code>Result</code> es otro <code>enum</code></span></label></h3>
+<p>En el 03 viste que <code>parse()</code> «puede fallar» y por eso no devuelve un número. Lo que devuelve es un <code>Result</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn main() {
+    let textos = [&quot;404&quot;, &quot;2OO&quot;, &quot;70000&quot;];
+    for texto in textos {
+        let estado: Result&lt;u16, _&gt; = texto.parse();
+        println!(&quot;{texto:&gt;5} → {estado:?}&quot;);
+        match estado {
+            Ok(n) =&gt; println!(&quot;      es un estado: {n}&quot;),
+            Err(e) =&gt; println!(&quot;      no es un estado: {e}&quot;),
+        }
+    }
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling lector v0.1.0 (/home/ana/rust/lab/lector)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s</span>
+<span class="out">     Running `target/debug/lector`</span>
+<span class="out">  404 → Ok(404)</span>
+<span class="out">      es un estado: 404</span>
+<span class="out">  2OO → Err(ParseIntError { kind: InvalidDigit })</span>
+<span class="out">      no es un estado: invalid digit found in string</span>
+<span class="out">70000 → Err(ParseIntError { kind: PosOverflow })</span>
+<span class="out">      no es un estado: number too large to fit in target type</span></code></pre></div>
+<p><code>Result</code> está definido en la biblioteca estándar como el <button type="button" class="term" popovertarget="gl-3"><code>Option</code></button><span class="gloss" id="gl-3" popover><strong>Option</strong> El tipo que representa un valor que puede faltar: <code>Some(valor)</code> o <code>None</code>. Sustituye a <code>null</code> y <code>undefined</code>, y el compilador obliga a tratar los dos casos. Ver <a href="03-variables-tipos.html">03, paso 10</a>. <a href="glosario.html#option">Glosario →</a></span> del 06, pero con <strong>dos</strong> <span class="nw"><button type="button" class="term" popovertarget="gl-4">genéricos</button><span class="gloss" id="gl-4" popover><strong>Genérico</strong> Una función o un tipo que sirve para muchos tipos, como <code>fn contar&lt;T: Eq + Hash&gt;(…)</code>. Las condiciones (<code>T: Eq + Hash</code>) dicen qué traits debe cumplir el tipo. No cuesta nada al ejecutar: el compilador escribe una copia para cada tipo que se usa (<em>monomorfización</em>). Ver <a href="09-traits.html">09, paso 7</a>. <a href="glosario.html#genérico">Glosario →</a></span>:</span></p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>enum Result&lt;T, E&gt; {
+    Ok(T),
+    Err(E),
+}</code></pre></div>
+<ul><li><code>Ok(valor)</code> cuando salió bien y <code>Err(error)</code> cuando no. El error es un valor más, con su tipo: aquí un <code>ParseIntError</code>, que dice <strong>por qué</strong> falló (un dígito inválido; un número que no cabe en un <code>u16</code>, cuyo máximo es 65535).</li><li>En <code>Result&lt;u16, _&gt;</code>, el <code>_</code> le pide al compilador que deduzca el tipo del error: tú solo dices que quieres un <code>u16</code>.</li><li><code>{estado:?}</code> muestra el <code>enum</code> entero; <code>{e}</code> muestra el mensaje del error, pensado para personas.</li><li>Con <code>match</code> tratas los dos casos, y si olvidas uno no compila: lo mismo que con <code>Option</code> y con tu <code>Clase</code>.</li></ul>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> en TS, <code>Number(&quot;2OO&quot;)</code> da <code>NaN</code> sin avisar, y <code>JSON.parse</code> lanza una excepción que nada te obliga a capturar. En Python, <code>int(&quot;2OO&quot;)</code> lanza <code>ValueError</code>. En los dos, la firma de la función no dice que puede fallar. En Rust, sí: el tipo de retorno es <code>Result</code>, y no puedes usar el número sin decidir antes qué pasa si no lo hay.</p></aside>
+<h3 id="paso-3-unwrap-y-expect-el-pánico" class="step"><label><input type="checkbox" class="step-check" data-key="07-errores:3"><span>Paso 3 — <code>unwrap</code> y <code>expect</code>: el pánico</span></label></h3>
+<p>Hay una forma rápida de sacar el valor: <code>unwrap()</code>, que ya usaste en el 03. <code>expect</code> es lo mismo, pero con un mensaje tuyo:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn main() {
+    let estado: u16 = &quot;404&quot;.parse().unwrap();
+    println!(&quot;estado {estado}&quot;);
+    let estado: u16 = &quot;2OO&quot;.parse().expect(&quot;el estado debe ser un número&quot;);
+    println!(&quot;estado {estado}&quot;);
+}</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling lector v0.1.0 (/home/ana/rust/lab/lector)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s</span>
+<span class="out">     Running `target/debug/lector`</span>
+<span class="out">estado 404</span>
+<span class="out"></span>
+<span class="out">thread &#x27;main&#x27; (345208) panicked at src/main.rs:4:37:</span>
+<span class="out">el estado debe ser un número: ParseIntError { kind: InvalidDigit }</span>
+<span class="out">note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace</span></code></pre></div>
+<p>Con <code>Ok</code>, <code>unwrap</code> y <code>expect</code> devuelven el valor. Con <code>Err</code>, el programa entra en <strong>pánico</strong>: se detiene en ese punto, dice dónde (<code>src/main.rs:4:37</code>) y sale con el código 101. El segundo <code>println!</code> no llega a ejecutarse.</p>
+<p>Un pánico <strong>no</strong> es una excepción: no se captura más arriba para seguir como si nada. Significa «esto no debería pasar nunca; si pasa, el programa tiene un fallo». Por eso:</p>
+<div class="table-wrap"><table><thead><tr><th>Usa <code>unwrap</code> o <code>expect</code>…</th><th>Devuelve un <code>Result</code>…</th></tr></thead><tbody><tr><td>en pruebas, ejemplos y prototipos</td><td>cuando el fallo depende de algo de fuera: un archivo, la red, lo que escribe el usuario, una línea del log</td></tr><tr><td>cuando <strong>sabes</strong> que no puede fallar: <code>&quot;404&quot;.parse::&lt;u16&gt;()</code> sobre un literal</td><td>cuando quien llama puede hacer algo útil con el error (saltar la línea, reintentar, avisar)</td></tr></tbody></table></div>
+<p>Entre los dos, prefiere <code>expect</code> y escribe en el mensaje <strong>lo que esperabas</strong> («el estado debe ser un número»), no lo que pasó: eso ya lo dice el error.</p>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> <code>unwrap</code> es el <code>!</code> de TS (<code>valor!</code>, «confía en mí, no es <code>null</code>»), pero comprobado: si te equivocas, Rust se detiene en el sitio exacto en lugar de seguir con un <code>undefined</code>. El pánico se parece a un <code>assert</code> de Python que falla.</p></aside>
+<h3 id="paso-4-el-operador-leer-el-archivo" class="step"><label><input type="checkbox" class="step-check" data-key="07-errores:4"><span>Paso 4 — El operador <code>?</code>: leer el archivo</span></label></h3>
+<p>Ahora, el archivo del paso 1. Leerlo puede fallar (que no exista, que no tengas permiso), así que <code>fs::read_to_string</code> devuelve un <code>Result</code>. En lugar de un <code>match</code> en cada paso, usa <code>?</code>:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>use std::env;
+use std::error::Error;
+use std::fs;
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let ruta = env::args().nth(1).ok_or(&quot;falta el archivo del log&quot;)?;
+    let texto = fs::read_to_string(&amp;ruta)?;
+    let lineas = texto.lines().count();
+    println!(&quot;{ruta}: {lineas} líneas&quot;);
+    Ok(())
+}</code></pre></div>
+<p>Pruébalo de tres formas: sin archivo, con uno que no existe y con el log:</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run</span></span>
+<span class="out">   Compiling lector v0.1.0 (/home/ana/rust/lab/lector)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s</span>
+<span class="out">     Running `target/debug/lector`</span>
+<span class="out">Error: &quot;falta el archivo del log&quot;</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../no-existe.log</span></span>
+<span class="out">Error: Os { code: 2, kind: NotFound, message: &quot;No such file or directory&quot; }</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../accesos.log</span></span>
+<span class="out">../accesos.log: 7 líneas</span></code></pre></div>
+<p><code>?</code> detrás de un <code>Result</code> significa: «si es <code>Ok</code>, dame el valor y sigue; si es <code>Err</code>, <strong>sal de la función</strong> devolviendo ese error». Es un <code>match</code> con un <code>return</code> dentro, en un solo carácter. Solo se puede usar en una función que devuelva <code>Result</code> (u <code>Option</code>), por eso <code>main</code> ahora devuelve uno.</p>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c">let ruta = <span class="part" data-n="1">env::args()</span><span class="part" data-n="2">.nth(1)</span><span class="part" data-n="3">.ok_or(&quot;falta el archivo del log&quot;)</span><span class="part" data-n="4">?</span>;</span></span></code></pre></div><ol class="parts"><li data-n="1"><code>env::args()</code> los argumentos del programa, como en el 02</li><li data-n="2"><code>.nth(1)</code> el segundo (el primero es el nombre del programa); devuelve un <code>Option</code>, porque puede no haberlo</li><li data-n="3"><code>.ok_or(&quot;falta el archivo del log&quot;)</code> convierte el <code>Option</code> en <code>Result</code>: <code>Some(x)</code> pasa a <code>Ok(x)</code> y <code>None</code>, a <code>Err</code> con este mensaje</li><li data-n="4"><code>?</code> si es <code>Err</code>, <code>main</code> termina aquí y devuelve el error; si es <code>Ok</code>, <code>ruta</code> es el <code>String</code></li></ol></figure>
+<ul><li><code>Result&lt;(), Box&lt;dyn Error&gt;&gt;</code>: si todo va bien, <code>main</code> devuelve <code>Ok(())</code>, el «nada» de Rust (la tupla vacía, <code>()</code>). <code>Box&lt;dyn Error&gt;</code> es una caja donde cabe <strong>cualquier</strong> error: el <button type="button" class="term" popovertarget="gl-5"><code>&amp;str</code></button><span class="gloss" id="gl-5" popover><strong>&amp;str</strong> Una vista de solo lectura a un texto UTF-8 que vive en otro sitio. Los literales (<code>&quot;GET&quot;</code>) son <code>&amp;str</code>. Ver <a href="03-variables-tipos.html">03, paso 8</a>. <a href="glosario.html#str">Glosario →</a></span> de <code>ok_or</code> y el <code>io::Error</code> de <code>read_to_string</code>, que son tipos distintos. <code>?</code> mete cada uno en la caja solo. Cómo funciona <code>dyn</code> lo verás en el 09; por ahora, es el tipo de error cómodo para <code>main</code>.</li><li>Cuando <code>main</code> devuelve <code>Err</code>, Rust escribe <code>Error:</code> y el error con <code>{:?}</code> en la salida de errores, y sale con el código 1 (no 101: no es un pánico, es un error previsto).</li><li>El error del archivo no dice <strong>qué</strong> archivo no existe. Lo arreglas en el paso 7.</li></ul>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> <code>?</code> hace lo que hace una excepción al subir por las funciones, pero a la vista: cada <code>?</code> marca un punto donde la función puede terminar con un error, y la firma (<code>-&gt; Result</code>) lo declara. Nada sube sin que lo veas.</p></aside>
+<h3 id="paso-5-un-error-propio-para-las-líneas" class="step"><label><input type="checkbox" class="step-check" data-key="07-errores:5"><span>Paso 5 — Un error propio para las líneas</span></label></h3>
+<p>Una línea puede fallar de tres formas: que le falten campos, que el estado no sea un número o que los bytes no lo sean. Un <code>enum</code> las nombra a las tres, con el dato que ayuda a entender cada una. <code>desde_linea</code> vuelve, ahora devolviendo un <code>Result</code> con ese error:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>use std::env;
+use std::error::Error;
+use std::fs;
+
+#[derive(Debug)]
+struct Peticion {
+    ip: String,
+    metodo: String,
+    ruta: String,
+    estado: u16,
+    bytes: u64,
+}
+
+#[derive(Debug)]
+enum ErrorLinea {
+    Corta(usize),
+    Estado(String),
+    Bytes(String),
+}
+
+impl Peticion {
+    fn desde_linea(linea: &amp;str) -&gt; Result&lt;Peticion, ErrorLinea&gt; {
+        let campos: Vec&lt;&amp;str&gt; = linea.split_whitespace().collect();
+        if campos.len() &lt; 10 {
+            return Err(ErrorLinea::Corta(campos.len()));
+        }
+        let estado = campos[8].parse::&lt;u16&gt;()?;
+        let bytes = campos[9].parse::&lt;u64&gt;()?;
+        Ok(Peticion {
+            ip: campos[0].to_string(),
+            metodo: campos[5].trim_start_matches(&#x27;&quot;&#x27;).to_string(),
+            ruta: campos[6].to_string(),
+            estado,
+            bytes,
+        })
+    }
+}
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let ruta = env::args().nth(1).ok_or(&quot;falta el archivo del log&quot;)?;
+    let texto = fs::read_to_string(&amp;ruta)?;
+    let mut bytes = 0;
+    for (i, linea) in texto.lines().enumerate() {
+        match Peticion::desde_linea(linea) {
+            Ok(p) =&gt; {
+                println!(&quot;{} {} {} → {}&quot;, p.ip, p.metodo, p.ruta, p.estado);
+                bytes += p.bytes;
+            }
+            Err(e) =&gt; println!(&quot;línea {}: {e:?}&quot;, i + 1),
+        }
+    }
+    println!(&quot;bytes: {bytes}&quot;);
+    Ok(())
+}</code></pre></div>
+<p><code>parse::&lt;u16&gt;()</code> es lo mismo que <code>parse()</code> con el tipo dicho en el sitio: la sintaxis <code>::&lt;…&gt;</code> se llama <em>turbofish</em>. Equivale a <code>let estado: u16 = …</code>. <code>enumerate()</code> numera las líneas desde 0 (por eso el <code>i + 1</code>); los <button type="button" class="term" popovertarget="gl-6">iteradores</button><span class="gloss" id="gl-6" popover><strong>Iterador</strong> Algo que da elementos de uno en uno (<code>v.iter()</code>, <code>texto.lines()</code>). Los adaptadores como <code>map</code> y <code>filter</code> son perezosos: no hacen nada hasta que un método final (<code>sum</code>, <code>count</code>, <code>collect</code>) recorre el iterador. Ver <a href="08-colecciones.html">08, paso 4</a>. <a href="glosario.html#iterador">Glosario →</a></span> llegan en el 08.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -- ../accesos.log</span></span>
+<span class="out">   Compiling lector v0.1.0 (/home/ana/rust/lab/lector)</span>
+<span class="out">error[E0277]: `?` couldn&#x27;t convert the error to `ErrorLinea`</span>
+<span class="out">  --&gt; src/main.rs:27:46</span>
+<span class="out">   |</span>
+<span class="out">27 |         let estado = campos[8].parse::&lt;u16&gt;()?;</span>
+<span class="out">   |                                --------------^ the trait `From&lt;ParseIntError&gt;` is not implemented for `ErrorLinea`</span>
+<span class="out">   |                                |</span>
+<span class="out">   |                                this can&#x27;t be annotated with `?` because it has type `Result&lt;_, ParseIntError&gt;`</span>
+<span class="out">   |</span>
+<span class="out">note: `ErrorLinea` needs to implement `From&lt;ParseIntError&gt;`</span>
+<span class="out">  --&gt; src/main.rs:15:1</span>
+<span class="out">   |</span>
+<span class="out">15 | enum ErrorLinea {</span>
+<span class="out">   | ^^^^^^^^^^^^^^^</span>
+<span class="out">   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait</span>
+<span class="out"></span>
+<span class="out">error[E0277]: `?` couldn&#x27;t convert the error to `ErrorLinea`</span>
+<span class="out">  --&gt; src/main.rs:28:45</span>
+<span class="out">   |</span>
+<span class="out">28 |         let bytes = campos[9].parse::&lt;u64&gt;()?;</span>
+<span class="out">   |                               --------------^ the trait `From&lt;ParseIntError&gt;` is not implemented for `ErrorLinea`</span>
+<span class="out">   |                               |</span>
+<span class="out">   |                               this can&#x27;t be annotated with `?` because it has type `Result&lt;_, ParseIntError&gt;`</span>
+<span class="out">   |</span>
+<span class="out">note: `ErrorLinea` needs to implement `From&lt;ParseIntError&gt;`</span>
+<span class="out">  --&gt; src/main.rs:15:1</span>
+<span class="out">   |</span>
+<span class="out">15 | enum ErrorLinea {</span>
+<span class="out">   | ^^^^^^^^^^^^^^^</span>
+<span class="out">   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait</span>
+<span class="out"></span>
+<span class="out">For more information about this error, try `rustc --explain E0277`.</span>
+<span class="out">error: could not compile `lector` (bin &quot;lector&quot;) due to 2 previous errors</span></code></pre></div>
+<p>Léelo de arriba abajo: <code>?</code> intenta <strong>convertir</strong> el error. <code>parse</code> da un <code>ParseIntError</code> y la función promete devolver un <code>ErrorLinea</code>; el compilador no sabe pasar de uno a otro. La última nota lo explica: <code>?</code> convierte con el <button type="button" class="term" popovertarget="gl-7">trait</button><span class="gloss" id="gl-7" popover><strong>Trait</strong> Un conjunto de comportamientos que un tipo implementa, como las <code>interface</code> de TS o los <code>Protocol</code> de Python. La suma, la división o el formato <code>{:?}</code> son traits; <code>Display</code>, <code>Error</code> y <code>From</code> también. Se implementan con <code>impl Trait for Tipo</code>. Ver <a href="09-traits.html">09 · Traits y genéricos</a>. <a href="glosario.html#trait">Glosario →</a></span> <code>From</code>. En <code>main</code> funcionaba porque <code>Box&lt;dyn Error&gt;</code> sabe recibir cualquier error; tu <code>ErrorLinea</code>, no.</p>
+<p>Hay dos formas de arreglarlo: decirle a Rust cómo convertir (<code>impl From&lt;ParseIntError&gt; for ErrorLinea</code>, en el 09) o convertir tú cada error en el sitio. Ahora, la segunda: además, así cada error dice <strong>qué campo</strong> falló, cosa que el <code>ParseIntError</code> no sabe.</p>
+<h3 id="paso-6-map-err-cada-error-con-su-contexto" class="step"><label><input type="checkbox" class="step-check" data-key="07-errores:6"><span>Paso 6 — <code>map_err</code>: cada error, con su contexto</span></label></h3>
+<p>Cambia las dos líneas de <code>parse</code> por estas:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>        let estado = campos[8]
+            .parse::&lt;u16&gt;()
+            .map_err(|_| ErrorLinea::Estado(campos[8].to_string()))?;
+        let bytes = campos[9]
+            .parse::&lt;u64&gt;()
+            .map_err(|_| ErrorLinea::Bytes(campos[9].to_string()))?;</code></pre></div>
+<p>Añade, debajo del <code>enum</code>, un <code>impl</code> con un método que describa cada error (como <code>Clase::descripcion</code> en el 06):</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>impl ErrorLinea {
+    fn descripcion(&amp;self) -&gt; String {
+        match self {
+            ErrorLinea::Corta(n) =&gt; format!(&quot;faltan campos (tiene {n} de 10)&quot;),
+            ErrorLinea::Estado(texto) =&gt; format!(&quot;el estado no es un número: {texto}&quot;),
+            ErrorLinea::Bytes(texto) =&gt; format!(&quot;los bytes no son un número: {texto}&quot;),
+        }
+    }
+}</code></pre></div>
+<p>Y en <code>main</code>, el brazo <code>Err</code>, para usarlo:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>            Err(e) =&gt; println!(&quot;línea {}: {}&quot;, i + 1, e.descripcion()),</code></pre></div>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -- ../accesos.log</span></span>
+<span class="out">   Compiling lector v0.1.0 (/home/ana/rust/lab/lector)</span>
+<span class="out">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s</span>
+<span class="out">     Running `target/debug/lector ../accesos.log`</span>
+<span class="out">10.0.0.51 GET /static/app.js → 500</span>
+<span class="out">10.0.3.208 POST / → 200</span>
+<span class="out">10.0.3.167 GET /static/app.js → 200</span>
+<span class="out">10.0.2.46 GET / → 301</span>
+<span class="out">10.0.3.171 GET /static/style.css → 200</span>
+<span class="out">línea 6: el estado no es un número: 2OO</span>
+<span class="out">línea 7: faltan campos (tiene 7 de 10)</span>
+<span class="out">bytes: 196433</span></code></pre></div>
+<figure class="anatomy"><div class="code console"><div class="code-bar"><span class="lang">anatomía del código</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="c"><span class="part" data-n="1">.map_err(</span><span class="part" data-n="2">|_|</span> <span class="part" data-n="3">ErrorLinea::Estado(campos[8].to_string())</span>)<span class="part" data-n="4">?</span>;</span></span></code></pre></div><ol class="parts"><li data-n="1"><code>.map_err(</code> si el <code>Result</code> es <code>Err</code>, cambia el error por otro; si es <code>Ok</code>, no lo toca</li><li data-n="2"><code>|_|</code> una función sin nombre (una <em>closure</em>, en el 08) que recibe el error original; <code>_</code> porque no lo usa</li><li data-n="3"><code>ErrorLinea::Estado(campos[8].to_string())</code> el error nuevo: la variante <code>Estado</code> con el texto que no se pudo convertir</li><li data-n="4"><code>?</code> ahora el error ya es un <code>ErrorLinea</code>, el que promete la función, y <code>?</code> lo devuelve tal cual</li></ol></figure>
+<p>Las dos líneas malas ya no detienen nada: <code>desde_linea</code> devuelve su error, <code>main</code> lo describe y sigue con la siguiente. Y una línea con el estado <code>2OO</code> ya no se cuela como «estado 0», como pasaba con el atajo del 06.</p>
+<aside class="callout tip"><svg class="icon i-lightbulb c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><p>¿Por qué <code>descripcion</code> y no <code>{e:?}</code>? Pruébalo: con el <code>{:?}</code> del paso 5 el programa funciona, pero el compilador avisa <code>field &#x27;0&#x27; is never read</code> en cada variante: el <code>Debug</code> derivado no cuenta como uso. Un método que lee los datos es la solución honesta; en el 09, el trait <code>Display</code> hará que <code>{e}</code> funcione con tus errores igual que con <code>ParseIntError</code>.</p></aside>
+<h3 id="paso-7-contexto-para-el-error-del-archivo-y-stderr" class="step"><label><input type="checkbox" class="step-check" data-key="07-errores:7"><span>Paso 7 — Contexto para el error del archivo y <code>stderr</code></span></label></h3>
+<p>Dos detalles más en <code>main</code>: que el error del archivo diga qué archivo era, y que los errores vayan a la salida de errores. Cambia <code>main</code> por este:</p>
+<div class="code"><div class="code-bar"><span class="lang">rust</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code>fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let ruta = env::args().nth(1).ok_or(&quot;falta el archivo del log&quot;)?;
+    let texto = fs::read_to_string(&amp;ruta).map_err(|e| format!(&quot;{ruta}: {e}&quot;))?;
+    let mut validas = 0;
+    let mut bytes = 0;
+    for (i, linea) in texto.lines().enumerate() {
+        match Peticion::desde_linea(linea) {
+            Ok(p) =&gt; {
+                println!(&quot;{} {} {} → {}&quot;, p.ip, p.metodo, p.ruta, p.estado);
+                validas += 1;
+                bytes += p.bytes;
+            }
+            Err(e) =&gt; eprintln!(&quot;línea {}: {}&quot;, i + 1, e.descripcion()),
+        }
+    }
+    println!(&quot;válidas: {validas}, bytes: {bytes}&quot;);
+    Ok(())
+}</code></pre></div>
+<p>El archivo completo está en <a href="../exercises/07-errores/solution/main.rs"><code>solution/main.rs</code></a>.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../no-existe.log</span></span>
+<span class="out">Error: &quot;../no-existe.log: No such file or directory (os error 2)&quot;</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../accesos.log 2&gt;/dev/null</span></span>
+<span class="out">10.0.0.51 GET /static/app.js → 500</span>
+<span class="out">10.0.3.208 POST / → 200</span>
+<span class="out">10.0.3.167 GET /static/app.js → 200</span>
+<span class="out">10.0.2.46 GET / → 301</span>
+<span class="out">10.0.3.171 GET /static/style.css → 200</span>
+<span class="out">válidas: 5, bytes: 196433</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo run -q -- ../accesos.log &gt;/dev/null</span></span>
+<span class="out">línea 6: el estado no es un número: 2OO</span>
+<span class="out">línea 7: faltan campos (tiene 7 de 10)</span></code></pre></div>
+<ul><li><code>map_err(|e| format!(&quot;{ruta}: {e}&quot;))</code> cambia el <code>io::Error</code> por un <button type="button" class="term" popovertarget="gl-8"><code>String</code></button><span class="gloss" id="gl-8" popover><strong>String</strong> Un texto UTF-8 propio, guardado en el <em>heap</em>, que puede crecer. Ver <a href="03-variables-tipos.html">03, paso 8</a>. <a href="glosario.html#string">Glosario →</a></span> con la ruta y el mensaje del error. Aquí la <em><button type="button" class="term" popovertarget="gl-9">closure</button><span class="gloss" id="gl-9" popover><strong>Closure</strong> Una función sin nombre escrita en el sitio, como <code>|p| p.bytes</code>, que puede leer las variables de su alrededor. Es el <code>p =&gt; p.bytes</code> de TS o el <code>lambda p: p.bytes</code> de Python. Ver <a href="08-colecciones.html">08, paso 4</a>. <a href="glosario.html#closure">Glosario →</a></span></em> sí usa el error que recibe (<code>e</code>). <code>?</code> mete el <code>String</code> en la <code>Box&lt;dyn Error&gt;</code>.</li><li><code>eprintln!</code> es <code>println!</code> hacia la <strong>salida de errores</strong> (<code>stderr</code>). Con <code>2&gt;/dev/null</code> desaparecen los avisos y queda el resultado limpio; con <code>&gt;/dev/null</code>, solo los avisos. Así otro programa puede leer tu salida sin mezclarla con los problemas.</li></ul>
+<p>El resultado es la regla de este ejercicio: <strong>en una biblioteca, devuelve errores; decide qué hacer con ellos lo más arriba posible</strong>. <code>desde_linea</code> no imprime ni se detiene: dice qué falló. Es <code>main</code> quien decide saltar la línea, contarla y avisar.</p>
+<aside class="callout compare"><svg class="icon i-arrow-left-right c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><p><strong>Si vienes de TS o Python:</strong> <code>eprintln!</code> es <code>console.error</code> o <code>print(..., file=sys.stderr)</code>. Y <code>map_err</code> con contexto es lo que en Python haces con <code>raise ErrorNuevo(...) from e</code>.</p></aside>
+<h2 id="verifica">Verifica</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">bash exercises/07-errores/check.sh</span></span></code></pre></div>
+<h2 id="retos">Retos</h2>
+<p><em>Dificultad: ⭐ aplica lo que acabas de ver · ⭐⭐ necesitas una opción nueva (búscala con <code>--help</code>) · ⭐⭐⭐ combina varias piezas o investiga.</em></p>
+<p>Los tipos ya están definidos (<code>ErrorLinea</code> y una <code>Peticion</code> más corta): escribe el cuerpo de las funciones hasta que <code>cargo test</code> pase.</p>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">cp -r exercises/07-errores/retos lab/retos-07</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd lab/retos-07</span></span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cargo test 2&gt;&amp;1 | grep -E &#x27;^test |test result&#x27;</span></span>
+<span class="out">test tests::reto1_ruta ... FAILED</span>
+<span class="out">test tests::reto2_estado ... FAILED</span>
+<span class="out">test tests::reto3_bytes ... FAILED</span>
+<span class="out">test tests::reto4_desde_linea ... FAILED</span>
+<span class="out">test tests::reto5_bytes_totales ... FAILED</span>
+<span class="out">test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+<span class="cmd"><span class="prompt">$ </span><span class="c">cd ../..</span></span></code></pre></div>
+<p>Abre <code>lab/retos-07/src/lib.rs</code>:</p>
+<ol><li>⭐ <code>ruta</code>: el séptimo campo de una línea, o <code>None</code> si no lo hay. Con <code>get</code> y <code>?</code>, sin <code>if</code> ni <code>match</code>.</li><li>⭐ <code>estado</code>: el texto como <code>u16</code>, o <code>ErrorLinea::Estado</code> con el texto.</li><li>⭐⭐ <code>bytes</code>: como <code>estado</code>, pero <code>-</code> (una respuesta sin cuerpo) cuenta como 0.</li><li>⭐⭐ <code>Peticion::desde_linea</code>, con los retos 2 y 3 y <code>?</code>. Un estado fuera de 100 a 599 (como <code>999</code>) también es <code>ErrorLinea::Estado</code>.</li><li>⭐⭐⭐ <code>bytes_totales</code>: suma los bytes de todas las líneas; la primera inválida lo detiene todo y devuelve su número de línea junto con el error.</li></ol>
+<details>
+<summary>Pistas</summary>
+<ul><li><strong>1.</strong> <code>campos.get(6)</code> devuelve un <code>Option&lt;&amp;&amp;str&gt;</code>. <code>?</code> también funciona con <code>Option</code>, en una función que devuelve <code>Option</code>: con <code>None</code>, sale devolviendo <code>None</code>.</li><li><strong>2.</strong> Es el <code>map_err</code> del paso 6, sin el <code>?</code>: el <code>Result</code> que da <code>map_err</code> ya es lo que devuelve la función.</li><li><strong>3.</strong> Antes de <code>parse</code>, un <code>if texto == &quot;-&quot;</code> con <code>return Ok(0);</code>.</li><li><strong>4.</strong> <code>estado(campos[8])?</code> ya da un <code>ErrorLinea</code>: no hace falta <code>map_err</code>. Para el rango, <code>(100..=599).contains(&amp;estado)</code>.</li><li><strong>5.</strong> El <code>for (i, linea) in texto.lines().enumerate()</code> del paso 5 y un <code>map_err</code> que convierta el error en la tupla <code>(i + 1, e)</code>.</li></ul>
+</details>
+<p>Soluciones en <a href="../exercises/07-errores/solution/README.md"><code>solution/</code></a>.</p>
+<h2 id="limpieza">Limpieza</h2>
+<div class="code console"><div class="code-bar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">terminal</span><button class="copy" type="button"><svg class="icon i-copy " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon i-check " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copiar</span></button></div><pre><code><span class="cmd"><span class="prompt">$ </span><span class="c">rm -rf lab/lector lab/retos-07</span></span></code></pre></div>
+<p>O consérvalos y borra solo lo compilado con <code>cargo clean</code> dentro de cada uno. El log <code>lab/accesos.log</code> lo vuelves a generar en el 08.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#antes-de-empezar">Antes de empezar</a></li><li><a href="#pasos">Pasos</a></li><li><a href="#verifica">Verifica</a></li><li><a href="#retos">Retos</a></li><li><a href="#limpieza">Limpieza</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="06-structs-enums.html"><small>← Anterior</small>Structs, enums y `match`</a><a class="next" href="08-colecciones.html"><small>Siguiente →</small>Colecciones e iteradores</a></nav>
+    <p class="src">Fuente: <code>exercises/07-errores/README.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="rust";window.LAB_STEPS={"00-conceptos": 0, "01-instalacion": 6, "02-hola-cargo": 9, "03-variables-tipos": 10, "04-funciones": 10, "05-ownership": 11, "06-structs-enums": 7, "07-errores": 7, "08-colecciones": 7, "09-traits": 8, "10-modulos": 8, "11-migracion": 6, "12-reto-final": 5, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

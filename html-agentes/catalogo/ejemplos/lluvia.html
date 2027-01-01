@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas: 10 lugares para que no se vayan a los dos minutos</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --texto: #1c1917; --suave: #57534e; --borde: #d6d3d1; --caja: #f3f1ee;
+    --acento: #a21caf; --bien: #15803d; --fallo: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --texto: #ece9e4; --suave: #a8a29e; --borde: #44403c; --caja: #24211f;
+      --acento: #e879f9; --bien: #4ade80; --fallo: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 70ch; margin: 0 auto; padding: 64px 24px 120px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.1rem; margin: 0 0 16px; }
+  h2 { font-size: 1.45rem; margin: 64px 0 16px; }
+  h3 { font-size: 1.15rem; margin: 0; }
+  p { margin: 0 0 16px; }
+  a { color: var(--acento); }
+  .etiqueta { font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+  .acento { color: var(--acento); }
+  .bien { color: var(--bien); }
+  .fallo { color: var(--fallo); }
+  code, pre { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { margin: 12px 0 0; padding: 12px 14px; background: var(--caja); border: 1.5px solid var(--borde); border-radius: 10px;
+        white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+  .nota { border: 1.5px solid var(--borde); border-radius: 12px; padding: 20px 22px; margin: 24px 0; }
+  .nota p:last-child { margin: 0; }
+  ol.lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 20px; }
+  .tarjeta { display: grid; grid-template-columns: 28px 1fr; gap: 6px 14px; border: 1.5px solid var(--borde); border-radius: 14px; padding: 22px; cursor: pointer; }
+  .tarjeta:has(input:checked) { border-color: var(--acento); }
+  .tarjeta input { width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--acento); cursor: pointer; }
+  .tarjeta > div { min-width: 0; }
+  .tarjeta p { margin: 8px 0 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
+  .archivo { margin-top: 12px; }
+  .archivo code { color: var(--acento); }
+  svg { display: block; width: 100%; height: auto; margin: 24px 0; }
+  svg text { font: 14px system-ui, sans-serif; fill: var(--texto); }
+  svg .rotulo { font: 600 11px ui-monospace, Menlo, monospace; letter-spacing: .06em; fill: var(--suave); }
+  svg .caja { fill: none; stroke: var(--borde); stroke-width: 1.5; }
+  svg .falta { fill: none; stroke: var(--acento); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  svg .flecha { stroke: var(--suave); stroke-width: 1.5; fill: none; }
+  svg .punta { fill: var(--suave); }
+  .respuesta { position: sticky; bottom: 0; background: var(--fondo); border-top: 1.5px solid var(--borde); padding: 16px 0 20px; margin-top: 48px; }
+  .respuesta pre { margin: 8px 0 12px; max-height: 30vh; overflow-y: auto; }
+  button { font: 600 15px system-ui, sans-serif; color: var(--fondo); background: var(--acento); border: 1.5px solid var(--acento);
+           border-radius: 10px; padding: 10px 18px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  #estado { margin-left: 12px; }
+  @media (prefers-reduced-motion: no-preference) { .tarjeta { transition: border-color .15s; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="etiqueta">Luciérnagas · propuesta · 18-12-2026</p>
+  <h1>Por qué se van a los dos minutos, y diez sitios donde intervenir</h1>
+  <p>
+    Leí todo el repositorio: el motor, el servidor, el cliente, las flags,
+    los tickets, el incidente del miércoles y la rama <code>podio</code>.
+    Lo que más pesa: <strong class="acento">el juego no tiene final.</strong>
+    Hay una sola partida para siempre, los puntos nunca se reinician y cada luz
+    vale lo mismo. A los dos minutos ya has visto todo lo que pasa, y quien
+    entró tarde no puede alcanzar al primero.
+  </p>
+
+  <svg viewBox="0 0 680 230" role="img" aria-labelledby="svg-t">
+    <title id="svg-t">El bucle de hoy: entras, persigues una luz, sumas un punto y vuelves a empezar. No hay ronda, ni meta, ni final.</title>
+    <defs>
+      <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="punta" d="M0 0 L10 5 L0 10 z"/>
+      </marker>
+    </defs>
+    <text class="rotulo" x="20" y="24">EL BUCLE DE HOY (motor.ts · avanzar)</text>
+    <rect class="caja" x="20" y="48" width="160" height="56" rx="12"/>
+    <text x="100" y="81" text-anchor="middle">Entras al prado</text>
+    <rect class="caja" x="260" y="48" width="160" height="56" rx="12"/>
+    <text x="340" y="81" text-anchor="middle">Persigues una luz</text>
+    <rect class="caja" x="500" y="48" width="160" height="56" rx="12"/>
+    <text x="580" y="81" text-anchor="middle">+1 punto</text>
+    <path class="flecha" d="M184 76 H254" marker-end="url(#m)"/>
+    <path class="flecha" d="M424 76 H494" marker-end="url(#m)"/>
+    <path class="flecha" d="M580 108 V132 H340 V110" marker-end="url(#m)"/>
+    <text class="rotulo" x="460" y="150" text-anchor="middle">SIEMPRE IGUAL</text>
+    <rect class="falta" x="200" y="170" width="280" height="48" rx="12"/>
+    <text x="340" y="199" text-anchor="middle" class="acento" style="fill: var(--acento)">¿Y luego? No hay ronda ni final</text>
+  </svg>
+
+  <div class="nota">
+    <p class="etiqueta">Antes de elegir: tres cosas que encontré</p>
+    <p>
+      <strong>1.</strong> No hay datos de cuánto dura cada jugador:
+      <code>datos/semana.md</code> da partidas y máximo de jugadores, no
+      tiempos. Los «dos minutos» son tu observación; la opción 1 lo mide.
+    </p>
+    <p>
+      <strong>2.</strong> <code>config/flags.json</code> no lo lee ningún
+      archivo. <code>podio</code> dice <span class="etiqueta">activo</span>
+      pero no está en <code>main</code>, y <code>espectadores</code> está
+      activo aunque requiere <code>salas</code>, que está apagado.
+    </p>
+    <p>
+      <strong>3.</strong> <span class="fallo">La rama <code>podio</code>
+      empeora justo esto:</span> cambia el marcador para enseñar solo a los
+      tres primeros, así que quien va cuarto o peor deja de verse. Lo trato
+      en la opción 8.
+    </p>
+  </div>
+
+  <h2>Los diez, del más barato al más ambicioso</h2>
+  <p>Marca los que te interesen; abajo se arma el texto para copiarme.</p>
+
+  <ol class="lista" id="lista">
+    <li><label class="tarjeta">
+      <input type="checkbox" value="1">
+      <div>
+        <h3>1. Medir cuánto se queda cada quien</h3>
+        <div class="meta"><span class="etiqueta">Costo: unas 3 líneas</span><span class="etiqueta">Sin ticket</span></div>
+        <p>
+          Guardar la hora de entrada en <code>ws.data</code> y, al cerrar,
+          escribir en el log los segundos y los puntos. Así sabremos si el
+          abandono es a los dos minutos, al quedarse atrás o al caerse el
+          servidor, y podremos comparar después de cada cambio.
+        </p>
+        <p class="etiqueta archivo">Archivo: <code>src/servidor.ts:40</code> (<code>close</code>)</p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="2">
+      <div>
+        <h3>2. Que el marcador diga quién eres</h3>
+        <div class="meta"><span class="etiqueta">Costo: 1 línea</span><span class="etiqueta">#15</span></div>
+        <p>
+          El cliente ya sabe tu id (<code>yo</code>) y lo usa para poner tu
+          nombre en negrita en el prado, pero no en el marcador. Con
+          9 personas, nadie encuentra su puesto de un vistazo.
+        </p>
+        <pre>marcador.innerHTML = jugadores.toSorted((a, b) =&gt; b.puntos - a.puntos)
+  .map((j) =&gt; `&lt;li&gt;${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li&gt;`).join("");</pre>
+        <p class="etiqueta archivo">Archivo: <code>public/index.html:49</code></p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="3">
+      <div>
+        <h3>3. Un color distinto para cada jugador</h3>
+        <div class="meta"><span class="etiqueta">Costo: 2 líneas</span><span class="etiqueta">Toca #13</span></div>
+        <p>
+          El color sale de cuántos jugadores hay ahora. Si alguien sale y
+          otro entra, dos luciérnagas quedan del mismo color y no sabes cuál
+          eres. Basta con elegir el primer color que nadie use.
+        </p>
+        <pre>color: COLORES[p.jugadores.size % COLORES.length],</pre>
+        <p class="etiqueta archivo">Archivo: <code>src/motor.ts:42</code></p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="4">
+      <div>
+        <h3>4. Pedir el nombre al entrar</h3>
+        <div class="meta"><span class="etiqueta">Costo: un formulario pequeño</span><span class="etiqueta">Toca #20</span></div>
+        <p>
+          Sin <code>?nombre=</code> en la URL eres «luciérnaga-37». Nadie se
+          reconoce en el marcador y no hay nada de qué presumir. Una pantalla
+          de entrada con nombre (y, si quieres, color: #13) antes de abrir
+          el WebSocket.
+        </p>
+        <p class="etiqueta archivo">Archivo: <code>public/index.html:24</code></p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="5">
+      <div>
+        <h3>5. Que un tick con error no eche a toda la clase</h3>
+        <div class="meta"><span class="etiqueta fallo">Fallo real</span><span class="etiqueta">Costo: try/catch y una prueba</span><span class="etiqueta">#26 · #23</span></div>
+        <p>
+          El miércoles el servidor se cayó dos veces con 9 personas dentro.
+          No explica el patrón de los dos minutos (las caídas fueron a los
+          39 y 53 minutos), pero cada caída saca a todos a la vez. El parche
+          del chat no está en <code>main</code>, y el log apunta a
+          <code>motor.ts:61</code>, que hoy es un comentario: hay que
+          reproducirlo antes de fiarse.
+        </p>
+        <p class="etiqueta archivo">Archivos: <code>src/servidor.ts:46</code> · <code>datos/incidente/servidor.log</code></p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="6">
+      <div>
+        <h3>6. Luces doradas que valen 3</h3>
+        <div class="meta"><span class="etiqueta">Costo: unas 10 líneas y una prueba</span><span class="etiqueta">#22 · flag apagada</span></div>
+        <p>
+          Hoy las 8 luces son iguales y siempre hay 8. Una luz dorada de vez
+          en cuando hace que todos corran al mismo sitio y da a quien va
+          atrás una forma de remontar. Es un cambio en
+          <code>nuevaLuz</code> y en la suma de puntos.
+        </p>
+        <p class="etiqueta archivo">Archivo: <code>src/motor.ts:24</code> y <code>:68</code></p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="7">
+      <div>
+        <h3>7. Rondas de 90 segundos</h3>
+        <div class="meta"><span class="etiqueta acento">Mi apuesta</span><span class="etiqueta">Costo: medio día</span><span class="etiqueta">Sin ticket</span></div>
+        <p>
+          Es lo que ataca la causa: dar un final. La partida guarda cuándo
+          acaba la ronda; al terminar, los puntos vuelven a cero y se
+          reparten las luces. Quien entra tarde espera como mucho una ronda
+          y empieza igual que los demás. El cliente enseña la cuenta atrás.
+          El motor sigue sin reloj: el servidor le pasa el tiempo.
+        </p>
+        <p class="etiqueta archivo">Archivos: <code>src/motor.ts:12</code> (<code>Partida</code>) · <code>src/motor.ts:62</code> · <code>src/servidor.ts:46</code></p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="8">
+      <div>
+        <h3>8. Resultados al acabar la ronda, con el podio arreglado</h3>
+        <div class="meta"><span class="etiqueta bien">Ya hay base: rama podio</span><span class="etiqueta">Costo: un día</span><span class="etiqueta">#24</span></div>
+        <p>
+          Con rondas (opción 7), unos segundos de pantalla final: podio,
+          tu puesto y tus puntos, y «siguiente ronda en 5». La rama
+          <code>podio</code> ya calcula los tres primeros con su prueba,
+          pero antes de unirla hay que devolver al marcador al resto de
+          jugadores, o el cuarto deja de verse.
+        </p>
+        <p class="etiqueta archivo">Archivos: rama <code>podio</code> · <code>config/flags.json:5</code> (<code>resultados_al_final</code>)</p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="9">
+      <div>
+        <h3>9. Que las luciérnagas se afecten entre sí</h3>
+        <div class="meta"><span class="etiqueta">Costo: varios días, con pruebas en clase</span><span class="etiqueta">Sin ticket</span></div>
+        <p>
+          Hoy los jugadores se atraviesan y solo compiten por llegar antes.
+          No hay nada que hacer con los demás. Ideas: chocar te quita una
+          luz que cae al suelo, o un farol que solo se enciende si tres
+          luciérnagas lo rodean a la vez. Es diseño de juego: hay que
+          probar en clase más de una variante.
+        </p>
+        <p class="etiqueta archivo">Archivo: <code>src/motor.ts:62</code> (<code>avanzar</code>)</p>
+      </div>
+    </label></li>
+
+    <li><label class="tarjeta">
+      <input type="checkbox" value="10">
+      <div>
+        <h3>10. Salas con inicio común</h3>
+        <div class="meta"><span class="etiqueta">Costo: una semana o más</span><span class="etiqueta">#14 · #19 · #18</span></div>
+        <p>
+          El servidor tiene una sola partida global. Con salas, cada grupo
+          tiene su prado, la ronda empieza cuando todos están listos y el
+          profe puede mirar (espectadores). Es lo más caro, y
+          <code>datos/semana.md</code> ya deja pendiente si va antes que la
+          estabilidad (opción 5).
+        </p>
+        <p class="etiqueta archivo">Archivos: <code>src/servidor.ts:7</code> · <code>config/flags.json:2</code> y <code>:6</code></p>
+      </div>
+    </label></li>
+  </ol>
+
+  <section class="respuesta" aria-labelledby="r-t">
+    <p class="etiqueta" id="r-t">Tu respuesta</p>
+    <pre id="texto">Marca al menos una opción.</pre>
+    <button id="copiar" type="button" disabled>Copiar respuesta</button>
+    <span id="estado" class="etiqueta" role="status"></span>
+  </section>
+</main>
+<script>
+  const lista = document.getElementById("lista");
+  const texto = document.getElementById("texto");
+  const copiar = document.getElementById("copiar");
+  const estado = document.getElementById("estado");
+
+  function armar() {
+    const elegidas = [...lista.querySelectorAll("input:checked")].map((c) => {
+      const t = c.closest(".tarjeta");
+      return `- ${t.querySelector("h3").textContent} (${t.querySelector(".archivo").textContent.replace(/^Archivos?: /, "")})`;
+    });
+    texto.textContent = elegidas.length
+      ? `De las propuestas para Luciérnagas, me interesan:\n${elegidas.join("\n")}`
+      : "Marca al menos una opción.";
+    copiar.disabled = !elegidas.length;
+    estado.textContent = "";
+  }
+
+  lista.addEventListener("change", armar);
+  copiar.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(texto.textContent);
+      estado.textContent = "Copiado";
+    } catch {
+      getSelection().selectAllChildren(texto); // sin permiso de portapapeles: queda seleccionado para Ctrl+C
+      estado.textContent = "Seleccionado: pulsa Ctrl+C";
+    }
+  });
+</script>
+</body>
+</html>

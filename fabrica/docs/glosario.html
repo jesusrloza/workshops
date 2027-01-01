@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glosario · Fábrica de software con agentes</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--accent:light-dark(#a16207,#d4a017);--accent-2:light-dark(#d97706,#f59e0b);--accent-soft:light-dark(#fef3c7,#3a2f0b);--accent-text:light-dark(#854d0e,#fde68a);--code-prompt:light-dark(#facc15,#facc15);--goal:light-dark(#a16207,#facc15);--goal-bg:light-dark(#fffbeb,#2a220a);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-factory " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg></span> Fábrica de software con agentes</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">El nuevo oficio</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Montar la fábrica</p><ul><li><a href="01-entorno.html" data-slug="01-entorno"><span class="nav-num">01</span><span class="nav-title">La bodega y su entorno</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-contrato.html" data-slug="02-contrato"><span class="nav-num">02</span><span class="nav-title">«Hecho» antes del código</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="03-disenar.html" data-slug="03-disenar"><span class="nav-num">03</span><span class="nav-title">Diseñar antes de delegar</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-linea.html" data-slug="04-linea"><span class="nav-num">04</span><span class="nav-title">Una tarea sola hasta el verde</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-revisor.html" data-slug="05-revisor"><span class="nav-num">05</span><span class="nav-title">Revisor nuevo y riesgo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-hilos.html" data-slug="06-hilos"><span class="nav-num">06</span><span class="nav-title">Varias a la vez</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-cola.html" data-slug="07-cola"><span class="nav-num">07</span><span class="nav-title">La cola y el tablero</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-bucle.html" data-slug="08-bucle"><span class="nav-num">08</span><span class="nav-title">El bucle externo</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="glosario.html" aria-current="page" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress"></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span> Glosario</h1>
+<aside class="callout note"><svg class="icon i-info c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><p>Los términos del taller en una o dos frases. En la guía HTML, la <strong>primera vez</strong> que aparece uno en cada página está subrayado con puntos: pasa el ratón por encima o tócalo para ver la definición.</p></aside>
+<h2 id="la-fábrica">La fábrica</h2>
+<h3 id="fábrica-de-software">Fábrica de software</h3>
+<p><em>También:</em> <code>fábrica</code></p>
+<p>Automatizar las partes del ciclo de desarrollo que tiene sentido automatizar, de la señal al código en <code>main</code>, con agentes donde antes trabajaba una persona.</p>
+<h3 id="a-oscuras">A oscuras</h3>
+<p><em>También:</em> <code>dark factory</code> · <code>lights-off</code></p>
+<p>Una fábrica en la que nadie escribe ni lee el código: entran specs y escenarios, sale software.</p>
+<h3 id="bucle-externo">Bucle externo</h3>
+<p>El repaso semanal de los resultados (reverts, rondas, costo) para ajustar las reglas de la fábrica.</p>
+<h3 id="corte-vertical">Corte vertical</h3>
+<p><em>También:</em> <code>cortes verticales</code></p>
+<p>Un hito que atraviesa todas las capas y ya se puede probar, en lugar de hacer primero toda la base de datos y luego toda la API.</p>
+<h2 id="verificar">Verificar</h2>
+<h3 id="contrato">Contrato</h3>
+<p>Las pruebas de aceptación de una tarea, escritas antes del código, en su propio commit y fuera del alcance del agente.</p>
+<h3 id="evidencia">Evidencia</h3>
+<p>Lo que demuestra que un cambio funciona sin leer todo el código: la salida del check, una captura, la prueba que pasa.</p>
+<h3 id="holdout">Holdout</h3>
+<p>Pruebas o escenarios que el agente no ve, guardados fuera del repo, para evaluar sin que pueda adaptarse a ellos.</p>
+<h3 id="hook-stop">Hook Stop</h3>
+<p><em>También:</em> <code>hook \</code>Stop\``</p>
+<p>Un script que corre cuando el agente quiere terminar; si sale con 2, lo manda de vuelta con el error.</p>
+<h3 id="regla-deny">Regla deny</h3>
+<p><em>También:</em> <code>reglas deny</code></p>
+<p>Una regla de <code>.claude/settings.json</code> que Claude Code aplica antes de que el agente decida nada: lo que prohíbe no pasa, diga lo que diga el prompt.</p>
+<h3 id="skill-verify">Skill verify</h3>
+<p><em>También:</em> <code>skill \</code>verify\``</p>
+<p>Instrucciones para que el agente use la app de verdad: arrancarla, recorrer lo que cambió, probar algo que debe fallar y mostrar la salida.</p>
+<h2 id="repartir">Repartir</h2>
+<h3 id="hilo">Hilo</h3>
+<p><em>También:</em> <code>hilos</code></p>
+<p>Una sesión del agente para una tarea, en su propio worktree. Varios hilos corren a la vez sin tocar los mismos archivos.</p>
+<h3 id="niveles-de-riesgo">Niveles de riesgo</h3>
+<p>Cuántas personas revisan un cambio según lo que toca (0, 1 o 2). Lo decide el cambio, no quien lo escribió.</p>
+<h3 id="cola">Cola</h3>
+<p>Las tareas firmadas que esperan su turno. Un script con reglas fijas decide cuál entra: la que tiene sitio y sus archivos libres.</p>
+<h3 id="triaje">Triaje</h3>
+<p>Decidir qué tickets entran. Un agente lo prepara (criterios, archivos y preguntas); la persona lo firma.</p>
+<h3 id="cupo">Cupo</h3>
+<p><em>También:</em> <code>límite de piezas en proceso</code></p>
+<p>Cuántas tareas puede haber en proceso a la vez, contando las que esperan tu firma.</p>
+<h2 id="la-planta">La planta</h2>
+<h3 id="taller-de-planos">Taller de planos</h3>
+<p>La parte interactiva de la fábrica: tú y un agente convierten una idea, una investigación o el pedido de un cliente en un contrato (spec, pruebas y maqueta).</p>
+<h3 id="línea-de-producción">Línea de producción</h3>
+<p>La parte que corre sin ti: un agente por tarea, el freno (<code>check.sh</code>), el revisor y el riesgo, hasta la evidencia.</p>
+<h3 id="freno">Freno</h3>
+<p><em>También:</em> <code>andón</code></p>
+<p>El hook <code>Stop</code> con <code>scripts/freno.sh</code>: mientras <code>check.sh</code> esté en rojo, el agente no puede terminar, como mucho 3 vueltas. En las plantas de Toyota se llama andón: la cuerda con la que cualquiera para la línea al ver un defecto.</p>
+<h3 id="poka-yoke">Poka-yoke</h3>
+<p>Diseño a prueba de errores: el error no se puede cometer. Aquí, las reglas deny.</p>
+<h3 id="galga">Galga</h3>
+<p><em>También:</em> <code>galgas</code></p>
+<p>Instrumento «pasa / no pasa» de una planta. Aquí, la prueba de aceptación.</p>
+<h3 id="kanban">Kanban</h3>
+<p>La cola visible de órdenes de trabajo, con un límite de cuántas están en proceso a la vez.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#la-fábrica">La fábrica</a></li><li><a href="#verificar">Verificar</a></li><li><a href="#repartir">Repartir</a></li><li><a href="#la-planta">La planta</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="08-bucle.html"><small>← Anterior</small>El bucle externo</a><a class="next" href="facilitador.html"><small>Siguiente →</small>Guía del facilitador</a></nav>
+    <p class="src">Fuente: <code>docs/md/glosario.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="fabrica";window.LAB_STEPS={"00-conceptos": 0, "01-entorno": 5, "02-contrato": 6, "03-disenar": 6, "04-linea": 5, "05-revisor": 5, "06-hilos": 6, "07-cola": 7, "08-bucle": 7, "glosario": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

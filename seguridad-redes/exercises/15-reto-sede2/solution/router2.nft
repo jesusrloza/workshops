@@ -1,0 +1,27 @@
+#!/usr/sbin/nft -f
+# Firewall de router2 (reto 15): el del reto 2 del 09, más estricto. Desde internet solo se ve el túnel, y solo
+# para router (198.51.100.2). La sede 2 solo habla con la oficina, y la oficina solo le hace ping: la sede 2 no
+# ofrece servicios. Sin salida directa a internet: se navega por el proxy de la central, a través del túnel.
+# Cargar:  nft -f /etc/router2.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+table inet filtro
+delete table inet filtro
+table inet filtro {
+	chain entrada {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname "lo" accept
+		iifname { "lan", "oficina" } icmp type echo-request accept
+		iifname "wan" ip saddr 198.51.100.2 udp dport { 500, 4500 } accept   # IKE, solo desde router
+		iifname "wan" ip saddr 198.51.100.2 meta l4proto esp accept         # ESP, solo desde router
+		log prefix "router2-descarta " group 1
+	}
+	chain reenvio {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname "lan" oifname "oficina" accept                       # la sede 2, a la oficina por el túnel
+		iifname "oficina" oifname "lan" icmp type echo-request accept # la oficina, a la sede 2: solo ping
+		log prefix "router2-descarta " group 1
+	}
+}

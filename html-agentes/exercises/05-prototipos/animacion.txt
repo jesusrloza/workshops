@@ -1,0 +1,8 @@
+Prototipa la animación de atrapar una luz en este juego (src/motor.ts y public/index.html) como un solo archivo HTML: la luz aislada en grande, que al hacer clic se apaga, suelta un «+1» que sube hacia un marcador de ejemplo, y el marcador cuenta uno más; otro clic la reinicia. Añade un selector de easing que cambie una variable --ease (al menos lineal, ease-out y resorte), controles de duración, la línea de tiempo de cada paso con su retraso y el CSS final para copiar. Respeta prefers-reduced-motion: con movimiento reducido, nada se desplaza ni crece; el cambio se ve igual, sin movimiento.
+
+Marcas para revisarlo con un script:
+- el elemento que se pulsa para reproducir lleva data-reproducir;
+- cada opción de easing lleva data-ease con su nombre;
+- el bloque con el CSS final lleva data-css-final.
+
+Guarda el archivo en salida/animacion.html.

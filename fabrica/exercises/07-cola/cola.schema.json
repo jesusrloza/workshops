@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "required": ["tareas", "preguntas"],
+  "properties": {
+    "tareas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ticket", "titulo", "rama", "archivos", "criterios", "espera"],
+        "properties": {
+          "ticket": {"type": "integer"},
+          "titulo": {"type": "string"},
+          "rama": {"type": "string", "pattern": "^cola-[0-9]+-[a-z0-9-]+$"},
+          "archivos": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "criterios": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string"}},
+          "espera": {"type": "array", "items": {"type": "integer"}}
+        }
+      }
+    },
+    "preguntas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ticket", "pregunta"],
+        "properties": {"ticket": {"type": "integer"}, "pregunta": {"type": "string"}}
+      }
+    }
+  }
+}

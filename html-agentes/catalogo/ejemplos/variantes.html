@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es" data-densidad="normal" data-enfasis="medio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · variantes de la fila del marcador</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --panel: #ffffff; --texto: #1c1917; --tenue: #6b645d;
+    --linea: #e4e0da; --linea-fuerte: #cfc9c1;
+    --acento: #a21caf; --acento-fondo: #fae8ff; --sobre-acento: #ffffff;
+    --borde-punto: rgb(0 0 0 / .3);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: ui-serif, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --panel: #221f1d; --texto: #ece8e3; --tenue: #a8a29e;
+      --linea: #3a3633; --linea-fuerte: #57514c;
+      --acento: #e879f9; --acento-fondo: #3b0d3f; --sobre-acento: #1a1816;
+      --borde-punto: rgb(255 255 255 / .25);
+    }
+  }
+  [data-densidad="compacta"] { --py: .15rem; --gap: .4rem; --fs: .875rem; }
+  [data-densidad="normal"]   { --py: .45rem; --gap: .6rem; --fs: 1rem; }
+  [data-densidad="amplia"]   { --py: .8rem;  --gap: .9rem; --fs: 1.125rem; }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem 6rem; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.1rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.35rem; margin: 0 0 .25rem; }
+  p { max-width: 70ch; }
+  .etq { font: 600 .72rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--tenue); }
+
+  .controles { position: sticky; top: 0; z-index: 10; background: var(--fondo); border-bottom: 1.5px solid var(--linea);
+    display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; padding: 1rem 0; margin: 2rem 0 2.5rem; }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  legend { float: left; margin-right: .6rem; }
+  .controles label { border: 1.5px solid var(--linea-fuerte); border-radius: 10px; padding: .15rem .7rem; cursor: pointer; font-size: .9rem; }
+  .controles label:has(:checked) { border-color: var(--acento); color: var(--acento); }
+  .controles label:has(:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .controles input { position: absolute; opacity: 0; pointer-events: none; }
+
+  figure.anatomia { margin: 0 0 1rem; }
+  figure.anatomia svg { width: 100%; height: auto; display: block; }
+  .svg-caja { fill: none; stroke: var(--linea-fuerte); stroke-width: 1.5; }
+  .svg-guia { stroke: var(--tenue); stroke-width: 1.5; }
+  .svg-etq { font: 600 12px var(--mono); letter-spacing: .06em; fill: var(--tenue); }
+  .svg-texto { font: 15px system-ui, sans-serif; fill: var(--texto); }
+
+  .variantes { list-style: none; padding: 0; margin: 0; display: grid; gap: 2.5rem; }
+  .variante { position: relative; border: 1.5px solid var(--linea); border-radius: 14px; padding: 1.5rem; background: var(--panel); outline: none; }
+  .variante:hover, .variante:focus-visible { border-color: var(--linea-fuerte); }
+  .variante:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .muestra { margin: 1.25rem 0; }
+  .muestra ol { list-style: none; margin: 0; padding: 0; }
+  .mejor { margin: 0; color: var(--tenue); }
+  .mejor .etq { margin-right: .5rem; }
+
+  .codigo { position: absolute; left: -1.5px; right: -1.5px; top: 100%; padding-top: .5rem; z-index: 5;
+    visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
+  .variante:hover .codigo, .variante:focus-within .codigo { visibility: visible; opacity: 1; }
+  .codigo-caja { background: var(--panel); border: 1.5px solid var(--linea-fuerte); border-radius: 12px; padding: 1rem 1.25rem; max-height: 65vh; overflow-y: auto; }
+  pre { margin: .35rem 0 1rem; font: .82rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+  pre:last-child { margin-bottom: 0; }
+  .base { border: 1.5px solid var(--linea); border-radius: 14px; padding: 1.25rem 1.5rem; margin-top: 2.5rem; background: var(--panel); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<style id="css-variantes"></style>
+</head>
+<body>
+<main>
+  <h1>La fila del marcador</h1>
+  <p>Ocho maneras de dibujar una fila del marcador de Luciérnagas. Todas usan los mismos cuatro jugadores; tú eres <code>luciérnaga-7</code>, en segundo lugar. Pasa el ratón por una variante (o llega a ella con Tab) para ver su HTML y su CSS.</p>
+
+  <figure class="anatomia" aria-labelledby="anat-pie">
+    <svg viewBox="0 0 680 170" role="img" aria-labelledby="anat-pie">
+      <rect class="svg-caja" x="20" y="62" width="640" height="48" rx="12"/>
+      <!-- medalla -->
+      <text class="svg-etq" x="52" y="30" text-anchor="middle">MEDALLA</text>
+      <line class="svg-guia" x1="52" y1="36" x2="52" y2="70"/>
+      <circle cx="52" cy="86" r="13" fill="#c0c4cc" stroke="var(--borde-punto)" stroke-width="1.5"/>
+      <text x="52" y="91" text-anchor="middle" style="font:700 13px system-ui;fill:#1c1917">2</text>
+      <!-- color -->
+      <circle cx="86" cy="86" r="7" fill="#38bdf8" stroke="var(--borde-punto)" stroke-width="1.5"/>
+      <line class="svg-guia" x1="86" y1="96" x2="86" y2="134"/>
+      <text class="svg-etq" x="86" y="150" text-anchor="middle">COLOR</text>
+      <!-- nombre -->
+      <text class="svg-texto" x="104" y="91">luciérnaga-7</text>
+      <text class="svg-etq" x="156" y="30" text-anchor="middle">NOMBRE</text>
+      <line class="svg-guia" x1="156" y1="36" x2="156" y2="74"/>
+      <!-- tú -->
+      <rect x="232" y="76" width="38" height="20" rx="10" fill="none" stroke="var(--acento)" stroke-width="1.5"/>
+      <text x="251" y="90" text-anchor="middle" style="font:600 11px var(--mono);fill:var(--acento)">TÚ</text>
+      <line class="svg-guia" x1="251" y1="96" x2="251" y2="134"/>
+      <text class="svg-etq" x="251" y="150" text-anchor="middle">«TÚ»</text>
+      <!-- puntos -->
+      <text x="638" y="93" text-anchor="end" style="font:600 20px var(--serif);fill:var(--texto)">37</text>
+      <text class="svg-etq" x="626" y="30" text-anchor="middle">PUNTOS</text>
+      <line class="svg-guia" x1="626" y1="36" x2="626" y2="72"/>
+    </svg>
+    <figcaption id="anat-pie" class="etq">Anatomía: medalla, color de la luciérnaga, nombre, «tú» y puntos</figcaption>
+  </figure>
+
+  <form class="controles" aria-label="Ajustes de vista">
+    <fieldset>
+      <legend class="etq">Densidad</legend>
+      <label><input type="radio" name="densidad" value="compacta"> compacta</label>
+      <label><input type="radio" name="densidad" value="normal" checked> normal</label>
+      <label><input type="radio" name="densidad" value="amplia"> amplia</label>
+    </fieldset>
+    <fieldset>
+      <legend class="etq">Énfasis de «tú»</legend>
+      <label><input type="radio" name="enfasis" value="sutil"> sutil</label>
+      <label><input type="radio" name="enfasis" value="medio" checked> medio</label>
+      <label><input type="radio" name="enfasis" value="fuerte"> fuerte</label>
+    </fieldset>
+  </form>
+
+  <ol class="variantes" id="variantes"></ol>
+
+  <section class="base">
+    <h2>Base común</h2>
+    <p class="mejor">Lo comparten todas las variantes: el punto de color, la etiqueta «tú», los niveles de énfasis y las variables de densidad.</p>
+    <pre id="css-base"></pre>
+  </section>
+</main>
+
+<script>
+const JUGADORES = [
+  { pos: 1, nombre: "Brisa", puntos: 42, color: "#facc15" },
+  { pos: 2, nombre: "luciérnaga-7", puntos: 37, color: "#38bdf8", yo: true },
+  { pos: 3, nombre: "Musgo", puntos: 29, color: "#4ade80" },
+  { pos: 4, nombre: "Candela", puntos: 12, color: "#f472b6" },
+];
+const LIDER = Math.max(...JUGADORES.map((j) => j.puntos));
+const medalla = (j) => ["🥇", "🥈", "🥉"][j.pos - 1] ?? "";
+const clase = (j) => `fila${j.yo ? " yo" : ""}`;
+const tu = (j) => (j.yo ? `\n  <span class="tu">tú</span>` : "");
+
+const BASE = `[data-densidad="compacta"] { --py: .15rem; --gap: .4rem; --fs: .875rem; }
+[data-densidad="normal"]   { --py: .45rem; --gap: .6rem; --fs: 1rem; }
+[data-densidad="amplia"]   { --py: .8rem;  --gap: .9rem; --fs: 1.125rem; }
+
+.punto { display: inline-block; flex: none; width: .75em; height: .75em;
+  border-radius: 50%; background: var(--c); border: 1.5px solid var(--borde-punto); }
+.nombre { overflow-wrap: anywhere; }
+.pts { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tu { font: 600 .7em/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+  padding: .3em .5em; border: 1.5px solid currentColor; border-radius: 10px; }
+
+/* énfasis de «tú» */
+[data-enfasis="sutil"] .yo .nombre { font-weight: 600; }
+[data-enfasis="sutil"] .tu { color: var(--tenue); }
+[data-enfasis="medio"] .yo .nombre,
+[data-enfasis="fuerte"] .yo .nombre { font-weight: 600; color: var(--acento); }
+[data-enfasis="medio"] .tu { color: var(--acento); }
+[data-enfasis="fuerte"] .yo { background: var(--acento-fondo); border-radius: 10px;
+  outline: 1.5px solid var(--acento); outline-offset: -1.5px; }
+[data-enfasis="fuerte"] .tu { background: var(--acento); border-color: var(--acento);
+  color: var(--sobre-acento); }`;
+
+const VARIANTES = [
+  {
+    id: "linea", titulo: "Línea de texto",
+    mejor: "el marcador actual del juego: una lista simple bajo el prado, casi sin CSS.",
+    fila: (j) => `<li class="${clase(j)}" style="--c:${j.color}">
+  <span class="pos">${medalla(j) || j.pos + "."}</span>
+  <span class="punto" aria-hidden="true"></span>
+  <span class="nombre">${j.nombre}</span>${tu(j)}
+  <span class="pts">${j.puntos}</span>
+</li>`,
+    css: `.v-linea .fila { display: flex; align-items: center; gap: var(--gap);
+  padding: var(--py) .6rem; font-size: var(--fs); }
+.v-linea .pos { min-width: 1.6em; text-align: center; }
+.v-linea .pts::before { content: "·"; margin-right: var(--gap); color: var(--tenue); }`,
+  },
+  {
+    id: "rejilla", titulo: "Rejilla con columnas",
+    mejor: "la pantalla de fin de partida, donde se comparan puntos columna a columna.",
+    fila: (j) => `<li class="${clase(j)}" style="--c:${j.color}">
+  <span class="pos">${medalla(j) || j.pos}</span>
+  <span class="punto" aria-hidden="true"></span>
+  <span class="quien"><span class="nombre">${j.nombre}</span>${tu(j).replace("\n  ", " ")}</span>
+  <span class="pts">${j.puntos}</span>
+</li>`,
+    css: `.v-rejilla .fila { display: grid; grid-template-columns: 2em .75em 1fr auto;
+  align-items: center; gap: var(--gap); padding: var(--py) .6rem;
+  font-size: var(--fs); border-bottom: 1.5px solid var(--linea); }
+.v-rejilla .fila:last-child { border-bottom: 0; }
+.v-rejilla .pos { text-align: center; font-variant-numeric: tabular-nums; }
+.v-rejilla .quien { display: flex; align-items: center; gap: .5em; min-width: 0; }
+.v-rejilla .pts { text-align: right; }`,
+  },
+  {
+    id: "hud", titulo: "HUD sobre el prado",
+    mejor: "una esquina del canvas durante la partida: estrecho, monoespaciado y legible sobre el fondo oscuro.",
+    fila: (j) => `<li class="${clase(j)}" style="--c:${j.color}">
+  <span class="pos">${medalla(j) || j.pos}</span>
+  <span class="punto" aria-hidden="true"></span>
+  <span class="nombre">${j.nombre}</span>${tu(j)}
+  <span class="pts">${j.puntos}</span>
+</li>`,
+    css: `.prado { background: #05070d; border-radius: 12px; padding: 1rem;
+  display: flex; justify-content: flex-end; color: #e5e7eb;
+  --tenue: #9ca3af; --linea: #1f2937; --acento: #e879f9;
+  --acento-fondo: #3b0d3f; --sobre-acento: #05070d; --borde-punto: rgb(255 255 255 / .25); }
+.v-hud { width: 15rem; border: 1.5px solid var(--linea); border-radius: 10px; padding: .25rem; }
+.v-hud .fila { display: flex; align-items: center; gap: calc(var(--gap) * .7);
+  padding: calc(var(--py) * .6) .5rem; font: calc(var(--fs) * .8) / 1.4 var(--mono); }
+.v-hud .pos { width: 1.4em; text-align: center; }
+.v-hud .nombre { min-width: 0; max-width: 10ch; overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; }
+.v-hud .pts { margin-left: auto; }`,
+    envoltura: "prado",
+  },
+  {
+    id: "barra", titulo: "Con barra de progreso",
+    mejor: "ver de un vistazo cuánto le falta a cada luciérnaga para alcanzar al líder.",
+    fila: (j) => `<li class="${clase(j)}" style="--c:${j.color}">
+  <span class="pos">${medalla(j) || j.pos}</span>
+  <span class="quien"><span class="nombre">${j.nombre}</span>${tu(j).replace("\n  ", " ")}</span>
+  <span class="pts">${j.puntos}</span>
+  <span class="barra" aria-hidden="true"><span style="width:${Math.round((j.puntos / LIDER) * 100)}%"></span></span>
+</li>`,
+    css: `.v-barra .fila { display: grid; grid-template-columns: 2em 1fr auto;
+  grid-template-areas: "pos quien pts" "pos barra barra";
+  align-items: center; column-gap: var(--gap); row-gap: .3rem;
+  padding: var(--py) .6rem; font-size: var(--fs); }
+.v-barra .pos { grid-area: pos; text-align: center; }
+.v-barra .quien { grid-area: quien; display: flex; align-items: center; gap: .5em; min-width: 0; }
+.v-barra .pts { grid-area: pts; }
+.v-barra .barra { grid-area: barra; height: .5rem; border-radius: 10px;
+  border: 1.5px solid var(--linea); overflow: hidden; }
+.v-barra .barra > span { display: block; height: 100%; background: var(--c); }`,
+  },
+  {
+    id: "avatar", titulo: "Avatar con inicial",
+    mejor: "reconocer en el prado a quién corresponde cada fila: el color manda y la inicial lo confirma.",
+    fila: (j) => `<li class="${clase(j)}" style="--c:${j.color}">
+  <span class="avatar" aria-hidden="true">${j.nombre[0].toUpperCase()}${medalla(j) ? `<span class="med">${medalla(j)}</span>` : ""}</span>
+  <span class="quien"><span class="nombre">${j.nombre}</span>${tu(j).replace("\n  ", " ")}</span>
+  <span class="sub">${j.pos}.º puesto</span>
+  <span class="pts">${j.puntos}</span>
+</li>`,
+    css: `.v-avatar .fila { display: grid; grid-template-columns: auto 1fr auto;
+  grid-template-areas: "av quien pts" "av sub pts";
+  align-items: center; column-gap: calc(var(--gap) * 1.4);
+  padding: var(--py) .6rem; font-size: var(--fs); line-height: 1.35; }
+.v-avatar .avatar { grid-area: av; position: relative; width: 2.4em; height: 2.4em;
+  border-radius: 50%; background: var(--c); border: 1.5px solid var(--borde-punto);
+  display: grid; place-items: center; font-weight: 700; color: #1c1917; }
+.v-avatar .med { position: absolute; right: -.45em; bottom: -.35em; font-size: .85em; line-height: 1; }
+.v-avatar .quien { grid-area: quien; display: flex; align-items: center; gap: .5em; min-width: 0; }
+.v-avatar .sub { grid-area: sub; font: .72em var(--mono); text-transform: uppercase;
+  letter-spacing: .06em; color: var(--tenue); }
+.v-avatar .pts { grid-area: pts; font: 600 1.5em var(--serif); }`,
+  },
+  {
+    id: "dif", titulo: "Diferencia con el líder",
+    mejor: "partidas reñidas: dice cuántas luces faltan para el primer puesto, no solo cuántas hay.",
+    fila: (j) => `<li class="${clase(j)}" style="--c:${j.color}">
+  <span class="pos">${medalla(j) || j.pos}</span>
+  <span class="punto" aria-hidden="true"></span>
+  <span class="quien"><span class="nombre">${j.nombre}</span>${tu(j).replace("\n  ", " ")}</span>
+  <span class="pts">${j.puntos}</span>
+  <span class="dif">${j.puntos === LIDER ? "líder" : "−" + (LIDER - j.puntos)}</span>
+</li>`,
+    css: `.v-dif .fila { display: grid; grid-template-columns: 2em .75em 1fr auto 4.5em;
+  align-items: center; gap: var(--gap); padding: var(--py) .6rem; font-size: var(--fs); }
+.v-dif .pos { text-align: center; }
+.v-dif .quien { display: flex; align-items: center; gap: .5em; min-width: 0; }
+.v-dif .pts { text-align: right; }
+.v-dif .dif { text-align: right; font: .8em var(--mono); color: var(--tenue);
+  font-variant-numeric: tabular-nums; text-transform: uppercase; }`,
+  },
+  {
+    id: "pastillas", titulo: "Pastillas en una línea",
+    mejor: "una barra superior estrecha o un móvil en horizontal, donde no caben filas apiladas.",
+    fila: (j) => `<li class="${clase(j)}" style="--c:${j.color}">
+  ${medalla(j) ? `<span class="pos">${medalla(j)}</span>\n  ` : ""}<span class="punto" aria-hidden="true"></span>
+  <span class="nombre">${j.nombre}</span>${tu(j)}
+  <span class="pts">${j.puntos}</span>
+</li>`,
+    css: `.v-pastillas { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.v-pastillas .fila { display: inline-flex; align-items: center; gap: calc(var(--gap) * .7);
+  padding: var(--py) .75rem; font-size: var(--fs);
+  border: 1.5px solid var(--linea); border-radius: 12px; }
+[data-enfasis="fuerte"] .v-pastillas .yo { border-color: transparent; border-radius: 12px; }`,
+  },
+  {
+    id: "dos", titulo: "Dos líneas para móvil",
+    mejor: "columnas angostas en móvil vertical: el nombre largo tiene su propia línea y no empuja los puntos.",
+    fila: (j) => `<li class="${clase(j)}" style="--c:${j.color}">
+  <span class="quien"><span class="punto" aria-hidden="true"></span> <span class="nombre">${j.nombre}</span>${tu(j).replace("\n  ", " ")}</span>
+  <span class="sub">${medalla(j) ? medalla(j) + " " : ""}${j.pos}.º · <span class="pts">${j.puntos}</span> puntos</span>
+</li>`,
+    css: `.v-dos { max-width: 15rem; }
+.v-dos .fila { display: grid; gap: .1rem; padding: var(--py) .6rem;
+  font-size: var(--fs); line-height: 1.4; border-bottom: 1.5px solid var(--linea); }
+.v-dos .fila:last-child { border-bottom: 0; }
+.v-dos .quien { display: flex; align-items: center; gap: .5em; min-width: 0; }
+.v-dos .sub { font: .8em var(--mono); color: var(--tenue); padding-left: 1.25em; }
+.v-dos .sub .pts { color: var(--texto); }`,
+  },
+];
+
+document.getElementById("css-variantes").textContent = [BASE, ...VARIANTES.map((v) => v.css)].join("\n\n");
+document.getElementById("css-base").textContent = BASE;
+
+const pre = (texto) => Object.assign(document.createElement("pre"), { textContent: texto });
+const lista = document.getElementById("variantes");
+for (const v of VARIANTES) {
+  const li = document.createElement("li");
+  li.className = "variante";
+  li.tabIndex = 0;
+  li.setAttribute("aria-labelledby", `t-${v.id}`);
+  const ol = `<ol class="v-${v.id}" aria-label="Marcador, variante ${v.titulo.toLowerCase()}">${JUGADORES.map(v.fila).join("")}</ol>`;
+  li.innerHTML = `
+    <span class="etq">Variante ${VARIANTES.indexOf(v) + 1}</span>
+    <h2 id="t-${v.id}">${v.titulo}</h2>
+    <div class="muestra">${v.envoltura ? `<div class="${v.envoltura}">${ol}</div>` : ol}</div>
+    <p class="mejor"><span class="etq">Mejor para</span>${v.mejor}</p>
+    <div class="codigo"><div class="codigo-caja">
+      <span class="etq">HTML · la fila «tú», dentro de ol.v-${v.id}</span>
+      <span class="etq" style="display:block">CSS · más la base común</span>
+    </div></div>`;
+  const caja = li.querySelector(".codigo-caja");
+  caja.children[0].after(pre(v.fila(JUGADORES.find((j) => j.yo))));
+  caja.append(pre(v.css));
+  lista.append(li);
+}
+
+for (const control of document.querySelectorAll(".controles input")) {
+  control.addEventListener("change", () => (document.documentElement.dataset[control.name] = control.value));
+}
+
+// autocomprobación: cada variante muestra los cuatro jugadores y una sola fila «tú»
+for (const ol of document.querySelectorAll(".muestra ol")) {
+  console.assert(ol.children.length === JUGADORES.length && ol.querySelectorAll(".yo").length === 1, ol.className);
+}
+</script>
+</body>
+</html>

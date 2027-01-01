@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan: salas en Luciérnagas (#14)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf9f7; --card: #ffffff; --tint: #f3f1ed; --ink: #1c1917; --muted: #5f5953; --line: #d9d4cd;
+    --acc: #a21caf; --acc-bg: #fbeefc; --ok: #15803d; --ok-bg: #ecfdf3; --bad: #b91c1c; --bad-bg: #fdf0f0;
+    --serif: ui-serif, Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1816; --card: #221f1c; --tint: #2a2622; --ink: #f2efeb; --muted: #ada59c; --line: #46403a;
+      --acc: #e879f9; --acc-bg: #3a2140; --ok: #4ade80; --ok-bg: #16281d; --bad: #f87171; --bad-bg: #331b1b;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 70ch; margin: 0 auto; padding: 40px 20px 96px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+  h1 { font-size: 2.1rem; margin: 8px 0 16px; }
+  h2 { font-size: 1.55rem; margin: 72px 0 16px; padding-top: 24px; border-top: 1.5px solid var(--line); }
+  h3 { font-size: 1.2rem; margin: 40px 0 8px; }
+  p, ul, ol { margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--acc); text-underline-offset: 3px; }
+  strong { font-weight: 650; }
+  .tag { font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  .tag.acc { color: var(--acc); }
+  .lede { font-size: 1.1rem; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; }
+  code { font: .88em var(--mono); background: var(--tint); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+  pre { margin: 12px 0 24px; padding: 16px; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px;
+        font: 13.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; tab-size: 2; }
+  pre code { background: none; padding: 0; font: inherit; }
+  .file { display: block; margin-top: 24px; }
+  .file + pre { margin-top: 6px; }
+  .box { border: 1.5px solid var(--line); border-radius: 14px; padding: 20px; margin: 24px 0; background: var(--card); }
+  .box.acc { border-color: var(--acc); }
+  .box > :last-child { margin-bottom: 0; }
+  .box h3 { margin-top: 4px; }
+  nav ol { columns: 2; column-gap: 24px; padding-left: 20px; }
+  @media (max-width: 520px) { nav ol { columns: 1; } }
+  .check { list-style: none; padding-left: 0; }
+  .check li { padding-left: 28px; position: relative; }
+  .check li::before { content: ""; position: absolute; left: 2px; top: .35em; width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 4px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  dl.dec { margin: 0; }
+  dl.dec dt { font-weight: 650; margin-top: 20px; }
+  dl.dec dd { margin: 4px 0 0; }
+
+  figure { margin: 24px 0 32px; }
+  figure svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+  figcaption { margin-top: 12px; font-size: .92rem; color: var(--muted); }
+  .d-box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+  .d-note { fill: var(--tint); stroke: var(--line); stroke-width: 1.5; }
+  .d-note-acc { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 1.5; }
+  .d-note-bad { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 1.5; }
+  .d-life { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 5; }
+  .d-arr { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+  .d-arr-acc { stroke: var(--acc); stroke-width: 1.5; fill: none; }
+  .d-arr-bad { stroke: var(--bad); stroke-width: 1.5; fill: none; }
+  .d-head { fill: var(--ink); } .d-head-acc { fill: var(--acc); } .d-head-bad { fill: var(--bad); }
+  .d-t { fill: var(--ink); font: 600 13px system-ui, sans-serif; }
+  .d-m { fill: var(--ink); font: 12px var(--mono); }
+  .d-m-acc { fill: var(--acc); font: 12px var(--mono); }
+  .d-m-bad { fill: var(--bad); font: 12px var(--mono); }
+  .d-sep { fill: var(--muted); font: 600 11px var(--mono); letter-spacing: .07em; }
+
+  /* Tablas: en pantallas estrechas cada fila se vuelve una tarjeta */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1.5px solid var(--line); border-radius: 12px; margin: 16px 0 24px; background: var(--card); font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1.5px solid var(--line); }
+  thead th { border-top: 0; font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  @media (max-width: 640px) {
+    table, tbody, tr, td { display: block; border: 0; background: none; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; background: var(--card); }
+    td { padding: 4px 0; }
+    td::before { content: attr(data-label); display: block; font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  }
+
+  /* Maquetas */
+  .mocks { display: grid; gap: 24px; margin: 24px 0; }
+  .tel { max-width: 340px; width: 100%; margin: 0 auto; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); padding: 18px 16px 20px; }
+  .tel-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tel-top b { font: 600 1.05rem var(--serif); }
+  .tel-top span, .tel small { font-size: .82rem; color: var(--muted); }
+  .tel h4 { font: 600 1rem var(--serif); margin: 0 0 10px; }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: .95rem; }
+  .fila .n { font-family: var(--mono); font-size: .88rem; overflow-wrap: anywhere; }
+  .fila .c { font-family: var(--mono); font-size: .85rem; color: var(--muted); white-space: nowrap; }
+  .fila.off { color: var(--muted); border-style: dashed; }
+  .campo { border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; color: var(--muted); font: .88rem var(--mono); margin: 6px 0 4px; }
+  .btn { display: block; text-align: center; border: 1.5px solid var(--acc); color: var(--acc); border-radius: 10px; padding: 9px 12px; margin-top: 10px; font-weight: 600; font-size: .95rem; }
+  .aviso { border: 1.5px solid var(--bad); background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 9px 12px; font-size: .9rem; margin-bottom: 12px; }
+  .lienzo { border: 1.5px dashed var(--line); border-radius: 12px; aspect-ratio: 8 / 5; display: grid; place-items: center; color: var(--muted); font: .82rem var(--mono); margin-bottom: 12px; }
+  .marc { font-size: .88rem; color: var(--muted); padding-left: 20px; margin: 0; }
+  .marc li { margin: 0; }
+  .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--acc); color: var(--acc); font: 600 11px var(--mono); vertical-align: 1px; margin-right: 4px; }
+  .mock-cap { max-width: 340px; margin: 10px auto 0; font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="tag acc">Plan de implementación · ticket #14</p>
+  <h1>Salas: varias partidas de Luciérnagas a la vez</h1>
+  <p class="lede">Hoy hay un solo prado para todo el mundo. Con este plan, cada grupo juega en su propia sala, el servidor sigue siendo uno solo y quien no use salas no nota nada.</p>
+  <div class="meta">
+    <span class="tag">Para: quien implementa</span>
+    <span class="tag">18-12-2026</span>
+    <span class="tag">5 hitos · 5 PR</span>
+  </div>
+</header>
+
+<nav aria-label="Índice">
+  <h2 style="margin-top:40px">Índice</h2>
+  <ol>
+    <li><a href="#corto">En corto</a></li>
+    <li><a href="#partida">Punto de partida</a></li>
+    <li><a href="#decisiones">Decisiones</a></li>
+    <li><a href="#flujo">Flujo de datos</a></li>
+    <li><a href="#hitos">Hitos</a></li>
+    <li><a href="#maquetas">Maquetas</a></li>
+    <li><a href="#codigo">Código clave</a></li>
+    <li><a href="#riesgos">Riesgos</a></li>
+    <li><a href="#fuera">Fuera de alcance</a></li>
+  </ol>
+</nav>
+
+<section id="corto">
+  <h2>En corto</h2>
+  <div class="box acc">
+    <p class="tag acc">Lo esencial</p>
+    <ul>
+      <li>El servidor pasa de <code>const partida</code> a un <code>Map</code> de salas: <strong>nombre de sala → Partida</strong>. El motor no cambia salvo una función nueva.</li>
+      <li>La sala va <strong>en la URL</strong> del WebSocket (<code>/ws?sala=clase-3b&amp;nombre=Ana</code>). No hay mensajes nuevos dentro del socket.</li>
+      <li>Un solo <code>setInterval</code> avanza todas las salas. <strong>Si una sala falla, se reinicia sola y las demás siguen</strong>: sin esto, una sala rota tumbaría todas (#26).</li>
+      <li>Todo va detrás del flag <code>salas</code> de <code>config/flags.json</code>. Con el flag apagado, el juego se comporta como hoy.</li>
+      <li>Primero va el hito 0 (estabilidad), que se puede mergear ya. Así se resuelve también la duda de <code>datos/semana.md</code>: estabilidad primero, y cuesta poco.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="partida">
+  <h2>Punto de partida</h2>
+  <p>Todo el código del juego está en tres archivos. Lo que importa para las salas:</p>
+  <ul>
+    <li><code>src/motor.ts</code> es lógica pura. Una <code>Partida</code> ya es un valor independiente (<code>crearPartida()</code>), así que tener varias es fácil.</li>
+    <li><code>src/servidor.ts</code> tiene <strong>una</strong> partida global, un solo tema de publicación (<code>"partida"</code>) y un tick sin <code>try</code>. Si <code>avanzar()</code> lanza, se cae el proceso. Eso pasó dos veces el 10-12 (<code>datos/incidente/</code>).</li>
+    <li><code>public/index.html</code> se conecta nada más cargar. No hay ninguna pantalla antes del juego.</li>
+  </ul>
+  <div class="box">
+    <p class="tag">Tres cosas que no se ven a primera vista</p>
+    <ol>
+      <li><strong>Nadie lee <code>config/flags.json</code>.</strong> No hay ni una referencia en <code>src/</code>. El hito 2 es el primero que lo lee.</li>
+      <li><strong>El parche del incidente no está en <code>main</code>.</strong> El log dice «se ignoran jugadores sin posición», pero <code>avanzar()</code> en <code>motor.ts</code> no salta a nadie. Si se despliega <code>main</code> tal cual, vuelve el fallo.</li>
+      <li><strong>Los flags no son coherentes:</strong> <code>espectadores</code> está activo, pero <code>requiere: ["salas"]</code> y <code>salas</code> está apagado.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="decisiones">
+  <h2>Decisiones</h2>
+  <dl class="dec">
+    <dt>La sala se elige en la URL, no con un mensaje</dt>
+    <dd>El navegador abre <code>/ws?sala=…</code>. Para cambiar de sala se recarga la página con otro <code>?sala=</code>. Así el socket no necesita estados («en el vestíbulo», «en sala») y el enlace sirve para compartir: el profesor pasa <code>…/?sala=clase-3b</code> a toda la clase.</dd>
+
+    <dt>Salas efímeras, en memoria</dt>
+    <dd>Una sala se crea cuando entra la primera persona y se borra cuando sale la última. No hay base de datos ni salas «reservadas».</dd>
+
+    <dt>Un solo reloj para todas</dt>
+    <dd>Un único <code>setInterval</code> de 50 ms recorre el <code>Map</code>. No hay un intervalo por sala: así no hay que limpiar temporizadores ni se desfasan las salas entre sí.</dd>
+
+    <dt>Si falla una sala, se reinicia</dt>
+    <dd>La sala que lanza se recrea con los mismos jugadores y sus puntos (<code>reiniciar()</code>), y las demás siguen como si nada. Se pierden las posiciones, no la partida.</dd>
+
+    <dt>Límites fijos: 20 salas, 8 por sala</dt>
+    <dd>Hay 8 colores en el motor. Con un noveno jugador, los colores empiezan a repetirse. El límite de 20 salas impide que alguien llene la memoria creando salas.</dd>
+
+    <dt>Nombre de sala: <code>[a-z0-9-]{1,24}</code></dt>
+    <dd>Se valida en el servidor (es la frontera de confianza) y se pasa a minúsculas. Si no se indica sala, se usa <code>prado</code>.</dd>
+  </dl>
+</section>
+
+<section id="flujo">
+  <h2>Flujo de datos</h2>
+  <p>De ida y vuelta, desde que se abre la página hasta que se cierra. Las flechas en color de acento son lo que cambia respecto a hoy.</p>
+
+  <figure>
+    <svg viewBox="0 0 380 724" role="img" aria-labelledby="f1t f1d">
+      <title id="f1t">Diagrama de secuencia entre navegador y servidor</title>
+      <desc id="f1d">El navegador pide la lista de salas, elige una, abre el WebSocket con la sala en la URL, recibe su identificador, envía direcciones y recibe 20 fotos por segundo de su sala. Al cerrar, el servidor borra la sala si queda vacía. Si la sala está llena, el servidor cierra con el código 4001 y el navegador vuelve al vestíbulo.</desc>
+      <defs>
+        <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head-acc" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head-bad" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <line class="d-life" x1="60" y1="46" x2="60" y2="712"/>
+      <line class="d-life" x1="320" y1="46" x2="320" y2="712"/>
+      <rect class="d-box" x="10" y="10" width="100" height="36" rx="10"/>
+      <text class="d-t" x="60" y="33" text-anchor="middle">Navegador</text>
+      <rect class="d-box" x="270" y="10" width="100" height="36" rx="10"/>
+      <text class="d-t" x="320" y="33" text-anchor="middle">Servidor</text>
+
+      <!-- 1 -->
+      <text class="d-m-acc" x="190" y="76" text-anchor="middle">GET /salas</text>
+      <line class="d-arr-acc" x1="62" y1="84" x2="316" y2="84" marker-end="url(#ma)"/>
+      <!-- 2 -->
+      <text class="d-m-acc" x="190" y="124" text-anchor="middle">[{id, jugadores, max}]</text>
+      <line class="d-arr-acc" x1="318" y1="132" x2="64" y2="132" marker-end="url(#ma)"/>
+      <!-- 3 -->
+      <rect class="d-note" x="10" y="165" width="230" height="30" rx="10"/>
+      <text class="d-m" x="125" y="184" text-anchor="middle">elige: ?sala=clase-3b</text>
+      <!-- 4 -->
+      <text class="d-m-acc" x="190" y="220" text-anchor="middle">WS /ws?sala=…&amp;nombre=…</text>
+      <line class="d-arr-acc" x1="62" y1="228" x2="316" y2="228" marker-end="url(#ma)"/>
+      <!-- 5 -->
+      <rect class="d-note-acc" x="140" y="261" width="230" height="30" rx="10"/>
+      <text class="d-m" x="255" y="280" text-anchor="middle">entrar(): crea o se une</text>
+      <!-- 6 -->
+      <text class="d-m" x="190" y="316" text-anchor="middle">{tu, sala}</text>
+      <line class="d-arr" x1="318" y1="324" x2="64" y2="324" marker-end="url(#m)"/>
+      <!-- 7 -->
+      <text class="d-m" x="190" y="364" text-anchor="middle">{x, y} en cada tecla</text>
+      <line class="d-arr" x1="62" y1="372" x2="316" y2="372" marker-end="url(#m)"/>
+      <!-- 8 -->
+      <rect class="d-note-acc" x="140" y="405" width="230" height="30" rx="10"/>
+      <text class="d-m" x="255" y="424" text-anchor="middle">tick 50 ms: avanzarTodas()</text>
+      <!-- 9 -->
+      <text class="d-m" x="190" y="460" text-anchor="middle">foto de su sala · 20/s</text>
+      <line class="d-arr" x1="318" y1="468" x2="64" y2="468" marker-end="url(#m)"/>
+      <!-- 10 -->
+      <text class="d-m" x="190" y="508" text-anchor="middle">close (cierra la pestaña)</text>
+      <line class="d-arr" x1="62" y1="516" x2="316" y2="516" marker-end="url(#m)"/>
+      <!-- 11 -->
+      <rect class="d-note-acc" x="140" y="549" width="230" height="30" rx="10"/>
+      <text class="d-m" x="255" y="568" text-anchor="middle">dejar(): borra si vacía</text>
+
+      <!-- rama de error -->
+      <text class="d-sep" x="190" y="606" text-anchor="middle">SI NO CABE</text>
+      <text class="d-m-bad" x="190" y="632" text-anchor="middle">close 4001 «llena»</text>
+      <line class="d-arr-bad" x1="318" y1="640" x2="64" y2="640" marker-end="url(#mb)"/>
+      <rect class="d-note-bad" x="10" y="673" width="230" height="30" rx="10"/>
+      <text class="d-m" x="125" y="692" text-anchor="middle">vestíbulo + aviso</text>
+    </svg>
+    <figcaption>La conexión del paso 4 lleva la sala en la URL. A partir de ahí, los mensajes son los de hoy; solo cambia a quién se envían.</figcaption>
+  </figure>
+
+  <h3>Contrato de mensajes</h3>
+  <table>
+    <thead><tr><th>Dirección</th><th>Mensaje</th><th>Cambio</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Dirección">Nav → Srv, HTTP</td><td data-label="Mensaje"><code>GET /salas</code> → <code>[{"id":"clase-3b","jugadores":3,"max":8}]</code></td><td data-label="Cambio">Nuevo. Responde 404 si el flag está apagado.</td></tr>
+      <tr><td data-label="Dirección">Nav → Srv, WS</td><td data-label="Mensaje"><code>/ws?sala=clase-3b&amp;nombre=Ana</code></td><td data-label="Cambio">Nuevo parámetro <code>sala</code>. Responde 400 si el nombre no es válido.</td></tr>
+      <tr><td data-label="Dirección">Srv → Nav</td><td data-label="Mensaje"><code>{"tu":"uuid","sala":"clase-3b"}</code></td><td data-label="Cambio">Se añade el campo <code>sala</code>.</td></tr>
+      <tr><td data-label="Dirección">Nav → Srv</td><td data-label="Mensaje"><code>{"x":1,"y":0}</code></td><td data-label="Cambio">Igual que hoy.</td></tr>
+      <tr><td data-label="Dirección">Srv → Nav</td><td data-label="Mensaje"><code>{"jugadores":[…],"luces":[…]}</code></td><td data-label="Cambio">Igual que hoy, pero solo de su sala (tema <code>sala:&lt;id&gt;</code>).</td></tr>
+      <tr><td data-label="Dirección">Srv → Nav</td><td data-label="Mensaje">cierre <code>4001</code>, motivo <code>llena</code> o <code>demasiadas</code></td><td data-label="Cambio">Nuevo. El navegador no puede leer el código HTTP de un WebSocket, pero sí el código de cierre.</td></tr>
+      <tr><td data-label="Dirección">Ops</td><td data-label="Mensaje"><code>GET /salud</code> → <code>{"ok":true,"salas":2,"jugadores":11}</code></td><td data-label="Cambio">Se añade el campo <code>salas</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ciclo de vida de una sala</h3>
+  <figure>
+    <svg viewBox="0 0 380 170" role="img" aria-labelledby="f2t f2d">
+      <title id="f2t">Ciclo de vida de una sala</title>
+      <desc id="f2d">Una sala no existe hasta que alguien entra; está activa con entre 1 y 8 jugadores; cuando sale el último vuelve a no existir. Si su tick lanza, se reinicia con los mismos jugadores.</desc>
+      <rect class="d-box" x="10" y="50" width="120" height="44" rx="12"/>
+      <text class="d-t" x="70" y="77" text-anchor="middle">no existe</text>
+      <rect class="d-box" x="250" y="50" width="120" height="44" rx="12"/>
+      <text class="d-t" x="310" y="77" text-anchor="middle">activa · 1–8</text>
+
+      <text class="d-m" x="190" y="52" text-anchor="middle">entrar()</text>
+      <line class="d-arr" x1="132" y1="62" x2="246" y2="62" marker-end="url(#m)"/>
+      <line class="d-arr" x1="248" y1="84" x2="134" y2="84" marker-end="url(#m)"/>
+      <text class="d-m" x="190" y="106" text-anchor="middle">sale el último</text>
+
+      <path class="d-arr-acc" d="M280 94 V128 H340 V98" marker-end="url(#ma)"/>
+      <text class="d-m-acc" x="280" y="152" text-anchor="middle">tick lanza: reiniciar()</text>
+    </svg>
+    <figcaption>No hay más estados: una sala existe mientras tenga alguien dentro.</figcaption>
+  </figure>
+</section>
+
+<section id="hitos">
+  <h2>Hitos</h2>
+  <p>Cada hito es un PR que se revisa y se mergea por separado. Después de cada uno, <code>main</code> funciona y <code>bun test</code> pasa. Hasta el hito 4 nadie ve las salas.</p>
+
+  <div class="box">
+    <p class="tag acc">Hito 0 · estabilidad · ~30 líneas</p>
+    <h3>Un tick que falla no tumba el proceso (#26)</h3>
+    <p>Es independiente de las salas y se puede mergear ya. Hace falta igualmente: con 20 salas, un fallo en cualquiera de ellas tiraría las 20.</p>
+    <ul>
+      <li><code>src/motor.ts</code>: nueva función <code>reiniciar(p)</code>, que crea una partida nueva con los mismos jugadores y sus puntos.</li>
+      <li><code>src/servidor.ts</code>: <code>try/catch</code> en el tick; si falla, se registra el error y se ejecuta <code>partida = reiniciar(partida)</code>.</li>
+      <li><code>tests/motor.test.ts</code>: una prueba que reproduce el error del log (<code>reading 'x'</code> en <code>avanzar</code>).</li>
+    </ul>
+    <p class="tag">Listo cuando</p>
+    <ul class="check">
+      <li>La prueba nueva falla sin el <code>try</code> y pasa con él.</li>
+      <li>Intento documentado en el PR de reproducir la hipótesis de Ana (nombre de 17+ caracteres y una salida en el mismo tick), funcione o no.</li>
+      <li>Se ha quitado del servidor de clase el parche manual, que ya no hace falta.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <p class="tag acc">Hito 1 · módulo · ~60 + 50 líneas</p>
+    <h3>Salas sin red: <code>src/salas.ts</code></h3>
+    <p>Lógica pura, igual que el motor: <code>nombreSala</code>, <code>entrar</code>, <code>dejar</code>, <code>avanzarTodas</code> y <code>lista</code>. Todavía no lo usa nadie, así que el comportamiento del juego no cambia.</p>
+    <ul>
+      <li><code>src/salas.ts</code> (nuevo).</li>
+      <li><code>tests/salas.test.ts</code> (nuevo): las salas no se mezclan, una sala vacía se borra, límites de jugadores y de salas, y una sala que lanza no para a las demás.</li>
+    </ul>
+    <p class="tag">Listo cuando</p>
+    <ul class="check">
+      <li><code>bun test</code> pasa, con las 5 pruebas nuevas.</li>
+      <li><code>salas.ts</code> no importa nada de Bun ni de red.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <p class="tag acc">Hito 2 · servidor · ~30 líneas cambiadas</p>
+    <h3>El servidor usa salas, con el flag apagado</h3>
+    <ul>
+      <li><code>src/servidor.ts</code>: se sustituye la partida global por un <code>Map</code>, se añaden <code>?sala=</code>, el tema <code>sala:&lt;id&gt;</code>, <code>GET /salas</code> y el campo <code>salas</code> en <code>/salud</code>, y se lee <code>config/flags.json</code>.</li>
+      <li>Con el flag apagado, todo el mundo entra en <code>prado</code> y <code>/salas</code> responde 404. Para quien juega, nada cambia.</li>
+    </ul>
+    <p class="tag">Listo cuando</p>
+    <ul class="check">
+      <li>Con el flag apagado: dos pestañas se ven entre sí, como hoy.</li>
+      <li>Con el flag encendido en local: <code>?sala=a</code> y <code>?sala=b</code> no se ven; <code>curl /salas</code> muestra las dos.</li>
+      <li>Al cerrar la última pestaña de una sala, la sala desaparece de <code>/salas</code>.</li>
+      <li>Con 8 pestañas en una sala, la novena recibe un cierre 4001 (se ve en DevTools → Network → WS).</li>
+      <li>Ningún <code>ws.data</code> guarda la <code>Partida</code>, solo el nombre de la sala (ver riesgos).</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <p class="tag acc">Hito 3 · cliente · ~50 líneas</p>
+    <h3>Vestíbulo y cambio de sala</h3>
+    <ul>
+      <li><code>public/index.html</code>: si no hay <code>?sala=</code> y <code>/salas</code> responde, se muestra el vestíbulo. Si no, se juega directamente, como hoy.</li>
+      <li>Un cierre 4001 lleva de vuelta al vestíbulo con un aviso.</li>
+      <li>En la cabecera aparecen el nombre de la sala y el enlace «Cambiar de sala».</li>
+    </ul>
+    <p class="tag">Listo cuando</p>
+    <ul class="check">
+      <li>Con el flag apagado, la página se comporta exactamente como antes.</li>
+      <li>El vestíbulo se puede usar con el teclado y con un lector de pantalla (el aviso usa <code>role="alert"</code>).</li>
+      <li>Una sala llamada <code>&lt;b&gt;x&lt;/b&gt;</code> se rechaza en el servidor, y en el vestíbulo los nombres se pintan con <code>textContent</code>.</li>
+      <li>Se ha probado en un móvil: los botones se pueden tocar sin hacer zoom.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <p class="tag acc">Hito 4 · encender · ~5 líneas</p>
+    <h3>Activar el flag y avisar</h3>
+    <ul>
+      <li><code>config/flags.json</code>: <code>"salas": { "activo": true }</code>.</li>
+      <li><code>README.md</code>: una línea sobre <code>?sala=</code>.</li>
+      <li>Decidir qué se hace con <code>espectadores</code>, que hoy está activo sin que exista nada que lo use.</li>
+    </ul>
+    <p class="tag">Listo cuando</p>
+    <ul class="check">
+      <li>Prueba en clase con dos grupos en salas distintas y <code>/salud</code> vigilado.</li>
+      <li>Cómo volver atrás: poner el flag a <code>false</code> y reiniciar.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="maquetas">
+  <h2>Maquetas</h2>
+  <p>Son esquemas: el juego conserva su tema oscuro. Lo que importa aquí es la estructura, los textos y los estados.</p>
+
+  <div class="mocks">
+    <div>
+      <p class="tag" style="text-align:center">A · Vestíbulo</p>
+      <div class="tel" role="img" aria-label="Maqueta del vestíbulo: lista de salas con jugadores y formulario para crear una sala">
+        <div class="tel-top"><b>Luciérnagas</b><span>Ana</span></div>
+        <h4><span class="num">1</span>Elige sala</h4>
+        <div class="fila"><span class="n">clase-3b</span><span class="c">3/8</span></div>
+        <div class="fila"><span class="n">recreo</span><span class="c">7/8</span></div>
+        <div class="fila off"><span class="n">torneo</span><span class="c"><span class="num">2</span>8/8 · llena</span></div>
+        <h4 style="margin-top:18px"><span class="num">3</span>Nueva sala</h4>
+        <div class="campo">clase-3b</div>
+        <small>Letras sin acentos, números y guiones.</small>
+        <div class="btn">Crear y entrar</div>
+      </div>
+      <p class="mock-cap"><span class="num">1</span>Cada sala es un botón que lleva a <code>?sala=…</code>. <span class="num">2</span>Una sala llena aparece desactivada, con borde discontinuo y sin rojo, porque no es un error. <span class="num">3</span>Si la sala ya existe, el botón simplemente entra en ella.</p>
+    </div>
+
+    <div>
+      <p class="tag" style="text-align:center">B · No cabía</p>
+      <div class="tel" role="img" aria-label="Maqueta del vestíbulo con un aviso de sala llena">
+        <div class="tel-top"><b>Luciérnagas</b><span>Ana</span></div>
+        <div class="aviso">Esa sala está llena. Elige otra o crea una nueva.</div>
+        <h4>Elige sala</h4>
+        <div class="fila"><span class="n">clase-3b</span><span class="c">3/8</span></div>
+        <div class="fila off"><span class="n">torneo</span><span class="c">8/8 · llena</span></div>
+      </div>
+      <p class="mock-cap">Aparece tras un cierre 4001. El rojo se usa solo aquí, porque es lo único que falló. La URL pierde <code>?sala=</code> para que al recargar no se vuelva a intentar.</p>
+    </div>
+
+    <div>
+      <p class="tag" style="text-align:center">C · En partida</p>
+      <div class="tel" role="img" aria-label="Maqueta de la partida con el nombre de la sala en la cabecera">
+        <div class="tel-top"><b>Luciérnagas</b><span>Sala clase-3b · <a href="#maquetas" onclick="return false">Cambiar de sala</a></span></div>
+        <div class="lienzo">prado (canvas)</div>
+        <ol class="marc"><li>Luis · 12</li><li>Ana · 9</li><li>Bea · 4</li></ol>
+      </div>
+      <p class="mock-cap">Solo cambia la cabecera. «Cambiar de sala» recarga la página sin <code>?sala=</code>. Los puntos se pierden, porque no hay reconexión (#18).</p>
+    </div>
+  </div>
+</section>
+
+<section id="codigo">
+  <h2>Código clave</h2>
+  <p>Es el código completo de las partes nuevas y lo que cambia en las existentes. Lo que no aparece aquí queda como está.</p>
+
+  <h3>Hito 0: reiniciar y tick protegido</h3>
+  <span class="file tag">src/motor.ts · añadir al final</span>
+<pre><code>/** Partida nueva con los mismos jugadores y sus puntos: para seguir tras un tick que lanzó (#26). */
+export function reiniciar(vieja: Partida): Partida {
+  const nueva = crearPartida(vieja.azar);
+  for (const j of vieja.jugadores.values()) {
+    // el estado viejo puede estar corrupto: no fiarse de sus campos
+    unir(nueva, j.id, String(j.nombre ?? "")).puntos = Number(j.puntos) || 0;
+  }
+  return nueva;
+}</code></pre>
+
+  <span class="file tag">src/servidor.ts · el tick (const partida → let)</span>
+<pre><code>let partida = crearPartida();
+// …
+setInterval(() =&gt; {
+  try {
+    avanzar(partida, TICK_MS / 1000);
+  } catch (e) {
+    console.error("tick falló; partida reiniciada con los mismos jugadores", e);
+    partida = reiniciar(partida);
+  }
+  servidor.publish("partida", JSON.stringify(foto(partida)));
+}, TICK_MS);</code></pre>
+
+  <span class="file tag">tests/motor.test.ts · prueba nueva</span>
+<pre><code>test("si avanzar lanza, reiniciar conserva jugadores y puntos (#26)", () =&gt; {
+  const p = crearPartida(semilla(6));
+  p.luces = [];
+  unir(p, "a", "Ana").puntos = 5;
+  unir(p, "b", "Luis");
+  (p.jugadores.get("b") as any).dir = undefined; // el síntoma del log: reading 'x' en avanzar
+  expect(() =&gt; avanzar(p, 0.05)).toThrow(TypeError);
+  const q = reiniciar(p);
+  expect([...q.jugadores.keys()]).toEqual(["a", "b"]);
+  expect(q.jugadores.get("a")!.puntos).toBe(5);
+  avanzar(q, 0.05); // ya no lanza
+});</code></pre>
+  <p>Esta prueba reproduce el <em>síntoma</em>, no la causa. La causa del incidente sigue sin confirmarse (ver riesgos).</p>
+
+  <h3>Hito 1: el módulo de salas</h3>
+  <span class="file tag">src/salas.ts · nuevo</span>
+<pre><code>// Varias partidas a la vez. Sin red ni reloj, como el motor: se prueba con bun test.
+import { avanzar, crearPartida, reiniciar, salir, unir, type Partida } from "./motor";
+
+export const MAX_SALAS = 20;
+export const MAX_JUGADORES = 8; // tantos como colores: con más, se repiten
+export const SALA_POR_DEFECTO = "prado";
+
+export type Salas = Map&lt;string, Partida&gt;;
+export type Entrada = { ok: true; partida: Partida } | { ok: false; motivo: "llena" | "demasiadas" };
+
+/** El nombre de sala llega en la URL: se normaliza o se rechaza (null). */
+export function nombreSala(crudo: string | null): string | null {
+  const s = (crudo ?? "").trim().toLowerCase() || SALA_POR_DEFECTO;
+  return /^[a-z0-9-]{1,24}$/.test(s) ? s : null;
+}
+
+/** Crea la sala si no existe y une al jugador, salvo que esté llena o haya demasiadas. */
+export function entrar(salas: Salas, sala: string, id: string, nombre: string): Entrada {
+  let p = salas.get(sala);
+  if (!p) {
+    if (salas.size &gt;= MAX_SALAS) return { ok: false, motivo: "demasiadas" };
+    p = crearPartida();
+    salas.set(sala, p);
+  }
+  if (p.jugadores.size &gt;= MAX_JUGADORES) return { ok: false, motivo: "llena" };
+  unir(p, id, nombre);
+  return { ok: true, partida: p };
+}
+
+/** Saca al jugador; la sala que se queda vacía desaparece. */
+export function dejar(salas: Salas, sala: string, id: string): void {
+  const p = salas.get(sala);
+  if (!p) return;
+  salir(p, id);
+  if (p.jugadores.size === 0) salas.delete(sala);
+}
+
+/** Avanza todas las salas. Si una lanza, se reinicia y las demás siguen (#26). */
+export function avanzarTodas(salas: Salas, dt: number): { sala: string; error: unknown }[] {
+  const fallos: { sala: string; error: unknown }[] = [];
+  for (const [sala, p] of salas) {
+    try {
+      avanzar(p, dt);
+    } catch (error) {
+      salas.set(sala, reiniciar(p)); // misma clave: no altera la iteración del Map
+      fallos.push({ sala, error });
+    }
+  }
+  return fallos;
+}
+
+export function lista(salas: Salas) {
+  return [...salas].map(([id, p]) =&gt; ({ id, jugadores: p.jugadores.size, max: MAX_JUGADORES }));
+}</code></pre>
+
+  <span class="file tag">tests/salas.test.ts · nuevo</span>
+<pre><code>import { describe, expect, test } from "bun:test";
+import { MAX_JUGADORES, MAX_SALAS, avanzarTodas, dejar, entrar, nombreSala, type Salas } from "../src/salas";
+
+describe("salas", () =&gt; {
+  test("nombreSala normaliza y rechaza", () =&gt; {
+    expect(nombreSala(null)).toBe("prado");
+    expect(nombreSala(" Clase-3B ")).toBe("clase-3b");
+    expect(nombreSala("a b")).toBeNull();
+    expect(nombreSala("&lt;b&gt;x&lt;/b&gt;")).toBeNull();
+    expect(nombreSala("x".repeat(25))).toBeNull();
+  });
+
+  test("las salas no se mezclan", () =&gt; {
+    const s: Salas = new Map();
+    entrar(s, "a", "1", "Ana");
+    entrar(s, "b", "2", "Luis");
+    expect([...s.get("a")!.jugadores.keys()]).toEqual(["1"]);
+    expect([...s.get("b")!.jugadores.keys()]).toEqual(["2"]);
+  });
+
+  test("una sala vacía se borra", () =&gt; {
+    const s: Salas = new Map();
+    entrar(s, "a", "1", "Ana");
+    dejar(s, "a", "1");
+    expect(s.has("a")).toBe(false);
+  });
+
+  test("sala llena y demasiadas salas", () =&gt; {
+    const s: Salas = new Map();
+    for (let i = 0; i &lt; MAX_JUGADORES; i++) entrar(s, "a", `a${i}`, "x");
+    expect(entrar(s, "a", "otro", "x")).toEqual({ ok: false, motivo: "llena" });
+    for (let i = 1; i &lt; MAX_SALAS; i++) entrar(s, `s${i}`, `j${i}`, "x");
+    expect(entrar(s, "una-mas", "z", "x")).toEqual({ ok: false, motivo: "demasiadas" });
+    expect(s.has("una-mas")).toBe(false);
+  });
+
+  test("si una sala lanza, las demás avanzan y ella conserva a su gente (#26)", () =&gt; {
+    const s: Salas = new Map();
+    entrar(s, "rota", "1", "Ana");
+    entrar(s, "sana", "2", "Luis");
+    const ana = s.get("rota")!.jugadores.get("1")!;
+    ana.puntos = 5;
+    (ana as any).dir = undefined;
+    const sana = s.get("sana")!;
+    const luis = sana.jugadores.get("2")!;
+    luis.x = 100; luis.dir = { x: 1, y: 0 }; sana.luces = [];
+
+    expect(avanzarTodas(s, 0.5).map((f) =&gt; f.sala)).toEqual(["rota"]);
+    expect(luis.x).toBeCloseTo(180);
+    expect(s.get("rota")!.jugadores.get("1")!.puntos).toBe(5);
+  });
+});</code></pre>
+
+  <h3>Hito 2: el servidor</h3>
+  <span class="file tag">src/servidor.ts · versión completa</span>
+<pre><code>// Servidor del juego: sirve el cliente, recibe direcciones por WebSocket y envía a cada sala su estado 20 veces por segundo.
+import flags from "../config/flags.json";
+import { dirigir, foto } from "./motor";
+import { SALA_POR_DEFECTO, avanzarTodas, dejar, entrar, lista, nombreSala, type Salas } from "./salas";
+
+const PUERTO = Number(process.env.PUERTO ?? 4321);
+const TICK_MS = 50;
+const CON_SALAS = flags.salas.activo;
+const salas: Salas = new Map();
+const tema = (sala: string) =&gt; `sala:${sala}`;
+const publico = new URL("../public/", import.meta.url);
+
+const servidor = Bun.serve&lt;{ id: string; nombre: string; sala: string }&gt;({
+  port: PUERTO,
+  async fetch(req, srv) {
+    const url = new URL(req.url);
+    if (url.pathname === "/ws") {
+      const sala = CON_SALAS ? nombreSala(url.searchParams.get("sala")) : SALA_POR_DEFECTO;
+      if (!sala) return new Response("Nombre de sala no válido", { status: 400 });
+      const nombre = url.searchParams.get("nombre") ?? "";
+      return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre, sala } })
+        ? undefined
+        : new Response("Se esperaba un WebSocket", { status: 400 });
+    }
+    if (url.pathname === "/salas") {
+      return CON_SALAS ? Response.json(lista(salas)) : new Response("No encontrado", { status: 404 });
+    }
+    if (url.pathname === "/salud") {
+      const jugadores = lista(salas).reduce((n, s) =&gt; n + s.jugadores, 0);
+      return Response.json({ ok: true, salas: salas.size, jugadores });
+    }
+    const ruta = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+    if (ruta.includes("..")) return new Response("No", { status: 400 });
+    const archivo = Bun.file(new URL(ruta, publico));
+    return (await archivo.exists()) ? new Response(archivo) : new Response("No encontrado", { status: 404 });
+  },
+  websocket: {
+    open(ws) {
+      const r = entrar(salas, ws.data.sala, ws.data.id, ws.data.nombre);
+      if (!r.ok) {
+        ws.close(4001, r.motivo); // el cliente vuelve al vestíbulo y enseña el motivo
+        return;
+      }
+      ws.subscribe(tema(ws.data.sala));
+      ws.send(JSON.stringify({ tu: ws.data.id, sala: ws.data.sala }));
+    },
+    message(ws, msg) {
+      const p = salas.get(ws.data.sala); // siempre del Map: tras reiniciar() la Partida es otra
+      if (!p) return;
+      try {
+        const { x, y } = JSON.parse(String(msg));
+        dirigir(p, ws.data.id, { x: Number(x) || 0, y: Number(y) || 0 });
+      } catch {
+        // un mensaje mal formado se ignora: el servidor manda
+      }
+    },
+    close(ws) {
+      dejar(salas, ws.data.sala, ws.data.id); // no hace nada si entrar() lo rechazó
+    },
+  },
+});
+
+setInterval(() =&gt; {
+  for (const { sala, error } of avanzarTodas(salas, TICK_MS / 1000)) {
+    console.error(`sala=${sala} tick falló; reiniciada con los mismos jugadores`, error);
+  }
+  for (const [sala, p] of salas) servidor.publish(tema(sala), JSON.stringify(foto(p)));
+}, TICK_MS);
+
+console.log(`Luciérnagas en http://localhost:${servidor.port} (salas: ${CON_SALAS ? "sí" : "no"})`);</code></pre>
+  <p>Esta versión deja obsoleto el <code>try</code> del hito 0, porque <code>avanzarTodas</code> ya hace ese trabajo, y <code>reiniciar</code> se sigue usando desde <code>salas.ts</code>.</p>
+
+  <h3>Hito 3: el cliente</h3>
+  <span class="file tag">public/index.html · marcado (sustituye header, canvas y marcador)</span>
+<pre><code>&lt;header&gt;
+  &lt;h1&gt;Luciérnagas&lt;/h1&gt;
+  &lt;small&gt;&lt;span id="donde"&gt;Flechas o WASD para moverte · recoge las luces&lt;/span&gt; &lt;a id="cambiar" hidden&gt;Cambiar de sala&lt;/a&gt;&lt;/small&gt;
+&lt;/header&gt;
+&lt;section id="vestibulo" hidden aria-labelledby="t-salas"&gt;
+  &lt;h2 id="t-salas"&gt;Elige sala&lt;/h2&gt;
+  &lt;p id="aviso" role="alert"&gt;&lt;/p&gt;
+  &lt;ul id="lista"&gt;&lt;/ul&gt;
+  &lt;p id="vacio" hidden&gt;No hay salas abiertas: crea la primera.&lt;/p&gt;
+  &lt;form id="nueva"&gt;
+    &lt;label for="sala"&gt;Nueva sala&lt;/label&gt;
+    &lt;input id="sala" required maxlength="24" pattern="[A-Za-z0-9\-]{1,24}" autocomplete="off" placeholder="clase-3b" aria-describedby="pista"&gt;
+    &lt;small id="pista"&gt;Letras sin acentos, números y guiones.&lt;/small&gt;
+    &lt;button&gt;Crear y entrar&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/section&gt;
+&lt;div id="juego"&gt;
+  &lt;canvas id="prado" width="800" height="500" aria-label="…igual que hoy…"&gt;&lt;/canvas&gt;
+  &lt;ol id="marcador" aria-live="polite"&gt;&lt;/ol&gt;
+&lt;/div&gt;</code></pre>
+  <p>El guion de <code>pattern</code> va escapado (<code>\-</code>) porque los navegadores evalúan ese atributo con el modo <code>v</code> de las expresiones regulares, y en ese modo un <code>-</code> sin escapar es un error.</p>
+
+  <span class="file tag">public/index.html · estilos (añadir)</span>
+<pre><code>#lista { list-style: none; padding: 0; display: grid; gap: 8px; }
+#lista button, #nueva button, #nueva input { font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid #374151; background: #0b1220; color: inherit; width: 100%; text-align: left; }
+#lista button:disabled { opacity: .5; }
+#aviso:empty { display: none; }
+#aviso { color: #fca5a5; }</code></pre>
+
+  <span class="file tag">public/index.html · guion (la parte nueva; dibujar() no cambia)</span>
+<pre><code>const q = new URLSearchParams(location.search);
+const nombre = q.get("nombre") || "luciérnaga-" + Math.floor(Math.random() * 100);
+const $ = (id) =&gt; document.getElementById(id);
+const ctx = $("prado").getContext("2d");
+const marcador = $("marcador");
+const AVISOS = {
+  llena: "Esa sala está llena. Elige otra o crea una nueva.",
+  demasiadas: "Hay demasiadas salas abiertas: entra en una que ya exista.",
+};
+let ws = null;
+let yo = null;
+
+inicio();
+
+async function inicio(aviso = "") {
+  if (q.get("sala")) return jugar();
+  const r = await fetch("/salas").catch(() =&gt; null);
+  if (!r?.ok) return jugar(); // flag apagado: todo como antes
+  const salas = await r.json();
+  $("juego").hidden = true;
+  $("vestibulo").hidden = false;
+  $("aviso").textContent = aviso;
+  $("vacio").hidden = salas.length &gt; 0;
+  $("lista").replaceChildren(...salas.map((s) =&gt; {
+    const b = document.createElement("button");
+    b.textContent = `${s.id} · ${s.jugadores}/${s.max}`; // textContent: nunca HTML
+    b.disabled = s.jugadores &gt;= s.max;
+    b.onclick = () =&gt; ir(s.id);
+    const li = document.createElement("li");
+    li.append(b);
+    return li;
+  }));
+}
+
+function ir(sala) {
+  q.set("sala", sala.trim().toLowerCase());
+  q.set("nombre", nombre);
+  location.search = q; // recarga: el enlace se puede compartir
+}
+$("nueva").onsubmit = (e) =&gt; { e.preventDefault(); ir($("sala").value); };
+
+function jugar() {
+  const sala = q.get("sala") ?? "";
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?${new URLSearchParams({ nombre, sala })}`);
+  ws.onmessage = (e) =&gt; {
+    const m = JSON.parse(e.data);
+    if (m.tu) {
+      yo = m.tu;
+      if (sala) {
+        $("donde").textContent = `Sala ${m.sala}`;
+        $("cambiar").href = "?" + new URLSearchParams({ nombre });
+        $("cambiar").hidden = false;
+      }
+      return;
+    }
+    dibujar(m);
+  };
+  ws.onclose = (e) =&gt; {
+    if (e.code !== 4001) return;
+    q.delete("sala");
+    history.replaceState(null, "", "?" + q); // al recargar no se reintenta la sala llena
+    inicio(AVISOS[e.reason] ?? "No se pudo entrar en la sala.");
+  };
+}
+
+// teclado: igual que hoy, salvo esta línea
+if (ws?.readyState === 1) ws.send(JSON.stringify(dir()));</code></pre>
+
+  <h3>Hito 4: encender</h3>
+  <span class="file tag">config/flags.json</span>
+<pre><code>"salas": { "activo": true, "requiere": [] },</code></pre>
+</section>
+
+<section id="riesgos">
+  <h2>Riesgos</h2>
+  <table>
+    <thead><tr><th>Riesgo</th><th>Prob.</th><th>Impacto</th><th>Mitigación</th><th>Hito</th></tr></thead>
+    <tbody>
+      <tr>
+        <td data-label="Riesgo"><strong>Una sala rota tumba todas.</strong> Hoy un tick que lanza termina el proceso (#26). Con salas, el fallo de una afectaría a todas.</td>
+        <td data-label="Prob.">Alta (ya pasó 2 veces)</td><td data-label="Impacto"><span class="bad">Todas las partidas caen</span></td>
+        <td data-label="Mitigación"><code>try</code> por sala en <code>avanzarTodas</code> y <code>reiniciar()</code>. Lo cubre una prueba.</td><td data-label="Hito">0, 1</td>
+      </tr>
+      <tr>
+        <td data-label="Riesgo"><strong>Causa raíz desconocida.</strong> La hipótesis (nombre de 17+ caracteres y una salida en el mismo tick) no está probada, y el parche manual no está en <code>main</code>.</td>
+        <td data-label="Prob.">Media</td><td data-label="Impacto">Una sala se reinicia una y otra vez y llena el log</td>
+        <td data-label="Mitigación">Intentar reproducirla en el hito 0. Si una sala falla en ticks seguidos, investigar en lugar de dejar que se reinicie sin más.</td><td data-label="Hito">0</td>
+      </tr>
+      <tr>
+        <td data-label="Riesgo"><strong>Referencia vieja a la partida.</strong> Si alguien guarda la <code>Partida</code> en <code>ws.data</code>, tras <code>reiniciar()</code> esa conexión mueve a un jugador que ya no está en el juego.</td>
+        <td data-label="Prob.">Media</td><td data-label="Impacto">Jugadores «congelados» tras un reinicio</td>
+        <td data-label="Mitigación">Guardar solo el nombre de la sala y buscar siempre en el <code>Map</code>. Está comentado en el código y es un punto de revisión.</td><td data-label="Hito">2</td>
+      </tr>
+      <tr>
+        <td data-label="Riesgo"><strong>Abuso al crear salas</strong>: muchas salas, o nombres molestos que todo el mundo ve.</td>
+        <td data-label="Prob.">Media en clase</td><td data-label="Impacto">Memoria; un mal rato</td>
+        <td data-label="Mitigación">Límite de 20 salas, regex estricta y <code>textContent</code>. La moderación queda fuera de alcance.</td><td data-label="Hito">1, 3</td>
+      </tr>
+      <tr>
+        <td data-label="Riesgo"><strong>Mensajes sin límite (#16).</strong> Un solo cliente puede saturar el proceso que comparten todas las salas.</td>
+        <td data-label="Prob.">Baja</td><td data-label="Impacto">Tick lento para todas las salas</td>
+        <td data-label="Mitigación">Hacer el limitador justo después. La referencia ya existe en <code>referencia/limitador.py</code>.</td><td data-label="Hito">Después</td>
+      </tr>
+      <tr>
+        <td data-label="Riesgo"><strong>Carga del tick.</strong> 20 salas × 8 jugadores son 20 fotos JSON cada 50 ms.</td>
+        <td data-label="Prob.">Baja</td><td data-label="Impacto">Tick de más de 50 ms</td>
+        <td data-label="Mitigación">El cálculo es pequeño (jugadores × luces). Medir el tiempo del tick en <code>/salud</code> (#21) antes de subir los límites.</td><td data-label="Hito">4</td>
+      </tr>
+      <tr>
+        <td data-label="Riesgo"><strong>Colores repetidos.</strong> El color sale de <code>jugadores.size % 8</code>: cuando alguien sale y otro entra, pueden coincidir dos colores en una sala.</td>
+        <td data-label="Prob.">Alta</td><td data-label="Impacto">Cosmético</td>
+        <td data-label="Mitigación">Ya pasaba antes y no lo empeora este plan. Va con #13 (elegir color).</td><td data-label="Hito">—</td>
+      </tr>
+      <tr>
+        <td data-label="Riesgo"><strong>Flags incoherentes.</strong> <code>espectadores</code> está activo aunque necesita <code>salas</code>, y no hay nada que haga cumplir <code>requiere</code>.</td>
+        <td data-label="Prob.">Cierta</td><td data-label="Impacto">Confusión al encender cosas</td>
+        <td data-label="Mitigación">Decidirlo en el hito 4. Este plan no implementa <code>requiere</code>.</td><td data-label="Hito">4</td>
+      </tr>
+      <tr>
+        <td data-label="Riesgo"><strong>Vestíbulo desactualizado.</strong> La lista no se refresca sola, así que alguien puede entrar en una sala que se acaba de llenar.</td>
+        <td data-label="Prob.">Media</td><td data-label="Impacto">Un aviso y vuelta a elegir</td>
+        <td data-label="Mitigación">Lo cubre el cierre 4001 y la maqueta B. Se acepta tal cual.</td><td data-label="Hito">3</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="fuera">
+  <h2>Fuera de alcance</h2>
+  <p>Son cosas que se pedirán, pero no forman parte de este plan:</p>
+  <ul>
+    <li>Espectadores (#19), reconexión sin perder puntos (#18) y límite de mensajes (#16).</li>
+    <li>Salas privadas o con contraseña, salas que persisten tras un reinicio y lista que se actualiza en vivo.</li>
+    <li>Cambiar de sala sin recargar la página.</li>
+  </ul>
+  <div class="box">
+    <p class="tag">Preguntas abiertas para quien decide</p>
+    <ol>
+      <li>¿20 salas y 8 jugadores por sala está bien para clase? (El máximo visto hasta ahora: 9 personas a la vez).</li>
+      <li>¿La sala por defecto se sigue llamando <code>prado</code>?</li>
+      <li>¿Qué hacemos con el flag <code>espectadores</code>?</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

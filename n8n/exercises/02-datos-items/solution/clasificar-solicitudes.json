@@ -1,0 +1,313 @@
+{
+  "id": "ClasificarSol002",
+  "name": "Clasificar solicitudes",
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000001",
+      "name": "Al pulsar Ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000002",
+      "name": "Solicitudes del día",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"solicitudes\": [\n    {\n      \"folio\": \"OP-2026-0021\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Fuga de agua\",\n      \"area\": \"AGU\",\n      \"prioridad\": \"alta\",\n      \"ciudadano\": {\n        \"nombre\": \"Rosa Aguilar\",\n        \"colonia\": \"El Mirador\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0022\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Lámpara fundida\",\n      \"area\": \"ALU\",\n      \"prioridad\": \"normal\",\n      \"ciudadano\": {\n        \"nombre\": \"Tomás Reyes\",\n        \"colonia\": \"Centro\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0023\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Bache\",\n      \"area\": \"OBR\",\n      \"prioridad\": \"alta\",\n      \"ciudadano\": {\n        \"nombre\": \"Irene Campos\",\n        \"colonia\": \"Las Flores\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0024\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Pago de predial\",\n      \"area\": \"TES\",\n      \"prioridad\": \"normal\",\n      \"ciudadano\": {\n        \"nombre\": \"Hugo Pineda\",\n        \"colonia\": \"San José\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0025\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Sin servicio de agua\",\n      \"area\": \"AGU\",\n      \"prioridad\": \"alta\",\n      \"ciudadano\": {\n        \"nombre\": \"Marta Solís\",\n        \"colonia\": \"El Mirador\"\n      }\n    },\n    {\n      \"folio\": \"OP-2026-0026\",\n      \"fecha\": \"2026-12-09\",\n      \"tipo\": \"Uso de suelo\",\n      \"area\": \"DUR\",\n      \"prioridad\": \"normal\",\n      \"ciudadano\": {\n        \"nombre\": \"Óscar Lara\",\n        \"colonia\": \"Centro\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000003",
+      "name": "Una por item",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "fieldToSplitOut": "solicitudes",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000004",
+      "name": "Datos útiles",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "folio",
+              "type": "string",
+              "value": "={{ $json.folio }}"
+            },
+            {
+              "id": "f2",
+              "name": "tipo",
+              "type": "string",
+              "value": "={{ $json.tipo }}"
+            },
+            {
+              "id": "f3",
+              "name": "area",
+              "type": "string",
+              "value": "={{ $json.area }}"
+            },
+            {
+              "id": "f4",
+              "name": "prioridad",
+              "type": "string",
+              "value": "={{ $json.prioridad }}"
+            },
+            {
+              "id": "f5",
+              "name": "nombre",
+              "type": "string",
+              "value": "={{ $json.ciudadano.nombre }}"
+            },
+            {
+              "id": "f6",
+              "name": "resumen",
+              "type": "string",
+              "value": "={{ $json.folio }} · {{ $json.tipo }} · {{ $json.ciudadano.colonia }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000005",
+      "name": "¿Es urgente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.prioridad }}",
+              "rightValue": "alta",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000006",
+      "name": "Semáforo rojo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        -100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7",
+              "name": "semaforo",
+              "type": "string",
+              "value": "rojo"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000007",
+      "name": "Semáforo verde",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8",
+              "name": "semaforo",
+              "type": "string",
+              "value": "verde"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000008",
+      "name": "Juntar",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1a5e0b2-0002-4000-8000-000000000009",
+      "name": "Contar por semáforo",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "folio",
+              "aggregation": "count"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "semaforo",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Al pulsar Ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Solicitudes del día",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solicitudes del día": {
+      "main": [
+        [
+          {
+            "node": "Una por item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una por item": {
+      "main": [
+        [
+          {
+            "node": "Datos útiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos útiles": {
+      "main": [
+        [
+          {
+            "node": "¿Es urgente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es urgente?": {
+      "main": [
+        [
+          {
+            "node": "Semáforo rojo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Semáforo verde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Semáforo rojo": {
+      "main": [
+        [
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Semáforo verde": {
+      "main": [
+        [
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Juntar": {
+      "main": [
+        [
+          {
+            "node": "Contar por semáforo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

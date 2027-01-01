@@ -1,0 +1,82 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "ingenieria-agentes"
+name = "Ingeniería con agentes"
+icon = "bot"   # ícono de Lucide: los disponibles están en _shared/lucide.json
+summary = "Programar con agentes de IA sin perder el control: pruebas como contrato, skills, hooks, MCP y trabajo en paralelo"
+level = "Intermedio · saber programar y usar git"
+duration = "~8–10 h"
+status = "disponible"
+red = "online"   # «offline» por defecto: este taller usa un modelo en la nube (o Ollama)   # "disponible" cuando esté terminado
+
+[home]
+eyebrow = "Serie Ingeniería con agentes · 10a"
+title_html = "Escribe menos código. <em>Decide</em> más."
+lead_html = """El agente escribe el código; tú decides qué se construye, cómo se verifica y qué cuesta. Cada ejercicio termina con un <code>check.sh</code> que comprueba el resultado, no el código."""
+first_check = "exercises/01-repo-amigable/check.sh"
+
+[docs]
+prompts = []   # prompts de sesiones interactivas en los bloques console, además de "$" (regex)
+
+# Paleta (opcional): cualquier token de _shared/assets/style.css como [claro, oscuro]. Sin [theme], la morada.
+# El build revisa el contraste y para si un par no llega; el resultado se ve en docs/diseno.html.
+[theme]
+accent      = ["#15803d", "#4ade80"]
+accent-soft = ["#dcfce7", "#0f2a1a"]
+accent-text = ["#166534", "#86efac"]
+code-prompt = ["#4ade80", "#4ade80"]
+goal        = ["#15803d", "#4ade80"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos", "plan"]
+
+[[groups]]
+name = "El oficio"
+pages = ["01-repo-amigable", "02-pruebas-primero", "03-skill-propia", "04-hooks-permisos", "05-mcp", "06-en-paralelo", "07-ci-headless", "08-costo-por-tarea", "09-reto"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+plan = "route"
+"01-repo-amigable" = "file-text"
+"02-pruebas-primero" = "flask-conical"
+"03-skill-propia" = "gauge"
+"04-hooks-permisos" = "shield"
+"05-mcp" = "cable"
+"06-en-paralelo" = "layers"
+"07-ci-headless" = "refresh-cw"
+"08-costo-por-tarea" = "calculator"
+"09-reto" = "trophy"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+slow = 'podman .*\b(build|pull)\b|claude -p|medir\.sh'
+expected_errors = []
+
+[test.before_step."01-repo-amigable"]
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/01-repo-amigable/solution/AGENTS.md AGENTS.md"
+
+[test.before_step."02-pruebas-primero"]
+"Paso 2" = "cp $LAB_WORKSHOP/exercises/02-pruebas-primero/solution/foto.test.ts tests/"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/02-pruebas-primero/solution/dorada.test.ts tests/"
+"Paso 4" = "cp $LAB_WORKSHOP/exercises/02-pruebas-primero/solution/paso4/src/motor.ts src/ && cp $LAB_WORKSHOP/exercises/02-pruebas-primero/solution/paso4/public/index.html public/"
+
+[test.before_step."03-skill-propia"]
+"Paso 2" = "mkdir -p .claude/skills/partida-de-prueba/scripts && cp $LAB_WORKSHOP/exercises/03-skill-propia/solution/partida-de-prueba/scripts/partida.ts .claude/skills/partida-de-prueba/scripts/"
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/03-skill-propia/solution/partida-de-prueba/SKILL.md .claude/skills/partida-de-prueba/"
+
+[test.before_step."04-hooks-permisos"]
+"Paso 2" = "mkdir -p lab/luciernagas/.claude/hooks && cp $LAB_WORKSHOP/exercises/04-hooks-permisos/solution/hooks/proteger-tests.ts lab/luciernagas/.claude/hooks/"
+
+[test.before_step."06-en-paralelo"]
+"Paso 3" = "cp $LAB_WORKSHOP/exercises/06-en-paralelo/solution/limite.test.ts $LAB_WORKSHOP/lab/luciernagas-limite/tests/ && cp $LAB_WORKSHOP/exercises/06-en-paralelo/solution/ronda.test.ts $LAB_WORKSHOP/lab/luciernagas-ronda/tests/"
+"Paso 5" = "S=$LAB_WORKSHOP/exercises/06-en-paralelo/solution L=$LAB_WORKSHOP/lab; cp $S/limite/src/* $L/luciernagas-limite/src/ && cp $S/ronda/src/* $L/luciernagas-ronda/src/ && cp $S/ronda/public/index.html $L/luciernagas-ronda/public/"
+
+[test.before_step."09-reto"]
+"Paso 5" = "cp $LAB_WORKSHOP/exercises/09-reto/solution/src/* $LAB_WORKSHOP/lab/luciernagas-limitador/src/"

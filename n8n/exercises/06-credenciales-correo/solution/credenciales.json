@@ -1,0 +1,24 @@
+[
+  {
+    "id": "CredApiVilla0001",
+    "name": "API Villa Ejemplo",
+    "type": "httpHeaderAuth",
+    "data": {
+      "name": "X-API-Key",
+      "value": "villa-2026"
+    }
+  },
+  {
+    "id": "CredCorreoOfic01",
+    "name": "Correo de la oficialía",
+    "type": "smtp",
+    "data": {
+      "user": "",
+      "password": "",
+      "host": "n8n-lab-mail",
+      "port": 1025,
+      "secure": false,
+      "disableStartTls": true
+    }
+  }
+]

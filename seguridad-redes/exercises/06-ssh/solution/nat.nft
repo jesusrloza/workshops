@@ -1,0 +1,17 @@
+#!/usr/sbin/nft -f
+# NAT del router al final del 06: el del 04, más el SSH de srv (el bastión) en la IP pública.
+# Cargar:  nft -f /etc/nat.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+# El filtro (tabla inet filtro, ejercicio 03) no cambia: wan_dmz acepta con ct status dnat lo que se publique aquí.
+table ip nat
+delete table ip nat
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "wan" masquerade
+	}
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		# solo lo que va a la IP pública; sin iifname, también desde la LAN (hairpin)
+		ip daddr 198.51.100.2 tcp dport { 22, 80, 443 } dnat to 10.10.2.10
+	}
+}

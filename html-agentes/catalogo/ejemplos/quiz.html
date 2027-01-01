@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rama podio · reporte y examen</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf9f7; --fg: #2b2723; --muted: #6b645c; --line: #dcd6ce; --panel: #f3f0eb;
+    --accent: #a21caf; --accent-bg: #fbeffc;
+    --ok: #15803d; --ok-bg: #ecf7ef; --bad: #b91c1c; --bad-bg: #fcefee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1916; --fg: #ece7df; --muted: #a59d92; --line: #3b3631; --panel: #24211d;
+      --accent: #e879f9; --accent-bg: #2f1d31;
+      --ok: #4ade80; --ok-bg: #16261b; --bad: #f87171; --bad-bg: #2d1b1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 70ch; margin: 0 auto; padding: 72px 24px 120px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.2rem; margin: 8px 0 16px; }
+  h2 { font-size: 1.55rem; margin: 72px 0 16px; }
+  h3 { font-size: 1.15rem; margin: 40px 0 8px; }
+  p, ul, ol { margin: 0 0 16px; }
+  li { margin-bottom: 8px; }
+  .tag { font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .tag.acc { color: var(--accent); }
+  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+  pre { margin: 8px 0 24px; padding: 16px 18px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+        font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  pre .l { display: block; padding-left: 1.6em; text-indent: -1.6em; }
+  pre .add { color: var(--accent); }
+  pre .del { color: var(--muted); }
+  .card { border: 1.5px solid var(--line); border-radius: 14px; padding: 20px 22px; margin: 24px 0; }
+  .card.acc { border-color: var(--accent); background: var(--accent-bg); }
+  .card > :last-child { margin-bottom: 0; }
+  strong.acc { color: var(--accent); }
+  figure { margin: 24px 0 32px; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; }
+  svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+  svg .box.acc { stroke: var(--accent); fill: var(--accent-bg); }
+  svg .t { fill: var(--fg); font: 14px system-ui, sans-serif; }
+  svg .m { fill: var(--fg); font: 13px ui-monospace, Menlo, monospace; }
+  svg .lab { fill: var(--muted); font: 600 10.5px ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+  svg .lab.acc, svg .m.acc { fill: var(--accent); }
+  svg .arr { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  svg .arr.acc { stroke: var(--accent); }
+  svg .head { fill: var(--muted); }
+  svg .head.acc { fill: var(--accent); }
+  dl.files { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
+  dl.files dt { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+  dl.files dd { margin: 0; color: var(--muted); }
+
+  /* examen */
+  fieldset { border: 1.5px solid var(--line); border-radius: 14px; padding: 20px 22px 12px; margin: 0 0 24px; }
+  legend { padding: 0 8px; margin-left: -8px; }
+  .q { font-family: ui-serif, Georgia, serif; font-size: 1.08rem; margin: 0 0 14px; }
+  label.op { display: block; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px 10px 42px; margin-bottom: 10px; position: relative; cursor: pointer; transition: border-color .15s; }
+  label.op:hover { border-color: var(--accent); }
+  label.op input { position: absolute; left: 14px; top: 14px; accent-color: var(--accent); margin: 0; }
+  label.op:has(input:checked) { border-color: var(--accent); }
+  .why { display: none; font-size: 14.5px; color: var(--muted); margin-top: 6px; }
+  .graded .why { display: block; }
+  .graded label.op { cursor: default; }
+  .graded label.op:hover { border-color: var(--line); }
+  .graded label.op.ok { border-color: var(--ok); background: var(--ok-bg); }
+  .graded label.op.bad { border-color: var(--bad); background: var(--bad-bg); }
+  .graded label.op.ok .why, .graded label.op.bad .why { color: var(--fg); }
+  .mark { font: 600 11px ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; display: none; margin-top: 6px; }
+  .graded .ok .mark.yes { display: block; color: var(--ok); }
+  .graded .bad .mark.no { display: block; color: var(--bad); }
+  button { font: 600 15px system-ui, sans-serif; color: var(--bg); background: var(--accent); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 20px; cursor: pointer; }
+  button.sec { color: var(--accent); background: transparent; }
+  button:focus-visible, label.op:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #resultado { margin: 24px 0; }
+  #resultado:empty { display: none; }
+  #resultado.ok { border-color: var(--ok); background: var(--ok-bg); }
+  #resultado.bad { border-color: var(--bad); background: var(--bad-bg); }
+  #resultado.ok .tag { color: var(--ok); } #resultado.bad .tag { color: var(--bad); }
+  #aviso { color: var(--bad); margin-left: 12px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+
+<p class="tag">Reporte de rama · git diff main...podio</p>
+<h1>El podio: quién va ganando, decidido en un solo lugar</h1>
+<p>Un commit de Ana (<code>957d043</code>, 12 dic 2026): «Podio: los 3 mejores calculados en el motor y medallas en el marcador». Tres archivos, 20 líneas añadidas y 5 quitadas.</p>
+
+<div class="card acc">
+  <p class="tag acc">En una frase</p>
+  <p>El servidor ahora calcula en cada tick quiénes son los 3 jugadores con más puntos y envía sus ids en el campo <code>podio</code>. El navegador ya no ordena nada: solo pinta esos tres con 🥇🥈🥉 y marca «(tú)» si eres uno de ellos.</p>
+</div>
+
+<dl class="files">
+  <dt>src/motor.ts</dt><dd>nueva función <code>podio()</code>; <code>foto()</code> la incluye</dd>
+  <dt>public/index.html</dt><dd>el marcador lee <code>podio</code> en lugar de ordenar</dd>
+  <dt>tests/motor.test.ts</dt><dd>una prueba nueva: orden, empate y que llegue a <code>foto()</code></dd>
+</dl>
+
+<!-- ───────────────────────── CONTEXTO ───────────────────────── -->
+<p class="tag" style="margin-top:72px">01 · Contexto</p>
+<h2 style="margin-top:4px">Cómo funciona Luciérnagas</h2>
+<p>Es un juego multijugador pequeño. Cada jugador es una luciérnaga que recoge luces en un prado de 800×500. Lo importante para entender esta rama es que <strong class="acc">el servidor manda</strong>:</p>
+<ul>
+  <li>El navegador solo envía hacia dónde quiere ir (las teclas).</li>
+  <li>Cada 50 ms (<code>TICK_MS</code>) el servidor llama a <code>avanzar()</code>, que mueve a todos, recoge luces y suma puntos.</li>
+  <li>Después publica <code>foto(partida)</code> como JSON a todos los navegadores. Esa «foto» es todo lo que el cliente sabe del juego.</li>
+  <li><code>src/motor.ts</code> es lógica pura, sin red ni reloj, y por eso se puede probar con semilla.</li>
+</ul>
+<p>Antes de esta rama, el marcador lo armaba cada navegador: tomaba todos los jugadores de la foto, los ordenaba por puntos y pintaba la lista completa.</p>
+<p>En las notas de la semana 50 la rama aparece «en curso, ~80 %». Y en los tickets hay uno relacionado: <code>#15 El marcador no dice quién eres</code>. Esta rama lo atiende solo en parte (lo vemos en la sección 04).</p>
+
+<!-- ───────────────────────── INTUICIÓN ───────────────────────── -->
+<p class="tag" style="margin-top:72px">02 · Intuición</p>
+<h2 style="margin-top:4px">Por qué calcularlo en el motor</h2>
+<p>«Quién va primero» es una regla del juego, no un detalle de pintura. Si cada navegador ordena por su cuenta, la regla vive en el cliente, no tiene pruebas y cualquier desacuerdo (por ejemplo, cómo romper un empate) depende del código de cada pestaña.</p>
+<p>Al moverla a <code>motor.ts</code> pasan tres cosas:</p>
+<ol>
+  <li><strong>Una sola verdad.</strong> Todos los navegadores reciben el mismo podio, con el mismo desempate.</li>
+  <li><strong>Se puede probar.</strong> El motor ya tiene pruebas con <code>bun:test</code>; el podio entra ahí.</li>
+  <li><strong>Mensaje barato.</strong> Se envían solo los ids (3 textos), no copias de los jugadores. El cliente ya tiene a los jugadores en la misma foto y los busca por id.</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 640 420"role="img" aria-labelledby="f1t">
+  <title id="f1t">Flujo de un tick: avanzar, foto con podio, publicación por WebSocket y dibujo del marcador en el navegador</title>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head acc" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="40" y="10" width="560" height="74" rx="12"/>
+  <text class="lab" x="64" y="38">SERVIDOR · CADA 50 MS</text>
+  <text class="m" x="64" y="64">avanzar(partida, 0.05)   // mueve y suma puntos</text>
+
+  <line class="arr" x1="320" y1="84" x2="320" y2="114" marker-end="url(#ah)"/>
+
+  <rect class="box acc" x="40" y="118" width="560" height="74" rx="12"/>
+  <text class="lab acc" x="64" y="146">MOTOR.TS · FOTO(P)   ← CAMBIA EN ESTA RAMA</text>
+  <text class="m" x="64" y="172">{ jugadores, luces, <tspan class="m acc">podio: ["b","a","c"]</tspan> }</text>
+
+  <line class="arr acc" x1="320" y1="192" x2="320" y2="222" marker-end="url(#aha)"/>
+
+  <rect class="box" x="40" y="226" width="560" height="74" rx="12"/>
+  <text class="lab" x="64" y="254">RED · SERVIDOR.PUBLISH</text>
+  <text class="t" x="64" y="280">el mismo JSON llega a todos los navegadores</text>
+
+  <line class="arr" x1="320" y1="300" x2="320" y2="330" marker-end="url(#ah)"/>
+
+  <rect class="box acc" x="40" y="334" width="560" height="74" rx="12"/>
+  <text class="lab acc" x="64" y="362">NAVEGADOR · DIBUJAR(M)   ← CAMBIA EN ESTA RAMA</text>
+  <text class="m" x="64" y="390">podio → porId.get(id) → 🥇 🥈 🥉</text>
+</svg>
+<figcaption>Un tick completo. El orden se decide una vez en el servidor; el navegador solo traduce ids a nombres y medallas.</figcaption>
+</figure>
+
+<h3>La regla de desempate</h3>
+<p>Si dos jugadores tienen los mismos puntos, va primero <strong class="acc">quien entró antes</strong>. No hay código especial para eso; sale de dos garantías de JavaScript:</p>
+<ul>
+  <li>Un <code>Map</code> recorre sus valores en orden de inserción, y <code>unir()</code> inserta al jugador cuando se conecta.</li>
+  <li><code>Array.prototype.sort</code> es estable desde ES2019: los elementos que comparan igual conservan su orden original.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 640 290" role="img" aria-labelledby="f2t">
+  <title id="f2t">Ejemplo de la prueba: a 2, b 5, c 2, d 1 en orden de entrada; tras ordenar queda b, a, c y d queda fuera</title>
+  <text class="lab" x="40" y="22">ORDEN DE ENTRADA (MAP)</text>
+  <text class="lab acc" x="400" y="22">PODIO TRAS SORT ESTABLE</text>
+
+  <rect class="box" x="40" y="40" width="200" height="40" rx="10"/>
+  <text class="m" x="58" y="65">a · 2 puntos</text>
+  <rect class="box" x="40" y="94" width="200" height="40" rx="10"/>
+  <text class="m" x="58" y="119">b · 5 puntos</text>
+  <rect class="box" x="40" y="148" width="200" height="40" rx="10"/>
+  <text class="m" x="58" y="173">c · 2 puntos</text>
+  <rect class="box" x="40" y="202" width="200" height="40" rx="10"/>
+  <text class="m" x="58" y="227">d · 1 punto</text>
+
+  <rect class="box acc" x="400" y="40" width="200" height="40" rx="10"/>
+  <text class="m" x="418" y="65">🥇  b · 5</text>
+  <rect class="box acc" x="400" y="94" width="200" height="40" rx="10"/>
+  <text class="m" x="418" y="119">🥈  a · 2</text>
+  <rect class="box acc" x="400" y="148" width="200" height="40" rx="10"/>
+  <text class="m" x="418" y="173">🥉  c · 2</text>
+  <rect class="box" x="400" y="202" width="200" height="40" rx="10" stroke-dasharray="5 4"/>
+  <text class="t" x="418" y="227">d · fuera (slice 0, 3)</text>
+
+  <line class="arr" x1="244" y1="60" x2="394" y2="114" marker-end="url(#ah)"/>
+  <line class="arr" x1="244" y1="114" x2="394" y2="60" marker-end="url(#ah)"/>
+  <line class="arr" x1="244" y1="168" x2="394" y2="168" marker-end="url(#ah)"/>
+  <line class="arr" x1="244" y1="222" x2="394" y2="222" marker-end="url(#ah)"/>
+
+  <text class="t" x="40" y="276">a y c empatan con 2: a entró antes, así que queda arriba.</text>
+</svg>
+<figcaption>Es exactamente el caso de la prueba nueva en <code>tests/motor.test.ts</code>.</figcaption>
+</figure>
+
+<!-- ───────────────────────── QUÉ SE HIZO ───────────────────────── -->
+<p class="tag" style="margin-top:72px">03 · Qué se hizo</p>
+<h2 style="margin-top:4px">El cambio, archivo por archivo</h2>
+
+<p class="tag">src/motor.ts</p>
+<pre><code><span class="l del">-  return { jugadores: [...p.jugadores.values()], luces: p.luces };</span><span class="l add">+/** Los 3 con más puntos; en empate, quien entró antes (sort es estable). */</span><span class="l add">+export function podio(p: Partida): Jugador[] {</span><span class="l add">+  return [...p.jugadores.values()].sort((a, b) =&gt; b.puntos - a.puntos).slice(0, 3);</span><span class="l add">+}</span><span class="l add">+  return { jugadores: [...p.jugadores.values()], luces: p.luces, podio: podio(p).map((j) =&gt; j.id) };</span></code></pre>
+<ul>
+  <li><code>[...p.jugadores.values()]</code> convierte el iterador del <code>Map</code> en un arreglo nuevo. Hace falta porque un <code>Map</code> no tiene <code>sort</code>, y como es una copia, ordenar no toca la partida.</li>
+  <li><code>b.puntos - a.puntos</code> ordena de mayor a menor; <code>slice(0, 3)</code> se queda con hasta tres. Con menos jugadores devuelve menos, sin fallar.</li>
+  <li><code>podio()</code> devuelve jugadores completos (útil para probar y para otros usos), pero <code>foto()</code> solo envía sus ids.</li>
+  <li>Se ejecuta 20 veces por segundo. Con el máximo visto en clase (9 jugadores) ordenar cuesta prácticamente nada.</li>
+</ul>
+
+<p class="tag" style="margin-top:32px">public/index.html</p>
+<pre><code><span class="l add">+  const MEDALLAS = ["🥇", "🥈", "🥉"];</span><span class="l del">-  function dibujar({ jugadores, luces }) {</span><span class="l add">+  function dibujar({ jugadores, luces, podio = [] }) {</span><span class="l">   …</span><span class="l del">-    marcador.innerHTML = jugadores.toSorted((a, b) =&gt; b.puntos - a.puntos)</span><span class="l del">-      .map((j) =&gt; `&lt;li&gt;${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}&lt;/li&gt;`).join("");</span><span class="l add">+    const porId = new Map(jugadores.map((j) =&gt; [j.id, j]));</span><span class="l add">+    marcador.innerHTML = podio.map((id, i) =&gt; porId.get(id)).filter(Boolean)</span><span class="l add">+      .map((j, i) =&gt; `&lt;li&gt;${MEDALLAS[i]} ${j.nombre.replace(/[&lt;&amp;]/g, "")} · ${j.puntos}${j.id === yo ? " (tú)" : ""}&lt;/li&gt;`).join("");</span></code></pre>
+<ul>
+  <li><code>podio = []</code>: si llega una foto sin podio (un servidor viejo), el marcador queda vacío en vez de romperse.</li>
+  <li><code>porId</code> es un índice id → jugador, armado con los mismos datos de la foto.</li>
+  <li><code>.filter(Boolean)</code> descarta ids que no se encuentren. Va <em>antes</em> del segundo <code>map</code>, así que las medallas se asignan por posición sin huecos.</li>
+  <li>La limpieza del nombre (<code>replace(/[&lt;&amp;]/g, "")</code>) se conserva: el nombre lo escribe el jugador y acaba dentro de <code>innerHTML</code>.</li>
+  <li><code>yo</code> es el id que el servidor manda al conectar (<code>{ tu: id }</code>); con él se añade «(tú)».</li>
+</ul>
+
+<p class="tag" style="margin-top:32px">tests/motor.test.ts</p>
+<pre><code><span class="l add">+  test("el podio son los 3 con más puntos y en empate gana quien entró antes", () =&gt; {</span><span class="l add">+    const p = crearPartida(semilla(1));</span><span class="l add">+    const [a, b, c, d] = ["a", "b", "c", "d"].map((id) =&gt; unir(p, id, id));</span><span class="l add">+    a.puntos = 2; b.puntos = 5; c.puntos = 2; d.puntos = 1;</span><span class="l add">+    expect(podio(p).map((j) =&gt; j.id)).toEqual(["b", "a", "c"]);</span><span class="l add">+    expect(foto(p).podio).toEqual(["b", "a", "c"]);</span><span class="l add">+  });</span></code></pre>
+<p>Un solo caso cubre las tres ideas: orden por puntos, desempate por llegada (a antes que c) y el corte en 3 (d queda fuera). La segunda aserción comprueba que el podio de verdad viaja en la foto. No hay prueba del cliente: la parte de medallas y «(tú)» no está cubierta.</p>
+
+<!-- ───────────────────────── VIGILAR ───────────────────────── -->
+<p class="tag" style="margin-top:72px">04 · Antes de fusionar</p>
+<h2 style="margin-top:4px">Lo que conviene saber</h2>
+
+<div class="card acc">
+  <p class="tag acc">Cambio de comportamiento</p>
+  <p>Antes el marcador mostraba <strong>a todos</strong>. Ahora muestra <strong>solo a los 3 primeros</strong>. Si vas cuarto o más abajo, no te ves en el marcador y el «(tú)» no aparece. Por eso el ticket #15 («el marcador no dice quién eres») queda resuelto solo para quien está en el podio.</p>
+</div>
+
+<ul>
+  <li><strong>Empates y medallas.</strong> Dos jugadores con los mismos puntos reciben medallas distintas (🥇 y 🥈). Es coherente con la regla «quien entró antes», pero puede sorprender.</li>
+  <li><strong>Al empezar todos tienen 0.</strong> Los tres primeros en conectarse aparecen con medalla y 0 puntos.</li>
+  <li><strong>Volver a entrar te manda al final.</strong> Al reconectar, el servidor crea un id nuevo (<code>crypto.randomUUID()</code>) y te inserta al final del <code>Map</code>: pierdes puntos y prioridad en empates (relacionado con el ticket #18).</li>
+  <li><strong>Comentario fuera de lugar.</strong> El JSDoc <code>/** Lo que se envía a los navegadores en cada avance. */</code> quedó pegado encima del de <code>podio()</code>, así que <code>foto()</code> se quedó sin documentación. Cosmético.</li>
+  <li><strong>Variable sin usar.</strong> En <code>podio.map((id, i) =&gt; …)</code> la <code>i</code> no se usa. Cosmético.</li>
+  <li><strong>Compatibilidad.</strong> Cliente nuevo con servidor viejo: marcador vacío, sin errores. Cliente viejo con servidor nuevo: ignora <code>podio</code> y sigue mostrando a todos.</li>
+  <li><strong>El incidente del miércoles no se toca.</strong> <code>podio()</code> corre dentro del tick, donde una excepción tumba el proceso (#26), pero solo ordena y corta un arreglo: no hay nada que pueda lanzar.</li>
+</ul>
+
+<!-- ───────────────────────── EXAMEN ───────────────────────── -->
+<p class="tag" style="margin-top:72px">05 · Examen</p>
+<h2 style="margin-top:4px">Comprueba que lo entendiste</h2>
+<p>Diez preguntas. Para aprobar necesitas <strong class="acc">8 de 10</strong>. Al calificar verás por qué cada opción es correcta o no.</p>
+
+<form id="examen" novalidate>
+  <div id="preguntas"></div>
+  <div id="resultado" class="card" role="status" aria-live="polite"></div>
+  <button type="submit" id="calificar">Calificar</button>
+  <button type="button" id="reintentar" class="sec" hidden>Intentar de nuevo</button>
+  <span id="aviso" role="alert"></span>
+</form>
+
+</main>
+
+<script>
+const PREGUNTAS = [
+  {
+    q: "¿Dónde se decide quién está en el podio?",
+    ops: [
+      ["En cada navegador, ordenando los jugadores con toSorted.", "Así era antes de la rama. El diff quita precisamente ese toSorted del cliente."],
+      ["En src/motor.ts, con podio(), que foto() incluye en cada tick.", "Correcto. La regla vive en el motor, se calcula una vez en el servidor y llega igual a todos."],
+      ["En src/servidor.ts, al recibir los mensajes de las teclas.", "servidor.ts no cambia en esta rama: solo publica foto(partida), que ya trae el podio."],
+      ["En la prueba, que calcula el orden y lo guarda.", "La prueba solo verifica el resultado; no forma parte del juego en ejecución."],
+    ],
+    ok: 1,
+  },
+  {
+    q: "¿Qué viaja exactamente en el campo podio del mensaje?",
+    ops: [
+      ["Hasta 3 objetos Jugador completos, con posición y color.", "podio() sí devuelve Jugador[], pero foto() hace .map((j) => j.id) antes de enviarlo."],
+      ["Los nombres de los 3 mejores, ya limpios.", "No se envían nombres en podio; el cliente los saca de jugadores con porId."],
+      ["Un arreglo de hasta 3 ids (textos).", "Correcto. Solo ids: el resto de los datos ya viene en jugadores dentro de la misma foto."],
+      ["Siempre exactamente 3 ids, rellenando con null si faltan jugadores.", "slice(0, 3) devuelve menos de 3 si hay menos jugadores; no rellena nada."],
+    ],
+    ok: 2,
+  },
+  {
+    q: "a y c tienen 2 puntos cada uno; a se conectó antes. ¿Por qué a queda por encima de c?",
+    ops: [
+      ["Porque la comparación desempata por id en orden alfabético.", "El comparador solo resta puntos (b.puntos - a.puntos). Que 'a' < 'c' en el ejemplo es coincidencia."],
+      ["Porque el Map recorre en orden de inserción y sort es estable: en empate se conserva ese orden.", "Correcto. No hay código de desempate: sale de esas dos garantías del lenguaje."],
+      ["Porque a tiene un color que va antes en COLORES.", "El color no interviene en el orden."],
+      ["Es aleatorio; depende del motor de JavaScript.", "Desde ES2019 sort es estable por especificación, así que el resultado es determinista."],
+    ],
+    ok: 1,
+  },
+  {
+    q: "Vas en quinto lugar. ¿Qué ves en el marcador?",
+    ops: [
+      ["Tu línea al final de la lista con «(tú)».", "Eso pediría el ticket #15, pero el marcador ahora solo pinta los 3 del podio."],
+      ["Los 3 del podio y nada sobre ti.", "Correcto. Es el cambio de comportamiento a revisar: fuera del podio no te ves y #15 queda resuelto solo a medias."],
+      ["La lista completa, como antes, con medallas para los 3 primeros.", "La lista completa desapareció: el marcador se arma solo a partir de podio."],
+      ["Un error, porque tu id no está en podio.", "No hay error: el cliente solo recorre los ids del podio; los demás simplemente no se pintan."],
+    ],
+    ok: 1,
+  },
+  {
+    q: "¿Para qué sirve el valor por defecto en function dibujar({ jugadores, luces, podio = [] })?",
+    ops: [
+      ["Para que el marcador quede vacío, sin romperse, si llega una foto sin podio (por ejemplo, de un servidor viejo).", "Correcto. Sin el valor por defecto, podio.map lanzaría un error al ser undefined."],
+      ["Para reiniciar el podio en cada tick.", "El podio llega nuevo en cada foto; el valor por defecto solo actúa si el campo falta."],
+      ["Para que el servidor no tenga que enviarlo cuando no cambia.", "El servidor lo envía siempre; foto() no compara con el tick anterior."],
+      ["Para ocultar el podio cuando hay menos de 3 jugadores.", "Con menos de 3 jugadores el podio llega más corto, pero llega; no se oculta."],
+    ],
+    ok: 0,
+  },
+  {
+    q: "¿Por qué .filter(Boolean) va antes del map que asigna MEDALLAS[i]?",
+    ops: [
+      ["Para quitar a los jugadores con 0 puntos.", "Boolean filtra valores vacíos (undefined), no jugadores con 0 puntos: esos objetos son verdaderos."],
+      ["Es indiferente: el orden de filter y map no cambia nada.", "Sí cambia: si filtrara después, un id perdido dejaría un hueco y las medallas no corresponderían a la posición."],
+      ["Para que, si algún id no se encuentra en porId, se descarte y las medallas se asignen por posición sin huecos.", "Correcto. El índice i del segundo map ya cuenta solo a los jugadores encontrados."],
+      ["Para quitar los nombres con caracteres peligrosos.", "De eso se encarga replace(/[<&]/g, \"\") sobre el nombre."],
+    ],
+    ok: 2,
+  },
+  {
+    q: "¿Por qué podio() hace [...p.jugadores.values()] antes de ordenar?",
+    ops: [
+      ["Porque un Map no tiene sort, y así se ordena una copia sin tocar la partida.", "Correcto. values() da un iterador; el spread crea un arreglo nuevo que se puede ordenar libremente."],
+      ["Para quitar jugadores duplicados.", "Un Map no puede tener claves duplicadas; no hay nada que quitar."],
+      ["Para que el orden sea aleatorio.", "Al contrario: conserva el orden de inserción, que es lo que hace funcionar el desempate."],
+      ["Porque sort solo funciona con números.", "sort funciona con cualquier arreglo; el comparador decide cómo ordenar."],
+    ],
+    ok: 0,
+  },
+  {
+    q: "¿Qué comprueba la prueba nueva?",
+    ops: [
+      ["Que el navegador pinta las medallas correctas.", "No hay pruebas del cliente; esa parte queda sin cubrir."],
+      ["Que el podio se recalcula exactamente cada 50 ms.", "El motor no tiene reloj; la prueba no involucra tiempo ni servidor."],
+      ["Solo que podio() devuelve 3 elementos.", "Comprueba más: el orden exacto y que coincida con lo que lleva foto()."],
+      ["El orden por puntos, el desempate por llegada, el corte en 3 y que foto().podio lleve los mismos ids.", "Correcto. Con a=2, b=5, c=2, d=1 espera [\"b\",\"a\",\"c\"] en podio() y en foto()."],
+    ],
+    ok: 3,
+  },
+  {
+    q: "Empieza la partida y todos tienen 0 puntos. ¿Qué muestra el marcador?",
+    ops: [
+      ["Nada, porque nadie ha sumado puntos.", "No hay ningún filtro por puntos > 0; el podio se llena igual."],
+      ["Los 3 primeros en conectarse, con medalla y 0 puntos.", "Correcto. Todos empatan, el sort estable conserva el orden de entrada y slice toma los tres primeros."],
+      ["Tres jugadores al azar.", "No hay azar en el orden: Map más sort estable lo hacen determinista."],
+      ["A todos los jugadores con 🥇.", "MEDALLAS[i] depende de la posición; no comparte medalla en empates."],
+    ],
+    ok: 1,
+  },
+  {
+    q: "El marcador sigue usando innerHTML. ¿Qué lo protege de un nombre malicioso como <img onerror=…>?",
+    ops: [
+      ["Nada; esta rama introduce una vulnerabilidad.", "La limpieza del nombre se conservó tal cual del código anterior."],
+      ["Que el nombre ya no se pinta, solo el id.", "El nombre sí se pinta; lo que no se pinta es el id (solo se compara con yo)."],
+      ["El replace(/[<&]/g, \"\") sobre el nombre, que se conserva, y que unir() corta el nombre a 16 caracteres.", "Correcto. Sin < no se puede abrir una etiqueta, y sin & no se pueden formar entidades."],
+      ["Que el servidor rechaza nombres con símbolos.", "unir() solo hace trim y slice(0, 16); no rechaza símbolos."],
+    ],
+    ok: 2,
+  },
+];
+
+const APROBAR = 8;
+const form = document.getElementById("examen");
+const cont = document.getElementById("preguntas");
+const res = document.getElementById("resultado");
+const aviso = document.getElementById("aviso");
+const btnCal = document.getElementById("calificar");
+const btnRe = document.getElementById("reintentar");
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+cont.innerHTML = PREGUNTAS.map((p, n) => `
+  <fieldset id="f${n}">
+    <legend class="tag">Pregunta ${n + 1} de ${PREGUNTAS.length}</legend>
+    <p class="q">${esc(p.q)}</p>
+    ${p.ops.map(([texto, por], k) => `
+      <label class="op">
+        <input type="radio" name="p${n}" value="${k}">
+        ${esc(texto)}
+        <span class="mark yes">Correcta</span>
+        <span class="mark no">Tu respuesta · incorrecta</span>
+        <span class="why">${esc(por)}</span>
+      </label>`).join("")}
+  </fieldset>`).join("");
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const elegidas = PREGUNTAS.map((_, n) => form.elements[`p${n}`].value);
+  const falta = elegidas.findIndex((v) => v === "");
+  if (falta >= 0) {
+    aviso.textContent = `Falta responder la pregunta ${falta + 1}.`;
+    document.getElementById(`f${falta}`).scrollIntoView({ block: "center" });
+    return;
+  }
+  aviso.textContent = "";
+  let aciertos = 0;
+  PREGUNTAS.forEach((p, n) => {
+    const elegida = Number(elegidas[n]);
+    if (elegida === p.ok) aciertos++;
+    document.querySelectorAll(`#f${n} label.op`).forEach((l, k) => {
+      l.classList.toggle("ok", k === p.ok);
+      l.classList.toggle("bad", k === elegida && k !== p.ok);
+    });
+    document.querySelectorAll(`#f${n} input`).forEach((i) => (i.disabled = true));
+  });
+  const aprobado = aciertos >= APROBAR;
+  form.classList.add("graded");
+  res.className = "card " + (aprobado ? "ok" : "bad");
+  res.innerHTML = aprobado
+    ? `<p class="tag">Aprobado · ${aciertos} de ${PREGUNTAS.length}</p><p>Entiendes la rama. Antes de fusionar, decide si el marcador con solo 3 jugadores es lo que quieren (sección 04).</p>`
+    : `<p class="tag">No aprobado · ${aciertos} de ${PREGUNTAS.length}</p><p>Necesitas ${APROBAR}. Lee las explicaciones en rojo, repasa las secciones 02 y 03 e inténtalo de nuevo.</p>`;
+  btnCal.hidden = true;
+  btnRe.hidden = false;
+  res.scrollIntoView({ block: "center" });
+});
+
+btnRe.addEventListener("click", () => {
+  form.reset();
+  form.classList.remove("graded");
+  form.querySelectorAll("label.op").forEach((l) => l.classList.remove("ok", "bad"));
+  form.querySelectorAll("input").forEach((i) => (i.disabled = false));
+  res.className = "card";
+  res.innerHTML = "";
+  btnCal.hidden = false;
+  btnRe.hidden = true;
+  document.getElementById("f0").scrollIntoView({ block: "start" });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{
+  "id": "SolicitudSub0093",
+  "name": "Recibir solicitud (sub-workflow)",
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "AvisarFallos0009"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0193-4000-8000-000000000011",
+      "name": "POST /solicitud",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b5c1d3e0-0193-4000-8000-000000000011",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "solicitud",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0193-4000-8000-000000000012",
+      "name": "Datos del formulario",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.body }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0193-4000-8000-000000000013",
+      "name": "Registrar solicitudes",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "RegistrarSub0093",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0193-4000-8000-000000000014",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "POST /solicitud": {
+      "main": [
+        [
+          {
+            "node": "Datos del formulario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del formulario": {
+      "main": [
+        [
+          {
+            "node": "Registrar solicitudes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar solicitudes": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

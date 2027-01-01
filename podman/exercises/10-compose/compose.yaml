@@ -1,0 +1,34 @@
+# Stack del lab: app (construida desde el ejercicio 06) + Redis con datos persistentes.
+# Uso (desde esta carpeta):  podman-compose up -d
+name: lab-compose
+
+services:
+  redis:
+    image: docker.io/library/redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    labels:
+      lab: podman-lab
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ../06-containerfile/app
+    image: localhost/lab-app:compose
+    ports:
+      - "5000:5000"
+    environment:
+      REDIS_HOST: redis          # ← el nombre del servicio funciona como hostname
+      APP_COLOR: "#b45309"
+    depends_on:
+      - redis
+    labels:
+      lab: podman-lab
+    restart: unless-stopped
+
+volumes:
+  redis-data:

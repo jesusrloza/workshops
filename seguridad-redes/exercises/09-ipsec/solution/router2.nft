@@ -1,0 +1,24 @@
+#!/usr/sbin/nft -f
+# Firewall de router2 (reto 2 del 09): el del reto 4 del 08, con IPsec en lugar de WireGuard.
+# Desde internet solo se ve el túnel, y la sede 2 solo habla con la oficina por él.
+# Cargar:  nft -f /etc/router2.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+table inet filtro
+delete table inet filtro
+table inet filtro {
+	chain entrada {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname { "lo", "lan" } accept
+		iifname "wan" udp dport { 500, 4500 } accept   # IKE: la negociación (el 4500, también ESP dentro de UDP si hay NAT)
+		iifname "wan" meta l4proto esp accept         # ESP: el tráfico cifrado
+		iifname "oficina" icmp type echo-request accept
+	}
+	chain reenvio {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname "lan" oifname "oficina" accept
+		iifname "oficina" oifname "lan" accept
+	}
+}

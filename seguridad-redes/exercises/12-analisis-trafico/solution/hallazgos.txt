@@ -1,0 +1,10 @@
+# Ejercicio 12 · Análisis de tráfico (solución)
+ip_escaneo = 198.51.100.66
+puertos_abiertos = 80,443
+equipo_fuerza_bruta = pc3
+intentos_ssh = 15
+equipo_tunel = pc2
+dominio_tunel = cdn-fotos.example
+registros_filtrados = 4
+equipo_baliza = pc2
+periodo_baliza = 5

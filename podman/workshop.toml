@@ -1,0 +1,73 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+# (build-docs.py, test-workshop.py, build-index.py).
+
+id = "podman"                     # prefijo del progreso guardado en el navegador
+name = "Podman Lab"
+icon = "container"                  # ícono de Lucide (_shared/lucide.json)
+summary = "Contenedores rootless, imágenes, volúmenes, redes, pods, Kube YAML, Compose y servicios con Quadlet/systemd"
+level = "Intermedio (vienes de usar Docker un poco)"
+duration = "~5 h en 2–3 sesiones"
+status = "disponible"
+
+[home]
+eyebrow = "Laboratorio práctico · Podman 5"
+title_html = "Aprende Podman <em>haciendo</em>."
+lead_html = """12 ejercicios guiados, de tu primer <code>podman run</code> a servicios de systemd con Quadlet.
+  Cada paso tiene el comando exacto, la salida que deberías ver y un <code>check.sh</code> que verifica tu trabajo."""
+first_check = "exercises/01-alpine-interactivo/check.sh"
+
+[docs]
+# Prompts de sesiones interactivas que aparecen en los bloques ```console (además de "$")
+prompts = ['/ #', '127\.0\.0\.1:6379>']
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos", "00b-shell"]
+
+[[groups]]
+name = "Fundamentos"
+pages = ["01-alpine-interactivo", "02-ciclo-de-vida", "03-imagenes"]
+
+[[groups]]
+name = "Datos, red e imágenes propias"
+pages = ["04-puertos-web", "05-volumenes", "06-containerfile", "07-redes"]
+
+[[groups]]
+name = "Lo que hace único a Podman"
+pages = ["08-pods", "09-kube-yaml", "10-compose", "11-quadlet-systemd"]
+
+[[groups]]
+name = "Gradúate"
+pages = ["12-reto-final"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"00b-shell" = "terminal"
+"01-alpine-interactivo" = "mountain-snow"
+"02-ciclo-de-vida" = "refresh-cw"
+"03-imagenes" = "layers"
+"04-puertos-web" = "globe"
+"05-volumenes" = "hard-drive"
+"06-containerfile" = "hammer"
+"07-redes" = "network"
+"08-pods" = "boxes"
+"09-kube-yaml" = "ship-wheel"
+"10-compose" = "blocks"
+"11-quadlet-systemd" = "cog"
+"12-reto-final" = "trophy"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+# Comandos lentos (timeout x5)
+slow = 'podman(-compose)? .*\b(build|pull|up|play)\b|systemctl --user (start|restart)|podman wait'
+
+# Lo que la guía edita a mano, antes del primer comando de ese paso
+[test.before_step.11-quadlet-systemd]
+"Paso 9" = "sed -i 's/PublishPort=8080:80/PublishPort=8081:80/' ~/.config/containers/systemd/lab-web.container"

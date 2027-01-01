@@ -1,0 +1,22 @@
+%YAML 1.1
+---
+# Suricata en el router de la oficina: lo del paquete, más lo que cambia aquí.
+# Se copia a /etc/suricata/oficina.yaml y se arranca con:  suricata -c /etc/suricata/oficina.yaml --af-packet -D
+include: /etc/suricata/suricata.yaml
+
+# Con puntos se cambia solo esa clave; un bloque «vars:» entero sustituiría todas las del paquete
+vars.address-groups.HOME_NET: "[10.10.0.0/16,198.51.100.2]"   # la oficina y su IP pública
+
+# Las dos patas que importan: internet y la LAN
+af-packet:
+  - interface: wan
+    threads: 1
+  - interface: lan
+    threads: 1
+  - interface: default
+
+# Las reglas ET Open del paquete y las de la oficina
+default-rule-path: /var/lib/suricata/rules
+rule-files:
+  - suricata.rules
+  - /etc/suricata/oficina.rules

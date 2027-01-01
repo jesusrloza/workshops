@@ -1,0 +1,7 @@
+Implementa el hito 1 de docs/planes/cuenta-socio.html (ver si un socio puede llevarse algo y cuánto debe). El contrato está firmado en specs/cuenta-socio-h1.md y tests/aceptacion/cuenta.test.ts: no lo cambies.
+
+Trabaja en una rama nueva, hito-1-cuenta, y haz el commit ahí. Antes de terminar, deja la descripción del PR en docs/pr/hito-1.md con:
+- qué cambió y por qué, en pocas líneas;
+- la salida real de bash scripts/check.sh;
+- lo que comprobaste con la skill verify (API y página), con su salida real;
+- lo que no cubre y lo que queda para otros hitos o tickets.

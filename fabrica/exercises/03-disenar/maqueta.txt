@@ -1,0 +1,13 @@
+Quiero una maqueta interactiva de una pantalla nueva de Bodega, la «cuenta del socio», que junta dos tickets: #4 (historial de préstamos de un socio) y #6 (pagar una multa y desbloquear al socio). La usa quien atiende la bodega, en el mostrador, muchas veces en una computadora vieja o en el celular. No toques el código de la app: es solo una maqueta para decidir antes de programar.
+
+Haz un solo archivo, docs/maquetas/cuenta-socio.html, autocontenido (CSS y JS en línea, íconos en SVG en línea, sin red ni CDNs), con lang="es" y un comentario al inicio que diga qué pantalla es, qué propuestas trae, que los datos son inventados y qué decisiones exporta.
+
+Antes de escribir, lee la página actual (public/index.html), el modelo de datos real (src/db.ts, src/bodega.ts, src/multas.ts) y specs/. Usa el estilo REAL de la app (sus colores y tipografía como variables CSS), con versión oscura que siga prefers-color-scheme y un botón para cambiarla. Ningún texto de menos de 11 px.
+
+Estructura:
+1. Tres propuestas de verdad distintas en su estructura (no solo en color), en pestañas A, B y C. Cada una con data-propuesta="A|B|C" y un resumen de 2–3 líneas: qué prioriza y qué sacrifica.
+2. Escenarios que cambian los datos de ejemplo, cada control con data-escenario: normal, sin préstamos ni multas, socio bloqueado con varias multas, cientos de préstamos en el historial, nombre muy largo con acentos y error de red al pagar. También el ancho: página o móvil de 360 px.
+3. Un panel de decisiones: propuesta base, opinión de cada una (me gusta / más o menos / no), «tomar de las otras» con piezas concretas (cada una una frase que se entienda sola e indique de qué propuesta viene), notas, y las preguntas abiertas de producto que esta pantalla obliga a contestar (pago parcial, quién registra el pago, si se desbloquea solo…), cada una con data-pregunta y opciones para contestarla.
+4. Un botón «Copiar prompt» (data-exportar) que arme, con todo lo decidido, el prompt para el agente que construirá la pantalla: contexto real (rutas, tablas, reglas de multas), la propuesta base, las piezas, las respuestas a las preguntas y las reglas de calidad (vacío, cientos, error, 360 px, contraste en claro y oscuro, teclado). Que también se vea el texto en pantalla, por si el portapapeles falla.
+
+Datos inventados pero realistas; nada de personas reales. Ábrela sin pantalla (Bun.WebView o un navegador headless), revisa los escenarios difíciles y el móvil, y arregla lo que se vea roto. Termina con un resumen de tres líneas y las preguntas de producto que más te preocupan.

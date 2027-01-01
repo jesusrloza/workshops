@@ -1,0 +1,184 @@
+{
+  "id": "CalcularVence005",
+  "name": "Calcular vencimientos",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000001",
+      "name": "Al pulsar Ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000002",
+      "name": "Pedir áreas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "http://n8n-lab-api:8080/api/areas",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "villa-2026"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000003",
+      "name": "Pedir días inhábiles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "http://n8n-lab-api:8080/api/dias-inhabiles",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "villa-2026"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000004",
+      "name": "Pedir solicitudes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "url": "http://n8n-lab-api:8080/api/solicitudes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "villa-2026"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "por_pagina",
+              "value": "50"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000005",
+      "name": "Una por solicitud",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "fieldToSplitOut": "datos",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000006",
+      "name": "Calcular vencimiento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Fecha de vencimiento de cada solicitud en días hábiles: sin sábados, domingos ni días inhábiles.\n// Modo: Run Once for All Items (se ejecuta una vez y recibe todos los items).\n\n// Una vez para todos: los días inhábiles y el plazo de cada área\nconst inhabiles = new Set($('Pedir días inhábiles').all().map((d) => d.json.fecha));\nconst plazos = {};\nfor (const area of $('Pedir áreas').all()) {\n  plazos[area.json.clave] = area.json.plazo_dias;\n}\n\nfunction sumaDiasHabiles(fecha, dias) {\n  const d = new Date(fecha + 'T12:00:00Z'); // mediodía UTC: el cambio de zona horaria no mueve el día\n  while (dias > 0) {\n    d.setUTCDate(d.getUTCDate() + 1);\n    const iso = d.toISOString().slice(0, 10);\n    const finDeSemana = d.getUTCDay() === 0 || d.getUTCDay() === 6;\n    if (!finDeSemana && !inhabiles.has(iso)) dias--;\n  }\n  return d.toISOString().slice(0, 10);\n}\n\n// Un item de salida por cada item de entrada\nreturn $input.all().map(({ json: s }) => ({\n  json: {\n    folio: s.folio,\n    area: s.area,\n    fecha: s.fecha,\n    plazo_dias: plazos[s.area],\n    vence: sumaDiasHabiles(s.fecha, plazos[s.area]),\n  },\n}));\n"
+      }
+    }
+  ],
+  "connections": {
+    "Al pulsar Ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Pedir áreas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir áreas": {
+      "main": [
+        [
+          {
+            "node": "Pedir días inhábiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir días inhábiles": {
+      "main": [
+        [
+          {
+            "node": "Pedir solicitudes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir solicitudes": {
+      "main": [
+        [
+          {
+            "node": "Una por solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una por solicitud": {
+      "main": [
+        [
+          {
+            "node": "Calcular vencimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

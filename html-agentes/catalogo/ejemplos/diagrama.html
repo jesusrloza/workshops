@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un tick del servidor · Luciérnagas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7;
+    --superficie: #ffffff;
+    --texto: #1f1d1a;
+    --suave: #6b665e;
+    --borde: #d9d4cc;
+    --acento: #a21caf;
+    --acento-fondo: #fbeffd;
+    --bien: #15803d;
+    --bien-fondo: #eef8f1;
+    --fallo: #b91c1c;
+    --fallo-fondo: #fdf0f0;
+    --codigo: #f3f1ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1b1a18;
+      --superficie: #23221f;
+      --texto: #ece8e1;
+      --suave: #a39d93;
+      --borde: #45413b;
+      --acento: #e879f9;
+      --acento-fondo: #3a1f3d;
+      --bien: #4ade80;
+      --bien-fondo: #1c2e22;
+      --fallo: #f87171;
+      --fallo-fondo: #3a1f1f;
+      --codigo: #2b2926;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: 56px 28px 96px; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.1rem; margin: 0 0 16px; }
+  h2 { font-size: 1.4rem; margin: 0 0 12px; }
+  p { max-width: 70ch; margin: 0 0 16px; }
+  .etiqueta {
+    font: 600 0.72rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--suave);
+  }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  .intro { margin-bottom: 40px; }
+  .intro strong { color: var(--acento); font-weight: 600; }
+
+  .rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
+  @media (min-width: 1080px) { .rejilla { grid-template-columns: minmax(0, 820px) minmax(0, 1fr); } }
+
+  .leyenda {
+    display: flex; flex-wrap: wrap; gap: 12px 28px;
+    margin: 0 0 24px; padding: 0; list-style: none;
+  }
+  .leyenda li { display: flex; align-items: center; gap: 10px; }
+  .leyenda svg { flex: none; }
+
+  figure { margin: 0; }
+  #flujo { width: 100%; height: auto; display: block; }
+  #flujo text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--texto); }
+  #flujo .principal { font-size: 15px; font-weight: 600; text-anchor: middle; }
+  #flujo .sub { font: 11.5px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: var(--suave); text-anchor: middle; }
+  #flujo .rotulo { font: 600 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
+  #flujo .rotulo.malo { fill: var(--fallo); }
+
+  .forma { fill: var(--superficie); stroke: var(--borde); stroke-width: 1.5; }
+  .fin-bien .forma { fill: var(--bien-fondo); stroke: var(--bien); }
+  .falla .forma { fill: var(--fallo-fondo); stroke: var(--fallo); }
+  .arista { fill: none; stroke: var(--suave); stroke-width: 1.5; }
+  .arista.malo { stroke: var(--fallo); stroke-dasharray: 6 5; }
+  .punta { fill: var(--suave); }
+  .punta.malo { fill: var(--fallo); }
+
+  .nodo { cursor: pointer; outline: none; }
+  .nodo .forma { transition: stroke 120ms ease, fill 120ms ease; }
+  .nodo:hover .forma { stroke: var(--acento); }
+  .nodo:focus-visible .forma { stroke: var(--acento); stroke-width: 3; }
+  .nodo[aria-pressed="true"] .forma { stroke: var(--acento); stroke-width: 2.5; fill: var(--acento-fondo); }
+
+  .panel {
+    background: var(--superficie);
+    border: 1.5px solid var(--borde);
+    border-radius: 14px;
+    padding: 28px;
+  }
+  @media (min-width: 1080px) { .panel { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; } }
+  .panel h2 { margin-top: 6px; }
+  .panel dl { margin: 20px 0 0; }
+  .panel dt { margin-top: 20px; }
+  .panel dd { margin: 6px 0 0; max-width: 70ch; }
+  .tiempo { color: var(--acento); font-weight: 600; }
+  .panel.es-fallo { border-color: var(--fallo); }
+  .panel.es-fallo .tiempo { color: var(--fallo); }
+  pre {
+    margin: 8px 0 0;
+    padding: 16px 18px;
+    background: var(--codigo);
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    font: 13.5px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: hidden;
+  }
+  .origen { margin-top: 10px; }
+  .pista { color: var(--suave); font-size: 0.95rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <p class="etiqueta">Luciérnagas · src/servidor.ts + src/motor.ts</p>
+    <h1>Qué pasa en cada tick del servidor</h1>
+    <p>Cada <strong>50 ms</strong> un <code>setInterval</code> avanza la partida un paso fijo
+      de 0,05 s y envía el estado completo a todos los navegadores conectados. Haz clic
+      (o pulsa Intro) en cualquier paso para ver qué ejecuta, cuánto suele tardar y su código.</p>
+  </header>
+
+  <div class="rejilla">
+    <figure>
+      <ul class="leyenda" aria-label="Leyenda">
+        <li><svg width="38" height="20" aria-hidden="true"><rect x="1" y="1" width="36" height="18" rx="9" class="forma"/></svg><span class="etiqueta">Inicio / fin</span></li>
+        <li><svg width="38" height="20" aria-hidden="true"><rect x="1" y="1" width="36" height="18" rx="5" class="forma"/></svg><span class="etiqueta">Proceso</span></li>
+        <li><svg width="26" height="22" aria-hidden="true"><polygon points="13,1 25,11 13,21 1,11" class="forma"/></svg><span class="etiqueta">Decisión</span></li>
+        <li><svg width="38" height="20" aria-hidden="true"><line x1="1" y1="10" x2="37" y2="10" class="arista malo"/></svg><span class="etiqueta">Camino de fallo</span></li>
+        <li><svg width="38" height="20" aria-hidden="true"><rect x="1" y="1" width="36" height="18" rx="9" class="forma" style="fill:var(--bien-fondo);stroke:var(--bien)"/></svg><span class="etiqueta">Tick completado</span></li>
+        <li><svg width="38" height="20" aria-hidden="true"><rect x="1" y="1" width="36" height="18" rx="5" class="forma" style="fill:var(--acento-fondo);stroke:var(--acento);stroke-width:2.5"/></svg><span class="etiqueta">Seleccionado</span></li>
+      </ul>
+
+      <svg id="flujo" viewBox="0 0 820 1110" role="group" aria-label="Diagrama de flujo de un tick del servidor">
+        <defs>
+          <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="punta"/>
+          </marker>
+          <marker id="flecha-mala" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="punta malo"/>
+          </marker>
+        </defs>
+
+        <!-- aristas (debajo de los nodos) -->
+        <g>
+          <path class="arista" d="M410,76 V108" marker-end="url(#flecha)"/>
+          <path class="arista" d="M410,166 V198" marker-end="url(#flecha)"/>
+          <path class="arista" d="M410,300 V338" marker-end="url(#flecha)"/>
+          <text class="rotulo" x="420" y="325">sí</text>
+          <path class="arista" d="M410,396 V428" marker-end="url(#flecha)"/>
+          <path class="arista" d="M410,486 V518" marker-end="url(#flecha)"/>
+          <!-- vuelta al siguiente jugador -->
+          <path class="arista" d="M280,548 H236 V250 H278" marker-end="url(#flecha)"/>
+          <text class="rotulo" x="226" y="404" text-anchor="end">siguiente</text>
+          <!-- no quedan jugadores: salta al reparto de luces -->
+          <path class="arista" d="M540,250 H584 V598 H410 V618" marker-end="url(#flecha)"/>
+          <text class="rotulo" x="548" y="238">no</text>
+          <!-- faltan luces: reponer y volver a preguntar -->
+          <path class="arista" d="M280,670 H222" marker-end="url(#flecha)"/>
+          <text class="rotulo" x="240" y="660">sí</text>
+          <path class="arista" d="M130,642 V598 H410"/>
+          <path class="arista" d="M410,720 V758" marker-end="url(#flecha)"/>
+          <text class="rotulo" x="420" y="745">no</text>
+          <path class="arista" d="M410,816 V848" marker-end="url(#flecha)"/>
+          <path class="arista" d="M410,906 V938" marker-end="url(#flecha)"/>
+          <path class="arista" d="M410,996 V1028" marker-end="url(#flecha)"/>
+          <!-- camino de fallo -->
+          <path class="arista malo" d="M540,138 H700 V848" marker-end="url(#flecha-mala)"/>
+          <text class="rotulo malo" x="710" y="500">si lanza</text>
+          <path class="arista malo" d="M540,968 H640 V908" marker-end="url(#flecha-mala)"/>
+          <text class="rotulo malo" x="650" y="950">si lanza</text>
+          <path class="arista malo" d="M750,906 V1028" marker-end="url(#flecha-mala)"/>
+        </g>
+
+        <!-- nodos -->
+        <g class="nodo" data-paso="inicio" tabindex="0" role="button" aria-pressed="false" aria-label="Inicio del tick">
+          <rect class="forma" x="280" y="20" width="260" height="56" rx="28"/>
+          <text class="principal" x="410" y="44">Inicio del tick</text>
+          <text class="sub" x="410" y="63">setInterval · cada 50 ms</text>
+        </g>
+        <g class="nodo" data-paso="avanzar" tabindex="0" role="button" aria-pressed="false" aria-label="Entrar en avanzar">
+          <rect class="forma" x="280" y="110" width="260" height="56" rx="10"/>
+          <text class="principal" x="410" y="134">Entrar en avanzar()</text>
+          <text class="sub" x="410" y="153">avanzar(partida, 0.05)</text>
+        </g>
+        <g class="nodo" data-paso="jugadores" tabindex="0" role="button" aria-pressed="false" aria-label="Decisión: ¿otro jugador?">
+          <polygon class="forma" points="410,200 540,250 410,300 280,250" stroke-linejoin="round"/>
+          <text class="principal" x="410" y="246">¿Otro jugador?</text>
+          <text class="sub" x="410" y="264">for … of jugadores</text>
+        </g>
+        <g class="nodo" data-paso="mover" tabindex="0" role="button" aria-pressed="false" aria-label="Mover y acotar">
+          <rect class="forma" x="280" y="340" width="260" height="56" rx="10"/>
+          <text class="principal" x="410" y="364">Mover y acotar</text>
+          <text class="sub" x="410" y="383">dentro(x + dir·v·dt)</text>
+        </g>
+        <g class="nodo" data-paso="comer" tabindex="0" role="button" aria-pressed="false" aria-label="Quitar luces tocadas">
+          <rect class="forma" x="280" y="430" width="260" height="56" rx="10"/>
+          <text class="principal" x="410" y="454">Quitar luces tocadas</text>
+          <text class="sub" x="410" y="473">distancia ≤ 2·RADIO</text>
+        </g>
+        <g class="nodo" data-paso="puntos" tabindex="0" role="button" aria-pressed="false" aria-label="Sumar puntos">
+          <rect class="forma" x="280" y="520" width="260" height="56" rx="10"/>
+          <text class="principal" x="410" y="544">Sumar puntos</text>
+          <text class="sub" x="410" y="563">puntos += antes − después</text>
+        </g>
+        <g class="nodo" data-paso="faltan" tabindex="0" role="button" aria-pressed="false" aria-label="Decisión: ¿faltan luces?">
+          <polygon class="forma" points="410,620 540,670 410,720 280,670" stroke-linejoin="round"/>
+          <text class="principal" x="410" y="666">¿Faltan luces?</text>
+          <text class="sub" x="410" y="684">luces &lt; LUCES (8)</text>
+        </g>
+        <g class="nodo" data-paso="reponer" tabindex="0" role="button" aria-pressed="false" aria-label="Reponer una luz">
+          <rect class="forma" x="40" y="642" width="180" height="56" rx="10"/>
+          <text class="principal" x="130" y="666">Reponer una luz</text>
+          <text class="sub" x="130" y="685">nuevaLuz(p)</text>
+        </g>
+        <g class="nodo" data-paso="foto" tabindex="0" role="button" aria-pressed="false" aria-label="Sacar la foto">
+          <rect class="forma" x="280" y="760" width="260" height="56" rx="10"/>
+          <text class="principal" x="410" y="784">Sacar la foto</text>
+          <text class="sub" x="410" y="803">foto(partida)</text>
+        </g>
+        <g class="nodo" data-paso="json" tabindex="0" role="button" aria-pressed="false" aria-label="Serializar a JSON">
+          <rect class="forma" x="280" y="850" width="260" height="56" rx="10"/>
+          <text class="principal" x="410" y="874">Serializar</text>
+          <text class="sub" x="410" y="893">JSON.stringify(foto)</text>
+        </g>
+        <g class="nodo" data-paso="publicar" tabindex="0" role="button" aria-pressed="false" aria-label="Publicar a todos">
+          <rect class="forma" x="280" y="940" width="260" height="56" rx="10"/>
+          <text class="principal" x="410" y="964">Publicar a todos</text>
+          <text class="sub" x="410" y="983">publish("partida", …)</text>
+        </g>
+        <g class="nodo fin-bien" data-paso="fin" tabindex="0" role="button" aria-pressed="false" aria-label="Fin del tick">
+          <rect class="forma" x="280" y="1030" width="260" height="56" rx="28"/>
+          <text class="principal" x="410" y="1054">Fin del tick</text>
+          <text class="sub" x="410" y="1073">espera al siguiente</text>
+        </g>
+        <g class="nodo falla" data-paso="excepcion" tabindex="0" role="button" aria-pressed="false" aria-label="Fallo: excepción sin capturar">
+          <rect class="forma" x="590" y="850" width="210" height="56" rx="10"/>
+          <text class="principal" x="695" y="874">Excepción sin capturar</text>
+          <text class="sub" x="695" y="893">no hay try/catch</text>
+        </g>
+        <g class="nodo falla" data-paso="cae" tabindex="0" role="button" aria-pressed="false" aria-label="Fallo: el proceso cae">
+          <rect class="forma" x="590" y="1030" width="210" height="56" rx="28"/>
+          <text class="principal" x="695" y="1054">El proceso cae</text>
+          <text class="sub" x="695" y="1073">se cierran los sockets</text>
+        </g>
+      </svg>
+    </figure>
+
+    <aside class="panel" id="panel" aria-live="polite">
+      <p class="etiqueta" id="p-tipo">Paso</p>
+      <h2 id="p-titulo">Elige un paso del diagrama</h2>
+      <p class="pista" id="p-pista">El panel muestra qué ejecuta, cuánto suele tardar y el fragmento de código del que sale.</p>
+      <dl id="p-detalle" hidden>
+        <dt class="etiqueta">Qué ejecuta</dt>
+        <dd id="p-que"></dd>
+        <dt class="etiqueta">Cuánto suele tardar</dt>
+        <dd><span class="tiempo" id="p-tiempo"></span></dd>
+        <dt class="etiqueta">Código</dt>
+        <dd>
+          <pre><code id="p-codigo"></code></pre>
+          <p class="etiqueta origen" id="p-origen"></p>
+        </dd>
+      </dl>
+    </aside>
+  </div>
+</main>
+
+<script>
+  // Tiempos: estimaciones por orden de magnitud (no medidos), con LUCES = 8 y hasta ~50 jugadores.
+  const PASOS = {
+    inicio: {
+      tipo: "Inicio",
+      titulo: "Inicio del tick",
+      que: "El temporizador de Bun llama a la función del intervalo. No mide cuánto tiempo pasó de verdad: siempre pasa dt = TICK_MS / 1000 = 0,05 s. Si un tick se retrasa, el juego va más lento en lugar de compensar.",
+      tiempo: "Presupuesto: 50 ms por tick (20 por segundo). El disparo en sí es inmediato; el temporizador suele desviarse ~1 ms.",
+      codigo: `const TICK_MS = 50;
+const partida = crearPartida();
+
+setInterval(() => {
+  avanzar(partida, TICK_MS / 1000);
+  servidor.publish("partida", JSON.stringify(foto(partida)));
+}, TICK_MS);`,
+      origen: "src/servidor.ts · líneas 5–6 y 45–48",
+    },
+    avanzar: {
+      tipo: "Proceso",
+      titulo: "Entrar en avanzar()",
+      que: "Lógica pura del juego, sin red ni reloj. Recorre a todos los jugadores y después repone luces. Muta la partida en sitio. Es O(jugadores × luces) y las luces son siempre 8.",
+      tiempo: "Unos microsegundos con pocos jugadores; menos de 0,1 ms con ~50. Muy lejos de los 50 ms del presupuesto.",
+      codigo: `/** Avanza la partida dt segundos: mueve, recoge luces y repone las que faltan. */
+export function avanzar(p: Partida, dt: number): void {
+  for (const j of p.jugadores.values()) {
+    …
+  }
+  while (p.luces.length < LUCES) p.luces.push(nuevaLuz(p));
+}`,
+      origen: "src/motor.ts · líneas 62–71",
+    },
+    jugadores: {
+      tipo: "Decisión",
+      titulo: "¿Queda otro jugador?",
+      que: "Iterador sobre el Map de jugadores, en orden de llegada. Sí: se procesa ese jugador. No: se pasa a reponer luces. El orden importa: si dos jugadores tocan la misma luz en el mismo tick, se la lleva el que entró antes.",
+      tiempo: "Nanosegundos por vuelta.",
+      codigo: `for (const j of p.jugadores.values()) {`,
+      origen: "src/motor.ts · línea 64",
+    },
+    mover: {
+      tipo: "Proceso",
+      titulo: "Mover y acotar al prado",
+      que: "Suma a la posición la dirección (ya normalizada por dirigir() al recibir el mensaje) × VELOCIDAD (160 px/s) × dt. Con dt = 0,05 son 8 px por tick. dentro() la recorta para que la luciérnaga no salga del prado de 800 × 500.",
+      tiempo: "Decenas de nanosegundos por jugador.",
+      codigo: `j.x = dentro(j.x + j.dir.x * VELOCIDAD * dt, ANCHO);
+j.y = dentro(j.y + j.dir.y * VELOCIDAD * dt, ALTO);
+
+function dentro(v: number, max: number): number {
+  return Math.min(Math.max(v, RADIO), max - RADIO);
+}`,
+      origen: "src/motor.ts · líneas 65–66 y 20–22",
+    },
+    comer: {
+      tipo: "Proceso",
+      titulo: "Quitar las luces que toca",
+      que: "Filtra las luces y deja solo las que están a más de 2 × RADIO (24 px) del jugador. Crea un array nuevo por cada jugador, aunque no haya comido nada.",
+      tiempo: "Fracciones de microsegundo por jugador (8 Math.hypot y un array nuevo).",
+      codigo: `const antes = p.luces.length;
+p.luces = p.luces.filter((l) => Math.hypot(l.x - j.x, l.y - j.y) > RADIO * 2);`,
+      origen: "src/motor.ts · líneas 67–68",
+    },
+    puntos: {
+      tipo: "Proceso",
+      titulo: "Sumar puntos",
+      que: "Cada luz que desapareció en el filtro es un punto para este jugador. Luego vuelve a la pregunta «¿otro jugador?».",
+      tiempo: "Nanosegundos.",
+      codigo: `j.puntos += antes - p.luces.length;`,
+      origen: "src/motor.ts · línea 69",
+    },
+    faltan: {
+      tipo: "Decisión",
+      titulo: "¿Faltan luces?",
+      que: "Tras mover a todos, el prado debe volver a tener siempre 8 luces. Sí: se crea una nueva y se vuelve a preguntar. No: la partida está lista para enviarse.",
+      tiempo: "Nanosegundos por comprobación.",
+      codigo: `while (p.luces.length < LUCES) p.luces.push(nuevaLuz(p));`,
+      origen: "src/motor.ts · línea 71",
+    },
+    reponer: {
+      tipo: "Proceso",
+      titulo: "Reponer una luz",
+      que: "Crea una luz con id creciente en una posición al azar dentro del prado. Usa p.azar, que en las pruebas tiene semilla para que la partida sea reproducible. Se repite tantas veces como luces se comieron en este tick.",
+      tiempo: "Menos de un microsegundo por luz.",
+      codigo: `function nuevaLuz(p: Partida): Luz {
+  return { id: p.siguienteLuz++, x: dentro(p.azar() * ANCHO, ANCHO), y: dentro(p.azar() * ALTO, ALTO) };
+}`,
+      origen: "src/motor.ts · líneas 24–26",
+    },
+    foto: {
+      tipo: "Proceso",
+      titulo: "Sacar la foto",
+      que: "Arma el objeto que verán los navegadores: todos los jugadores (copiados del Map a un array) y las luces. No copia los objetos: son referencias al estado vivo.",
+      tiempo: "Un microsegundo o pocos, según el número de jugadores.",
+      codigo: `/** Lo que se envía a los navegadores en cada avance. */
+export function foto(p: Partida) {
+  return { jugadores: [...p.jugadores.values()], luces: p.luces };
+}`,
+      origen: "src/motor.ts · líneas 73–76",
+    },
+    json: {
+      tipo: "Proceso",
+      titulo: "Serializar a JSON",
+      que: "Convierte la foto en texto. Se hace una sola vez por tick, no una por cliente. Cada jugador ocupa unos 130 bytes (id UUID, nombre, posición, dirección, puntos, color) y cada luz unos 40.",
+      tiempo: "Decenas de microsegundos con ~50 jugadores; es el paso más caro del tick, pero sigue muy por debajo de 1 ms.",
+      codigo: `JSON.stringify(foto(partida))`,
+      origen: "src/servidor.ts · línea 47",
+    },
+    publicar: {
+      tipo: "Proceso",
+      titulo: "Publicar a todos",
+      que: "Envía el mismo texto a todos los WebSocket suscritos al tema «partida» (cada cliente se suscribe en open). Si no hay nadie conectado no se envía nada y el tick termina igual. El envío por red ocurre después, fuera del tick.",
+      tiempo: "Microsegundos por cliente: copia el mensaje al búfer de salida de cada socket.",
+      codigo: `servidor.publish("partida", JSON.stringify(foto(partida)));
+
+// al conectarse cada cliente:
+open(ws) {
+  unir(partida, ws.data.id, ws.data.nombre);
+  ws.subscribe("partida");
+  ws.send(JSON.stringify({ tu: ws.data.id }));
+},`,
+      origen: "src/servidor.ts · líneas 47 y 26–30",
+    },
+    fin: {
+      tipo: "Fin · bien",
+      titulo: "Fin del tick",
+      que: "La función del intervalo termina y el bucle de eventos queda libre para atender mensajes de dirección, conexiones y peticiones HTTP hasta el siguiente disparo. Los mensajes que lleguen mientras tanto solo cambian j.dir; el movimiento se aplica en el próximo tick.",
+      tiempo: "Todo el tick suele quedar por debajo de 1 ms; el resto de los 50 ms el proceso está libre.",
+      codigo: `message(ws, msg) {
+  try {
+    const { x, y } = JSON.parse(String(msg));
+    dirigir(partida, ws.data.id, { x: Number(x) || 0, y: Number(y) || 0 });
+  } catch {
+    // un mensaje mal formado se ignora: el servidor manda
+  }
+},`,
+      origen: "src/servidor.ts · líneas 31–38",
+    },
+    excepcion: {
+      tipo: "Fallo",
+      titulo: "Excepción sin capturar",
+      que: "La función del setInterval no tiene try/catch, a diferencia del manejador message. Si avanzar(), foto(), JSON.stringify o publish lanzaran, el error subiría hasta el bucle de eventos. Con los datos actuales es muy improbable (los números ya llegan saneados por dirigir()), pero no hay red de seguridad.",
+      tiempo: "No aplica: es un camino de error.",
+      codigo: `setInterval(() => {
+  avanzar(partida, TICK_MS / 1000);          // sin try/catch
+  servidor.publish("partida", JSON.stringify(foto(partida)));
+}, TICK_MS);`,
+      origen: "src/servidor.ts · líneas 45–48",
+    },
+    cae: {
+      tipo: "Fallo · fin",
+      titulo: "El proceso cae",
+      que: "Una excepción sin capturar en un temporizador termina el proceso de Bun si no hay un manejador de uncaughtException, y no lo hay. Se cierran todos los WebSocket y la partida, que solo vive en memoria, se pierde entera: posiciones y puntos.",
+      tiempo: "Inmediato. Nada vuelve hasta que alguien reinicie el servidor.",
+      codigo: `const partida = crearPartida(); // estado solo en memoria
+// no hay process.on("uncaughtException", …) en el repo`,
+      origen: "src/servidor.ts · línea 6",
+    },
+  };
+
+  const nodos = document.querySelectorAll(".nodo");
+  const $ = (id) => document.getElementById(id);
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function mostrar(nodo) {
+    const d = PASOS[nodo.dataset.paso];
+    nodos.forEach((n) => n.setAttribute("aria-pressed", String(n === nodo)));
+    $("p-tipo").textContent = d.tipo;
+    $("p-titulo").textContent = d.titulo;
+    $("p-que").textContent = d.que;
+    $("p-tiempo").textContent = d.tiempo;
+    $("p-codigo").textContent = d.codigo;
+    $("p-origen").textContent = d.origen;
+    $("p-pista").hidden = true;
+    $("p-detalle").hidden = false;
+    $("panel").classList.toggle("es-fallo", nodo.classList.contains("falla"));
+    // en pantallas estrechas el panel queda debajo del diagrama
+    if (innerWidth < 1080) $("panel").scrollIntoView({ behavior: reducir.matches ? "auto" : "smooth", block: "start" });
+  }
+
+  nodos.forEach((n) => {
+    n.addEventListener("click", () => mostrar(n));
+    n.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mostrar(n); }
+    });
+  });
+</script>
+</body>
+</html>

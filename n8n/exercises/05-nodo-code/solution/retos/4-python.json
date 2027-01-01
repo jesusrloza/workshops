@@ -1,0 +1,226 @@
+{
+  "id": "VencimientosPy05",
+  "name": "Calcular vencimientos (Python)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000001",
+      "name": "Al pulsar Ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000002",
+      "name": "Pedir áreas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "http://n8n-lab-api:8080/api/areas",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "villa-2026"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000003",
+      "name": "Pedir días inhábiles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "http://n8n-lab-api:8080/api/dias-inhabiles",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "villa-2026"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000004",
+      "name": "Pedir solicitudes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "url": "http://n8n-lab-api:8080/api/solicitudes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "villa-2026"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "por_pagina",
+              "value": "50"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000005",
+      "name": "Una por solicitud",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "fieldToSplitOut": "datos",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0005-4000-8000-000000000006",
+      "name": "Calcular vencimiento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# Lo mismo que calcular-vencimiento.js, en Python (Run Once for All Items).\n# Python solo ve sus items (_items): el nodo anterior les añade plazo_dias e inhabiles.\nfrom datetime import date, timedelta\n\ndef suma_dias_habiles(fecha, dias, inhabiles):\n    d = date.fromisoformat(fecha)\n    while dias > 0:\n        d += timedelta(days=1)\n        if d.weekday() < 5 and d.isoformat() not in inhabiles:  # 5 y 6: sábado y domingo\n            dias -= 1\n    return d.isoformat()\n\nsalida = []\nfor item in _items:\n    s = item[\"json\"]\n    salida.append({\"json\": {\n        \"folio\": s[\"folio\"],\n        \"area\": s[\"area\"],\n        \"fecha\": s[\"fecha\"],\n        \"plazo_dias\": s[\"plazo_dias\"],\n        \"vence\": suma_dias_habiles(s[\"fecha\"], s[\"plazo_dias\"], set(s[\"inhabiles\"])),\n    }})\nreturn salida\n"
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "plazo_dias",
+              "type": "number",
+              "value": "={{ $('Pedir áreas').all().find(a => a.json.clave === $json.area).json.plazo_dias }}"
+            },
+            {
+              "id": "p2",
+              "name": "inhabiles",
+              "type": "array",
+              "value": "={{ $('Pedir días inhábiles').all().map(d => d.json.fecha) }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "name": "Añadir plazo e inhábiles",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "a5a5a5a5-0000-4000-8000-000000000001"
+    }
+  ],
+  "connections": {
+    "Al pulsar Ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Pedir áreas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir áreas": {
+      "main": [
+        [
+          {
+            "node": "Pedir días inhábiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir días inhábiles": {
+      "main": [
+        [
+          {
+            "node": "Pedir solicitudes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir solicitudes": {
+      "main": [
+        [
+          {
+            "node": "Una por solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una por solicitud": {
+      "main": [
+        [
+          {
+            "node": "Añadir plazo e inhábiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Añadir plazo e inhábiles": {
+      "main": [
+        [
+          {
+            "node": "Calcular vencimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

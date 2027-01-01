@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": ["hilos", "descartados"],
+  "properties": {
+    "hilos": {
+      "type": "array", "minItems": 1, "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["ticket", "titulo", "rama", "archivos", "por_que"],
+        "properties": {
+          "ticket": {"type": "integer"},
+          "titulo": {"type": "string"},
+          "rama": {"type": "string", "pattern": "^hilo-[0-9]+-[a-z0-9-]+$"},
+          "archivos": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "por_que": {"type": "string"}
+        }
+      }
+    },
+    "descartados": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ticket", "motivo"],
+        "properties": {"ticket": {"type": "integer"}, "motivo": {"type": "string"}}
+      }
+    }
+  }
+}

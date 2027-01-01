@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glosario · Fundamentos de Rust</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--accent:light-dark(#b7410e,#fb923c);--accent-soft:light-dark(#fdebe1,#3a2114);--accent-text:light-dark(#9a3412,#fdba74);--code-prompt:light-dark(#fb923c,#fb923c);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-anvil " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/></svg></span> Fundamentos de Rust</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="01-instalacion.html" data-slug="01-instalacion"><span class="nav-num">01</span><span class="nav-title">Instalación</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-hola-cargo.html" data-slug="02-hola-cargo"><span class="nav-num">02</span><span class="nav-title">Hola, Cargo</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">El lenguaje</p><ul><li><a href="03-variables-tipos.html" data-slug="03-variables-tipos"><span class="nav-num">03</span><span class="nav-title">Variables y tipos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-funciones.html" data-slug="04-funciones"><span class="nav-num">04</span><span class="nav-title">Funciones y control de flujo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="05-ownership.html" data-slug="05-ownership"><span class="nav-num">05</span><span class="nav-title">Ownership y borrowing</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-structs-enums.html" data-slug="06-structs-enums"><span class="nav-num">06</span><span class="nav-title">Structs, enums y `match`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-errores.html" data-slug="07-errores"><span class="nav-num">07</span><span class="nav-title">Errores: `Option` y `Result`</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-colecciones.html" data-slug="08-colecciones"><span class="nav-num">08</span><span class="nav-title">Colecciones e iteradores</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-traits.html" data-slug="09-traits"><span class="nav-num">09</span><span class="nav-title">Traits y genéricos</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="10-modulos.html" data-slug="10-modulos"><span class="nav-num">10</span><span class="nav-title">Módulos, crates y pruebas</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">La migración</p><ul><li><a href="11-migracion.html" data-slug="11-migracion"><span class="nav-num">11</span><span class="nav-title">La migración</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="12-reto-final.html" data-slug="12-reto-final"><span class="nav-num">12</span><span class="nav-title">Reto final</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" aria-current="page" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Troubleshooting</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress"></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span> Glosario</h1>
+<aside class="callout note"><svg class="icon i-info c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><p>Los términos del taller en una o dos frases, con un enlace al sitio donde se ven en práctica. En la guía HTML, la <strong>primera vez</strong> que aparece uno en cada página está subrayado con puntos: pasa el ratón por encima o tócalo para ver la definición.</p></aside>
+<h2 id="herramientas">Herramientas</h2>
+<h3 id="rustup">rustup</h3>
+<p>El instalador y gestor de versiones de Rust: instala y actualiza toolchains, componentes y targets. Como <code>nvm</code> o <code>pyenv</code>, pero es el oficial y lo usa todo el mundo. Ver <a href="01-instalacion.html">01 · Instalación</a>.</p>
+<h3 id="toolchain">Toolchain</h3>
+<p><em>También:</em> <code>toolchains</code></p>
+<p>Un juego completo de herramientas de una versión y una plataforma, como <code>stable-x86_64-unknown-linux-gnu</code>: compilador, Cargo, biblioteca estándar y componentes. Ver <a href="01-instalacion.html">01, paso 3</a>.</p>
+<h3 id="target">Target</h3>
+<p><em>También:</em> <code>targets</code></p>
+<p>La plataforma para la que se compila (procesador, sistema y libc), como <code>x86_64-unknown-linux-musl</code> o <code>wasm32-unknown-unknown</code>. Se pueden instalar varios y compilar para otra plataforma desde la tuya. Ver <a href="01-instalacion.html">01, paso 3</a>.</p>
+<h3 id="cargo">Cargo</h3>
+<p>El gestor de proyectos de Rust: crea proyectos, descarga dependencias, compila, ejecuta, prueba y publica. Hace lo que en Node hacen <code>npm</code> y <code>tsc</code> juntos. Ver <a href="02-hola-cargo.html">02 · Hola, Cargo</a>.</p>
+<h3 id="crate">Crate</h3>
+<p><em>También:</em> <code>crates</code></p>
+<p>La unidad de compilación y de distribución de Rust: un binario o una biblioteca. Los públicos están en crates.io, como los paquetes de npm o PyPI. Ver <a href="02-hola-cargo.html">02 · Hola, Cargo</a>.</p>
+<h3 id="cargotoml">Cargo.toml</h3>
+<p>El manifiesto de un proyecto: nombre, versión, edición, dependencias y perfiles. Es el <code>package.json</code> o <code>pyproject.toml</code> de Rust. Ver <a href="02-hola-cargo.html">02, paso 1</a>.</p>
+<h3 id="cargolock">Cargo.lock</h3>
+<p>El archivo que fija la versión exacta de cada dependencia para que todos compilen lo mismo, como <code>package-lock.json</code> o <code>uv.lock</code>. Ver <a href="02-hola-cargo.html">02, paso 2</a>.</p>
+<h3 id="edición">Edición</h3>
+<p><em>También:</em> <code>edition</code>, <code>ediciones</code></p>
+<p>Un conjunto de reglas del lenguaje que cada proyecto elige en <code>Cargo.toml</code> (<code>2021</code>, <code>2024</code>). Permite cambiar el lenguaje sin romper el código anterior: crates de ediciones distintas se usan entre sí. Ver <a href="02-hola-cargo.html">02, paso 1</a>.</p>
+<h3 id="rustfmt">rustfmt</h3>
+<p><em>También:</em> <code>cargo fmt</code></p>
+<p>El formateador oficial: un único estilo para todo el ecosistema. Ver <a href="02-hola-cargo.html">02, paso 6</a>.</p>
+<h3 id="clippy">Clippy</h3>
+<p><em>También:</em> <code>cargo clippy</code></p>
+<p>El <em>linter</em> oficial, con cientos de reglas (<em>lints</em>) que detectan código correcto pero mejorable. Ver <a href="02-hola-cargo.html">02, paso 7</a>.</p>
+<h3 id="rust-analyzer">rust-analyzer</h3>
+<p>El servidor de lenguaje (LSP) de Rust: autocompletado, errores mientras escribes y los tipos inferidos en el editor. Ver <a href="01-instalacion.html">01, paso 5</a>.</p>
+<h3 id="perfil">Perfil</h3>
+<p><em>También:</em> <code>perfiles</code>, <code>release</code></p>
+<p>La configuración con la que Cargo compila: <code>dev</code> (rápido de compilar, con chequeos, sin optimizar) o <code>release</code> (optimizado). Se ajustan en <code>[profile.*]</code> de <code>Cargo.toml</code>. Ver <a href="02-hola-cargo.html">02, paso 9</a>.</p>
+<h3 id="enlazador">Enlazador</h3>
+<p><em>También:</em> <code>linker</code></p>
+<p>El programa que une el código compilado y las bibliotecas en un ejecutable. Rust usa el del sistema (<code>cc</code>); sin él, no se puede compilar. Ver <a href="01-instalacion.html">01 · Instalación</a>.</p>
+<h2 id="el-lenguaje">El lenguaje</h2>
+<h3 id="macro">Macro</h3>
+<p><em>También:</em> <code>macros</code></p>
+<p>Código que genera código al compilar. Se reconoce por el <code>!</code>: <code>println!</code>, <code>vec!</code>. Por eso <code>println!</code> puede comprobar sus <code>{}</code> antes de ejecutar. Ver <a href="02-hola-cargo.html">02, paso 4</a>.</p>
+<h3 id="inmutable">Inmutable</h3>
+<p><em>También:</em> <code>inmutables</code>, <code>mut</code></p>
+<p>Una variable que no se puede cambiar: así son por defecto en Rust. Para poder cambiarla se declara con <code>let mut</code>. Ver <a href="03-variables-tipos.html">03, paso 2</a>.</p>
+<h3 id="shadowing">Shadowing</h3>
+<p>Declarar una variable nueva con el nombre de otra anterior, que queda tapada. Permite transformar un valor (de texto a número) sin inventar nombres. Ver <a href="03-variables-tipos.html">03, paso 4</a>.</p>
+<h3 id="desbordamiento">Desbordamiento</h3>
+<p><em>También:</em> <code>overflow</code></p>
+<p>Un resultado que no cabe en el tipo entero (255 + 1 en un <code>u8</code>). En el perfil <code>dev</code> provoca un pánico; en <code>release</code> da la vuelta, salvo que uses <code>checked_</code>, <code>saturating_</code> o <code>wrapping_</code>. Ver <a href="03-variables-tipos.html">03, paso 5</a>.</p>
+<h3 id="usize">usize</h3>
+<p>El entero sin signo del tamaño de un puntero (64 bits en un equipo de 64 bits). Es el tipo de los índices y de las longitudes (<code>len()</code>). Ver <a href="03-variables-tipos.html">03, paso 5</a>.</p>
+<h3 id="str">&amp;str</h3>
+<p><em>También:</em> <code>string slice</code></p>
+<p>Una vista de solo lectura a un texto UTF-8 que vive en otro sitio. Los literales (<code>&quot;GET&quot;</code>) son <code>&amp;str</code>. Ver <a href="03-variables-tipos.html">03, paso 8</a>.</p>
+<h3 id="string">String</h3>
+<p>Un texto UTF-8 propio, guardado en el <em>heap</em>, que puede crecer. Ver <a href="03-variables-tipos.html">03, paso 8</a>.</p>
+<h3 id="pánico">Pánico</h3>
+<p><em>También:</em> <code>panic</code>, <code>panicked</code></p>
+<p>La parada inmediata del programa ante un error de lógica: un índice fuera de rango, un desbordamiento en <code>dev</code>, un <code>unwrap()</code> sobre un error. No es una excepción que se captura: indica un fallo del programa. Ver <a href="03-variables-tipos.html">03, paso 9</a>.</p>
+<h3 id="option">Option</h3>
+<p><em>También:</em> <code>Some</code>, <code>None</code></p>
+<p>El tipo que representa un valor que puede faltar: <code>Some(valor)</code> o <code>None</code>. Sustituye a <code>null</code> y <code>undefined</code>, y el compilador obliga a tratar los dos casos. Ver <a href="03-variables-tipos.html">03, paso 10</a>.</p>
+<h3 id="result">Result</h3>
+<p><em>También:</em> <code>Ok</code>, <code>Err</code></p>
+<p>El tipo de lo que puede fallar: <code>Ok(valor)</code> o <code>Err(error)</code>. Sustituye a las excepciones: la firma de la función dice que puede fallar y el compilador obliga a decidir qué hacer con el error. Ver <a href="07-errores.html">07 · Errores</a>.</p>
+<h3 id="operador">Operador ?</h3>
+<p><em>También:</em> <code>operador interrogación</code></p>
+<p>Detrás de un <code>Result</code> (o de un <code>Option</code>): si es <code>Ok</code>, da el valor; si es <code>Err</code>, sale de la función devolviendo el error, convertido con <code>From</code> si hace falta. Ver <a href="07-errores.html">07, paso 4</a>.</p>
+<h3 id="closure">Closure</h3>
+<p><em>También:</em> <code>closures</code></p>
+<p>Una función sin nombre escrita en el sitio, como <code>|p| p.bytes</code>, que puede leer las variables de su alrededor. Es el <code>p =&gt; p.bytes</code> de TS o el <code>lambda p: p.bytes</code> de Python. Ver <a href="08-colecciones.html">08, paso 4</a>.</p>
+<h3 id="iterador">Iterador</h3>
+<p><em>También:</em> <code>iteradores</code>, <code>iter</code></p>
+<p>Algo que da elementos de uno en uno (<code>v.iter()</code>, <code>texto.lines()</code>). Los adaptadores como <code>map</code> y <code>filter</code> son perezosos: no hacen nada hasta que un método final (<code>sum</code>, <code>count</code>, <code>collect</code>) recorre el iterador. Ver <a href="08-colecciones.html">08, paso 4</a>.</p>
+<h3 id="trait">Trait</h3>
+<p><em>También:</em> <code>traits</code></p>
+<p>Un conjunto de comportamientos que un tipo implementa, como las <code>interface</code> de TS o los <code>Protocol</code> de Python. La suma, la división o el formato <code>{:?}</code> son traits; <code>Display</code>, <code>Error</code> y <code>From</code> también. Se implementan con <code>impl Trait for Tipo</code>. Ver <a href="09-traits.html">09 · Traits y genéricos</a>.</p>
+<h3 id="genérico">Genérico</h3>
+<p><em>También:</em> <code>genéricos</code>, <code>genérica</code>, <code>genéricas</code></p>
+<p>Una función o un tipo que sirve para muchos tipos, como <code>fn contar&lt;T: Eq + Hash&gt;(…)</code>. Las condiciones (<code>T: Eq + Hash</code>) dicen qué traits debe cumplir el tipo. No cuesta nada al ejecutar: el compilador escribe una copia para cada tipo que se usa (<em>monomorfización</em>). Ver <a href="09-traits.html">09, paso 7</a>.</p>
+<h3 id="módulo">Módulo</h3>
+<p><em>También:</em> <code>módulos</code>, <code>mod</code></p>
+<p>Una parte con nombre de un <em>crate</em>, normalmente un archivo (<code>mod peticion;</code> → <code>src/peticion.rs</code>). Todo lo de dentro es privado salvo lo marcado con <code>pub</code>. Ver <a href="10-modulos.html">10, paso 4</a>.</p>
+<h3 id="doc-test">Doc test</h3>
+<p><em>También:</em> <code>doc tests</code></p>
+<p>Un ejemplo de código dentro de un comentario <code>///</code> que <code>cargo test</code> compila y ejecuta. La documentación no puede quedarse vieja: si el ejemplo deja de ser cierto, la prueba falla. Ver <a href="10-modulos.html">10, paso 6</a>.</p>
+<h2 id="migrar">Migrar</h2>
+<h3 id="oráculo">Oráculo</h3>
+<p><em>También:</em> <code>oráculos</code></p>
+<p>El programa que dice cuál es la respuesta correcta en una prueba. En una migración, el programa viejo es el oráculo del nuevo. Ver <a href="08-colecciones.html">08, paso 7</a>.</p>
+<h3 id="prueba-diferencial">Prueba diferencial</h3>
+<p><em>También:</em> <code>pruebas diferenciales</code></p>
+<p>Dar las mismas entradas a dos programas (el viejo y el nuevo) y comparar las salidas. Encuentra lo que no se te ocurrió probar, sobre todo con entradas raras. Ver <a href="11-migracion.html">11 · La migración</a>.</p>
+<h3 id="diferencia-conocida">Diferencia conocida</h3>
+<p><em>También:</em> <code>diferencias conocidas</code></p>
+<p>Un caso en el que el programa nuevo se comporta distinto del viejo a propósito, porque igualarlo no vale la pena. Se decide y se deja por escrito (en una prueba, un comentario o las notas de la migración). Ver <a href="11-migracion.html">11, paso 4</a>.</p>
+<h3 id="regresión">Regresión</h3>
+<p><em>También:</em> <code>regresiones</code></p>
+<p>Algo que funcionaba y deja de funcionar tras un cambio. Una prueba de regresión comprueba que lo de antes sigue igual. Ver <a href="12-reto-final.html">12, paso 2</a>.</p>
+<h2 id="memoria-y-seguridad">Memoria y seguridad</h2>
+<h3 id="garbage-collector">Garbage collector</h3>
+<p><em>También:</em> <code>GC</code></p>
+<p>La parte del <em>runtime</em> de JS, Python, Go o Java que busca y libera la memoria que ya no se usa. Es cómodo, pero añade pausas y consumo. Rust no tiene. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="ownership">Ownership</h3>
+<p><em>También:</em> <code>propiedad</code></p>
+<p>El sistema de Rust para gestionar la memoria sin GC: cada valor tiene un único dueño y se libera cuando el dueño sale de su bloque. Asignar un <code>String</code> o pasarlo a una función lo <strong>mueve</strong>. Ver <a href="05-ownership.html">05 · Ownership</a>.</p>
+<h3 id="borrow-checker">Borrow checker</h3>
+<p><em>También:</em> <code>borrowing</code>, <code>préstamo</code></p>
+<p>La parte del compilador que comprueba los préstamos (<code>&amp;x</code>, <code>&amp;mut x</code>): muchos lectores o un solo escritor, nunca ambos. Ver <a href="05-ownership.html">05, paso 7</a>.</p>
+<h3 id="seguridad-de-memoria">Seguridad de memoria</h3>
+<p><em>También:</em> <code>memory safety</code></p>
+<p>La garantía de que un programa nunca lee ni escribe memoria que no le corresponde (liberada, fuera de rango o sin inicializar). Sus fallos son cerca del 70 % de las vulnerabilidades graves en C y C++. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="webassembly">WebAssembly</h3>
+<p><em>También:</em> <code>Wasm</code></p>
+<p>Un formato binario que ejecutan los navegadores (y otros entornos) a velocidad casi nativa. Rust compila a WebAssembly con el target <code>wasm32-unknown-unknown</code>. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="oxidar">Oxidar</h3>
+<p><em>También:</em> <code>oxidación</code>, <code>oxidize</code></p>
+<p>Sustituir piezas de un programa por otras escritas en Rust, poco a poco y sin reescribirlo todo. El nombre viene del proyecto <em>Oxidation</em> de Mozilla, que fue llevando partes de Firefox de C++ a Rust. Ver <a href="00-conceptos.html#la-oxidación-por-qué-ahora">00 · Conceptos</a>.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#herramientas">Herramientas</a></li><li><a href="#el-lenguaje">El lenguaje</a></li><li><a href="#migrar">Migrar</a></li><li><a href="#memoria-y-seguridad">Memoria y seguridad</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="cheatsheet.html"><small>← Anterior</small>Cheat sheet</a><a class="next" href="troubleshooting.html"><small>Siguiente →</small>Troubleshooting</a></nav>
+    <p class="src">Fuente: <code>docs/md/glosario.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="rust";window.LAB_STEPS={"00-conceptos": 0, "01-instalacion": 6, "02-hola-cargo": 9, "03-variables-tipos": 10, "04-funciones": 10, "05-ownership": 11, "06-structs-enums": 7, "07-errores": 7, "08-colecciones": 7, "09-traits": 8, "10-modulos": 8, "11-migracion": 6, "12-reto-final": 5, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

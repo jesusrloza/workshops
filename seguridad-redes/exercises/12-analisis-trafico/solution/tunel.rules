@@ -1,0 +1,1 @@
+alert dns 10.10.0.0/16 any -> any 53 (msg:"OFICINA posible túnel DNS: nombre consultado muy largo"; dns.query; bsize:>60; classtype:policy-violation; sid:1000030; rev:1;)

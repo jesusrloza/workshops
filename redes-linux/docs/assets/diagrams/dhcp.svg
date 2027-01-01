@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-labelledby="t-dhcp" class="diagram"><title id="t-dhcp">DHCP: pc3, sin IP, pregunta a todos (Discover); el router ofrece una IP (Offer); pc3 la pide (Request) y el router la confirma (ACK)</title><style>
+.d-bg{fill:var(--dg-bg,#f8fafc)}
+.d-box{fill:var(--dg-box,#ffffff);stroke:var(--dg-line,#94a3b8);stroke-width:1.5}
+.d-p{fill:var(--dg-p-fill,#ede9fe);stroke:var(--dg-p,#7c3aed);stroke-width:1.5}
+.d-t{fill:var(--dg-t-fill,#ccfbf1);stroke:var(--dg-t,#0d9488);stroke-width:1.5}
+.d-a{fill:var(--dg-a-fill,#fef3c7);stroke:var(--dg-a,#d97706);stroke-width:1.5}
+.d-r{fill:var(--dg-r-fill,#fee2e2);stroke:var(--dg-r,#dc2626);stroke-width:1.5}
+.d-zone{fill:none;stroke:var(--dg-line,#94a3b8);stroke-width:1.5;stroke-dasharray:6 4}
+.d-zp{fill:none;stroke:var(--dg-p,#7c3aed);stroke-width:2;stroke-dasharray:7 4}
+.d-txt{fill:var(--dg-text,#0f172a);font:600 14px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-sm{fill:var(--dg-text,#0f172a);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-mono{fill:var(--dg-text,#0f172a);font:500 12px ui-monospace,'JetBrains Mono',Menlo,monospace}
+.d-mut{fill:var(--dg-muted,#64748b);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-ttl{fill:var(--dg-muted,#64748b);font:700 11px 'Atkinson Hyperlegible Next',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.d-arr{stroke:var(--dg-arrow,#475569);stroke-width:1.8;fill:none}
+.d-arrp{stroke:var(--dg-p,#7c3aed);stroke-width:2;fill:none}
+.d-head{fill:var(--dg-arrow,#475569)}
+.d-headp{fill:var(--dg-p,#7c3aed)}
+.d-arrok{stroke:var(--dg-ok,#15803d);stroke-width:2;fill:none}
+.d-arrno{stroke:var(--dg-r,#dc2626);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.d-headok{fill:var(--dg-ok,#15803d)}
+.d-headno{fill:var(--dg-r,#dc2626)}
+.d-ico{fill:none;stroke:var(--dg-text,#0f172a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.d-ico-ok{stroke:var(--dg-ok,#15803d)}
+.d-ico-no{stroke:var(--dg-r,#dc2626)}
+</style><defs><marker id="hn-dhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="tn-dhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="hp-dhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="tp-dhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="hok-dhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="tok-dhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="hno-dhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker><marker id="tno-dhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker></defs><rect width="760" height="330" rx="14" class="d-bg"/><rect x="16" y="16" width="200" height="60" rx="10" class="d-t n-pc3"/><text x="116.0" y="43.0" class="d-txt" text-anchor="middle">pc3</text><text x="116.0" y="61.0" class="d-mono" text-anchor="middle">sin IP: 0.0.0.0</text><rect x="544" y="16" width="200" height="60" rx="10" class="d-a n-router"/><text x="644.0" y="43.0" class="d-txt" text-anchor="middle">router</text><text x="644.0" y="61.0" class="d-mono" text-anchor="middle">dnsmasq · UDP 67</text><g class="d-static"><line x1="116" y1="78" x2="116" y2="300" class="d-arr" stroke-dasharray="4 4"/><line x1="644" y1="78" x2="644" y2="300" class="d-arr" stroke-dasharray="4 4"/><line x1="116" y1="104" x2="644" y2="124" class="d-arr" marker-end="url(#hn-dhcp)"/><text x="380.0" y="104" class="d-mono" text-anchor="middle">Discover · ¿hay algún servidor? (broadcast)</text><line x1="644" y1="154" x2="116" y2="174" class="d-arrp" marker-end="url(#hp-dhcp)"/><text x="380.0" y="154" class="d-mono" text-anchor="middle">Offer · te ofrezco la 10.10.1.109</text><line x1="116" y1="204" x2="644" y2="224" class="d-arr" marker-end="url(#hn-dhcp)"/><text x="380.0" y="204" class="d-mono" text-anchor="middle">Request · acepto la .109 de este servidor (broadcast)</text><line x1="644" y1="254" x2="116" y2="274" class="d-arrp" marker-end="url(#hp-dhcp)"/><text x="380.0" y="254" class="d-mono" text-anchor="middle">ACK · tuya 1 h: router .254, DNS .254</text><text x="380" y="318" class="d-mut" text-anchor="middle">D-O-R-A · el servidor apunta cada préstamo (MAC → IP) en dnsmasq.leases</text></g></svg>

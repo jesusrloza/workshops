@@ -1,0 +1,65 @@
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "wan" masquerade
+	}
+
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		ip daddr 198.51.100.2 tcp dport { 80, 443 } dnat to 10.10.2.10
+		ip daddr 198.51.100.2 tcp dport 22 dnat to 10.10.2.10
+	}
+}
+table inet filtro {
+	map zonas {
+		type ifname . ifname : verdict
+		elements = { "dmz" . "lan" : jump dmz_lan,
+			     "lan" . "wan" : accept,
+			     "dmz" . "wan" : jump dmz_wan,
+			     "lan" . "dmz" : jump lan_dmz,
+			     "wan" . "dmz" : jump wan_dmz }
+	}
+
+	set ritmo {
+		type ipv4_addr
+		size 65535
+		flags dynamic,timeout
+		timeout 1m
+		elements = { 198.51.100.66 limit rate over 2/second burst 5 packets expires 11s116ms,
+			     198.51.100.80 limit rate over 2/second burst 5 packets expires 15s351ms }
+	}
+
+	set bloqueados {
+		type ipv4_addr
+		flags timeout
+	}
+
+	chain reenvio {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname . oifname vmap @zonas
+		counter packets 2006 bytes 88324 limit rate 10/second burst 5 packets counter packets 51 bytes 2304 log prefix "fw-descarta " group 1
+	}
+
+	chain lan_dmz {
+		icmp type echo-request accept
+		tcp dport { 80, 443 } accept
+		tcp dport 22 accept
+	}
+
+	chain dmz_wan {
+		tcp dport { 80, 443 } accept
+		udp dport 53 accept
+	}
+
+	chain wan_dmz {
+		ip saddr @bloqueados drop
+		ct state new add @ritmo { ip saddr limit rate over 2/second burst 5 packets } counter packets 7 bytes 420 drop
+		ct status dnat accept
+	}
+
+	chain dmz_lan {
+		ip saddr 10.10.2.10 tcp dport 22 accept
+	}
+}

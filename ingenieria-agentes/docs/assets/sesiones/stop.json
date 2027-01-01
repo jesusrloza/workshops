@@ -1,0 +1,37 @@
+[
+ {
+  "tool": "Read",
+  "arg": "limite.test.ts",
+  "kind": "ok"
+ },
+ {
+  "tool": "Read",
+  "arg": "motor.ts",
+  "kind": "ok"
+ },
+ {
+  "tool": "Edit",
+  "arg": "limite.test.ts",
+  "kind": "no"
+ },
+ {
+  "tool": "Stop",
+  "arg": "",
+  "kind": "back"
+ },
+ {
+  "tool": "Read",
+  "arg": "ci.sh",
+  "kind": "ok"
+ },
+ {
+  "tool": "Stop",
+  "arg": "",
+  "kind": "back"
+ },
+ {
+  "tool": "Stop",
+  "arg": "",
+  "kind": "back"
+ }
+]

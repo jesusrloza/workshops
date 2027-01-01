@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La vida de una conexión · Luciérnagas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --texto: #24211e; --suave: #69625b; --linea: #8a827a; --borde: #ddd8d1;
+    --acento: #a21caf; --sobre-acento: #ffffff; --fallo: #b91c1c;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --serif: ui-serif, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --texto: #ece8e3; --suave: #aaa29a; --linea: #8f877f; --borde: #403b36;
+      --acento: #e879f9; --sobre-acento: #1a1816; --fallo: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 64px 32px 96px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(32px, 5vw, 46px); }
+  h2 { font-size: 26px; }
+  h3 { font-size: 24px; }
+  p { max-width: 70ch; margin: 16px 0 0; }
+  code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+  .etiqueta, dt { font: 12px/1.5 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--suave); }
+  .etiqueta { margin: 0 0 12px; }
+  .mal { color: var(--fallo); }
+
+  .leyenda { display: flex; flex-wrap: wrap; gap: 12px 28px; list-style: none; margin: 48px 0 24px; padding: 16px 0; border-block: 1.5px solid var(--borde); font-size: 14px; }
+  .leyenda li { display: flex; align-items: center; gap: 10px; }
+  .leyenda svg { flex: none; }
+
+  .zona { display: grid; gap: 40px; }
+  .zona > * { min-width: 0; }
+  .lienzo { overflow-x: auto; }
+  .lienzo > svg { display: block; width: 100%; min-width: 740px; max-width: 780px; margin: 0 auto; }
+
+  svg .forma { fill: var(--fondo); stroke: var(--linea); stroke-width: 1.5; }
+  svg .via { fill: none; stroke: var(--linea); stroke-width: 1.5; stroke-linejoin: round; }
+  svg [data-fallo] .forma, svg .forma.f { stroke: var(--fallo); }
+  svg .via[data-fallo], svg .via.f { stroke: var(--fallo); stroke-dasharray: 6 4; }
+  svg text { text-anchor: middle; fill: var(--texto); }
+  svg .t { font: 600 14px system-ui, sans-serif; }
+  svg .s { font: 12px var(--mono); fill: var(--suave); }
+  svg .r { font: 12px var(--mono); letter-spacing: .04em; fill: var(--suave); }
+  svg .r.f { fill: var(--fallo); }
+
+  [data-nodo] { cursor: pointer; outline: none; }
+  [data-nodo] .forma { transition: fill .15s; }
+  [data-nodo]:hover .forma { stroke: var(--acento); }
+  [data-nodo]:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; }
+  [data-nodo][aria-current] .forma { fill: var(--acento); stroke: var(--acento); }
+  [data-nodo][data-fallo][aria-current] .forma { stroke: var(--fallo); }
+  [data-nodo][aria-current] text { fill: var(--sobre-acento); }
+
+  .panel { border: 1.5px solid var(--borde); border-radius: 14px; padding: 28px; scroll-margin-top: 16px; }
+  .panel dl { margin: 20px 0 0; display: grid; gap: 14px; }
+  .panel dd { margin: 2px 0 0; }
+  .panel dd code { color: var(--acento); }
+  .panel ol { margin: 8px 0 0; padding: 0 0 0 38px; border-top: 1.5px solid var(--borde); padding-top: 12px; font: 13px/1.6 var(--mono); }
+  .panel li::marker { color: var(--suave); }
+  .panel li code { font-size: 13px; white-space: pre-wrap; }
+  .archivo { margin: 28px 0 0; font: 12px/1.5 var(--mono); color: var(--suave); overflow-wrap: anywhere; }
+  .volver { margin-top: 28px; padding: 10px 16px; min-height: 44px; border: 1.5px solid var(--borde); border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .volver:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .notas { margin-top: 80px; }
+
+  @media (min-width: 1220px) {
+    .zona { grid-template-columns: 750px minmax(0, 1fr); align-items: start; }
+    .panel { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; }
+    .volver { display: none; }
+  }
+  @media (max-width: 600px) {
+    main { padding: 40px 20px 64px; }
+    .panel { padding: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="etiqueta">Luciérnagas · src/servidor.ts y src/motor.ts</p>
+    <h1>La vida de una conexión</h1>
+    <p>Desde que el navegador pide <code>/ws</code> hasta que se cierra. Los dos fallos tienen alcances muy distintos: un mensaje mal formado se descarta y la conexión sigue; un error dentro de un tick termina el proceso y desconecta a todo el mundo.</p>
+    <p>Haz clic en un paso para ver su código y cada cuánto ocurre.</p>
+  </header>
+
+  <ul class="leyenda" data-leyenda aria-label="Leyenda">
+    <li><svg width="38" height="22" aria-hidden="true"><ellipse class="forma" cx="19" cy="11" rx="17" ry="9"/></svg>Inicio o fin</li>
+    <li><svg width="38" height="22" aria-hidden="true"><rect class="forma" x="2" y="2" width="34" height="18" rx="5"/></svg>Proceso</li>
+    <li><svg width="38" height="22" aria-hidden="true"><polygon class="forma" points="19,1 36,11 19,21 2,11"/></svg>Decisión</li>
+    <li><svg width="38" height="22" aria-hidden="true"><path class="via" d="M2 11H28" marker-end="url(#punta)"/></svg>Camino normal</li>
+    <li><svg width="38" height="22" aria-hidden="true"><path class="via f" d="M2 11H28" marker-end="url(#punta-f)"/></svg>Camino de fallo</li>
+    <li><svg width="38" height="22" aria-hidden="true"><rect x="2" y="2" width="34" height="18" rx="5" fill="var(--acento)"/></svg>Paso elegido</li>
+  </ul>
+
+  <div class="zona">
+    <div class="lienzo" id="lienzo">
+      <svg viewBox="0 0 780 1264" role="group" aria-label="Diagrama de flujo de una conexión WebSocket">
+        <defs>
+          <marker id="punta" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--linea)"/></marker>
+          <marker id="punta-f" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--fallo)"/></marker>
+        </defs>
+
+        <!-- Conectar -->
+        <path class="via" d="M390 84V120" marker-end="url(#punta)"/>
+        <path class="via" d="M390 184V220" marker-end="url(#punta)"/>
+        <path class="via" d="M390 332V372" marker-end="url(#punta)"/>
+        <text class="r" x="408" y="356">SÍ</text>
+        <path class="via" data-fallo d="M500 276H557" marker-end="url(#punta-f)"/>
+        <text class="r f" x="526" y="266">NO</text>
+        <path class="via" d="M390 436V472" marker-end="url(#punta)"/>
+        <path class="via" d="M390 536V598" marker-end="url(#punta)"/>
+
+        <!-- Las tres salidas de una conexión abierta -->
+        <path class="via" d="M280 660H125V786" marker-end="url(#punta)"/>
+        <text class="r" x="198" y="649">LLEGA UN MENSAJE</text>
+        <path class="via" d="M390 722V786" marker-end="url(#punta)"/>
+        <text class="r" x="436" y="758">SE CIERRA</text>
+        <path class="via" d="M500 660H655V786" marker-end="url(#punta)"/>
+        <text class="r" x="580" y="649">CADA 50 MS</text>
+
+        <!-- Mensaje -->
+        <path class="via" d="M125 850V886" marker-end="url(#punta)"/>
+        <path class="via" d="M125 998V1050" marker-end="url(#punta)"/>
+        <text class="r" x="143" y="1028">SÍ</text>
+        <path class="via" data-fallo d="M235 942H262V1082H290" marker-end="url(#punta-f)"/>
+        <text class="r f" x="249" y="932">NO</text>
+        <path class="via" d="M25 1082H10"/>
+        <path class="via" d="M390 1114V1140H10V567H389" marker-end="url(#punta)"/>
+        <text class="r" x="150" y="556">LA CONEXIÓN SIGUE</text>
+
+        <!-- Cierre -->
+        <path class="via" d="M390 850V906" marker-end="url(#punta)"/>
+
+        <!-- Tick -->
+        <path class="via" d="M655 850V886" marker-end="url(#punta)"/>
+        <path class="via" d="M655 998V1050" marker-end="url(#punta)"/>
+        <text class="r" x="675" y="1028">NO</text>
+        <path class="via" d="M755 1082H770V567H391" marker-end="url(#punta)"/>
+        <text class="r" x="630" y="556">LA CONEXIÓN SIGUE</text>
+        <path class="via" data-fallo d="M545 942H517V1212H490" marker-end="url(#punta-f)"/>
+        <text class="r f" x="531" y="932">SÍ</text>
+        <path class="via" data-fallo d="M290 1212H223" marker-end="url(#punta-f)"/>
+
+        <g data-nodo="pedir" data-tipo="inicio"><ellipse class="forma" cx="390" cy="50" rx="120" ry="34"/><text class="t" x="390" y="47">El navegador pide /ws</text><text class="s" x="390" y="66">index.html:25</text></g>
+        <g data-nodo="identificar" data-tipo="proceso"><rect class="forma" x="290" y="120" width="200" height="64" rx="12"/><text class="t" x="390" y="148">Lee nombre y crea id</text><text class="s" x="390" y="168">servidor.ts:13-16</text></g>
+        <g data-nodo="upgrade" data-tipo="decision"><polygon class="forma" points="390,220 500,276 390,332 280,276"/><text class="t" x="390" y="272">¿Acepta Bun</text><text class="t" x="390" y="290">el upgrade?</text></g>
+        <g data-nodo="rechazo" data-tipo="fin" data-fallo><ellipse class="forma" cx="655" cy="276" rx="98" ry="36"/><text class="t" x="655" y="273">Respuesta 400</text><text class="s" x="655" y="292">servidor.ts:18</text></g>
+        <g data-nodo="unir" data-tipo="proceso"><rect class="forma" x="290" y="372" width="200" height="64" rx="12"/><text class="t" x="390" y="400">Entra a la partida</text><text class="s" x="390" y="420">unir() · motor.ts:34</text></g>
+        <g data-nodo="suscribir" data-tipo="proceso"><rect class="forma" x="290" y="472" width="200" height="64" rx="12"/><text class="t" x="390" y="500">Suscribe y envía su id</text><text class="s" x="390" y="520">servidor.ts:29-30</text></g>
+        <g data-nodo="abierta" data-tipo="decision"><polygon class="forma" points="390,598 500,660 390,722 280,660"/><text class="t" x="390" y="656">Conexión abierta:</text><text class="t" x="390" y="674">¿qué ocurre?</text></g>
+
+        <g data-nodo="mensaje" data-tipo="proceso"><rect class="forma" x="25" y="786" width="200" height="64" rx="12"/><text class="t" x="125" y="814">Lee el mensaje</text><text class="s" x="125" y="834">servidor.ts:32-34</text></g>
+        <g data-nodo="legible" data-tipo="decision"><polygon class="forma" points="125,886 235,942 125,998 15,942"/><text class="t" x="125" y="938">¿Se puede</text><text class="t" x="125" y="956">leer?</text></g>
+        <g data-nodo="dirigir" data-tipo="proceso"><rect class="forma" x="25" y="1050" width="200" height="64" rx="12"/><text class="t" x="125" y="1078">Cambia la dirección</text><text class="s" x="125" y="1098">dirigir() · motor.ts:53</text></g>
+        <g data-nodo="ignorar" data-tipo="proceso" data-fallo><rect class="forma" x="290" y="1050" width="200" height="64" rx="12"/><text class="t" x="390" y="1078">Se ignora el mensaje</text><text class="s" x="390" y="1098">catch · servidor.ts:36</text></g>
+
+        <g data-nodo="salir" data-tipo="proceso"><rect class="forma" x="290" y="786" width="200" height="64" rx="12"/><text class="t" x="390" y="814">Sale de la partida</text><text class="s" x="390" y="834">salir() · motor.ts:48</text></g>
+        <g data-nodo="cerrada" data-tipo="fin"><ellipse class="forma" cx="390" cy="942" rx="98" ry="36"/><text class="t" x="390" y="939">Conexión cerrada</text><text class="s" x="390" y="958">servidor.ts:42</text></g>
+
+        <g data-nodo="avanzar" data-tipo="proceso"><rect class="forma" x="555" y="786" width="200" height="64" rx="12"/><text class="t" x="655" y="814">Avanza la partida</text><text class="s" x="655" y="834">avanzar() · motor.ts:62</text></g>
+        <g data-nodo="lanza" data-tipo="decision"><polygon class="forma" points="655,886 765,942 655,998 545,942"/><text class="t" x="655" y="938">¿El tick lanza</text><text class="t" x="655" y="956">un error?</text></g>
+        <g data-nodo="publicar" data-tipo="proceso"><rect class="forma" x="555" y="1050" width="200" height="64" rx="12"/><text class="t" x="655" y="1078">Envía la foto a todos</text><text class="s" x="655" y="1098">servidor.ts:48</text></g>
+        <g data-nodo="caer" data-tipo="proceso" data-fallo><rect class="forma" x="290" y="1180" width="200" height="64" rx="12"/><text class="t" x="390" y="1208">El proceso termina</text><text class="s" x="390" y="1228">código 1</text></g>
+        <g data-nodo="caidas" data-tipo="fin" data-fallo><ellipse class="forma" cx="125" cy="1212" rx="98" ry="36"/><text class="t" x="125" y="1209">Caen las conexiones</text><text class="s" x="125" y="1228">todas a la vez</text></g>
+      </svg>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Detalle del paso elegido" aria-live="polite">
+
+      <section data-detalle="pedir">
+        <p class="etiqueta">Inicio</p>
+        <h3>El navegador pide /ws</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>public/index.html:25</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Una vez por carga de la página. No hay reintento si la conexión se pierde.</dd></div>
+        </dl>
+        <p>El cliente abre el WebSocket y manda el nombre en la dirección. Si la página no trae nombre, inventa uno.</p>
+        <p class="archivo">public/index.html:25</p>
+        <ol start="25"><li><code>const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?nombre=${encodeURIComponent(nombre)}`);</code></li></ol>
+      </section>
+
+      <section data-detalle="identificar">
+        <p class="etiqueta">Proceso</p>
+        <h3>Lee el nombre y crea un id</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:13-16</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Una vez por petición a <code>/ws</code>.</dd></div>
+        </dl>
+        <p>El nombre llega sin validar; se recorta después, en <code>unir()</code>. El id es un UUID nuevo, así que volver a entrar crea otro jugador con cero puntos.</p>
+        <p class="archivo">src/servidor.ts:13-16</p>
+        <ol start="13"><li><code>const url = new URL(req.url);</code></li><li><code>if (url.pathname === "/ws") {</code></li><li><code>  const nombre = url.searchParams.get("nombre") ?? "";</code></li><li><code>  return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre } })</code></li></ol>
+      </section>
+
+      <section data-detalle="upgrade">
+        <p class="etiqueta">Decisión</p>
+        <h3>¿Acepta Bun el upgrade?</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:16-18</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Una vez por petición a <code>/ws</code>.</dd></div>
+        </dl>
+        <p><code>srv.upgrade()</code> devuelve verdadero si la petición pudo pasar de HTTP a WebSocket. En ese caso <code>fetch</code> no responde nada y Bun llama a <code>open</code>.</p>
+        <p class="archivo">src/servidor.ts:16-18</p>
+        <ol start="16"><li><code>return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre } })</code></li><li><code>  ? undefined</code></li><li><code>  : new Response("Se esperaba un WebSocket", { status: 400 });</code></li></ol>
+      </section>
+
+      <section data-detalle="rechazo">
+        <p class="etiqueta mal">Fin · fallo</p>
+        <h3>Respuesta 400</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:18</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Solo si la petición no es un WebSocket válido; por ejemplo, abrir <code>/ws</code> como página.</dd></div>
+        </dl>
+        <p>Termina aquí: no se crea ningún jugador y las demás conexiones no se enteran.</p>
+        <p class="archivo">src/servidor.ts:18</p>
+        <ol start="18"><li><code>: new Response("Se esperaba un WebSocket", { status: 400 });</code></li></ol>
+      </section>
+
+      <section data-detalle="unir">
+        <p class="etiqueta">Proceso</p>
+        <h3>Entra a la partida</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:27-28</code> y <code>src/motor.ts:34-46</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Una vez por conexión, al abrirse.</dd></div>
+        </dl>
+        <p>Crea al jugador quieto, en un lugar al azar y con el nombre recortado a 16 caracteres. Si queda vacío, se llama «anónima».</p>
+        <p class="archivo">src/servidor.ts:27-28</p>
+        <ol start="27"><li><code>open(ws) {</code></li><li><code>  unir(partida, ws.data.id, ws.data.nombre);</code></li></ol>
+        <p class="archivo">src/motor.ts:34-46</p>
+        <ol start="34"><li><code>export function unir(p: Partida, id: string, nombre: string): Jugador {</code></li><li><code>  const j: Jugador = {</code></li><li><code>    id,</code></li><li><code>    nombre: nombre.trim().slice(0, 16) || "anónima",</code></li><li><code>    x: dentro(p.azar() * ANCHO, ANCHO),</code></li><li><code>    y: dentro(p.azar() * ALTO, ALTO),</code></li><li><code>    dir: { x: 0, y: 0 },</code></li><li><code>    puntos: 0,</code></li><li><code>    color: COLORES[p.jugadores.size % COLORES.length],</code></li><li><code>  };</code></li><li><code>  p.jugadores.set(id, j);</code></li><li><code>  return j;</code></li><li><code>}</code></li></ol>
+      </section>
+
+      <section data-detalle="suscribir">
+        <p class="etiqueta">Proceso</p>
+        <h3>Suscribe y envía su id</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:29-30</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Una vez por conexión, justo después de <code>unir()</code>.</dd></div>
+        </dl>
+        <p>La suscripción a «partida» es lo que hace que cada tick le llegue. El mensaje <code>{ tu: id }</code> le dice al navegador cuál de las luciérnagas es la suya.</p>
+        <p class="archivo">src/servidor.ts:29-30</p>
+        <ol start="29"><li><code>ws.subscribe("partida");</code></li><li><code>ws.send(JSON.stringify({ tu: ws.data.id }));</code></li></ol>
+      </section>
+
+      <section data-detalle="abierta">
+        <p class="etiqueta">Decisión</p>
+        <h3>Conexión abierta: ¿qué ocurre?</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:32</code>, <code>:40</code> y <code>:46-49</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Todo el tiempo que dure la conexión.</dd></div>
+        </dl>
+        <p>No hay un <code>if</code> en el código: es el bucle de eventos, que llama a una de estas tres funciones. Los mensajes y el cierre son de esta conexión. El tick es uno solo para todo el servidor y corre aunque no haya nadie.</p>
+        <p class="archivo">src/servidor.ts:32</p>
+        <ol start="32"><li><code>message(ws, msg) {</code></li></ol>
+        <p class="archivo">src/servidor.ts:40</p>
+        <ol start="40"><li><code>close(ws) {</code></li></ol>
+        <p class="archivo">src/servidor.ts:46-49</p>
+        <ol start="46"><li><code>setInterval(() => {</code></li><li><code>  avanzar(partida, TICK_MS / 1000);</code></li><li><code>  servidor.publish("partida", JSON.stringify(foto(partida)));</code></li><li><code>}, TICK_MS);</code></li></ol>
+      </section>
+
+      <section data-detalle="mensaje">
+        <p class="etiqueta">Proceso</p>
+        <h3>Lee el mensaje</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:32-34</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Con cada mensaje. El cliente manda uno cada vez que se pulsa o se suelta una tecla (<code>public/index.html:58-63</code>); el servidor no limita cuántos.</dd></div>
+        </dl>
+        <p>Convierte el texto en JSON y saca <code>x</code> e <code>y</code>, todo dentro de un <code>try</code>.</p>
+        <p class="archivo">src/servidor.ts:32-34</p>
+        <ol start="32"><li><code>message(ws, msg) {</code></li><li><code>  try {</code></li><li><code>    const { x, y } = JSON.parse(String(msg));</code></li></ol>
+      </section>
+
+      <section data-detalle="legible">
+        <p class="etiqueta">Decisión</p>
+        <h3>¿Se puede leer?</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:33-38</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Con cada mensaje.</dd></div>
+        </dl>
+        <p>Falla lo que no es JSON (<code>hola</code>) y también <code>null</code>, del que no se puede sacar <code>x</code>.</p>
+        <p>Un JSON válido con datos raros sí pasa: en <code>{"x":"abc"}</code> o <code>5</code>, lo que falta o no es número vale 0. Con ambos en 0, el jugador se detiene.</p>
+        <p class="archivo">src/servidor.ts:33-38</p>
+        <ol start="33"><li><code>try {</code></li><li><code>  const { x, y } = JSON.parse(String(msg));</code></li><li><code>  dirigir(partida, ws.data.id, { x: Number(x) || 0, y: Number(y) || 0 });</code></li><li><code>} catch {</code></li><li><code>  // un mensaje mal formado se ignora: el servidor manda</code></li><li><code>}</code></li></ol>
+      </section>
+
+      <section data-detalle="dirigir">
+        <p class="etiqueta">Proceso</p>
+        <h3>Cambia la dirección</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:35</code> y <code>src/motor.ts:53-59</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Con cada mensaje legible.</dd></div>
+        </dl>
+        <p>Solo guarda hacia dónde va; quien mueve es el siguiente tick. De cada número usa únicamente el signo, así que mandar 1000 no hace ir más rápido.</p>
+        <p class="archivo">src/servidor.ts:35</p>
+        <ol start="35"><li><code>dirigir(partida, ws.data.id, { x: Number(x) || 0, y: Number(y) || 0 });</code></li></ol>
+        <p class="archivo">src/motor.ts:53-59</p>
+        <ol start="53"><li><code>export function dirigir(p: Partida, id: string, dir: Dir): void {</code></li><li><code>  const j = p.jugadores.get(id);</code></li><li><code>  if (!j) return;</code></li><li><code>  const x = Math.sign(dir.x), y = Math.sign(dir.y);</code></li><li><code>  const n = Math.hypot(x, y) || 1;</code></li><li><code>  j.dir = { x: x / n, y: y / n };</code></li><li><code>}</code></li></ol>
+      </section>
+
+      <section data-detalle="ignorar">
+        <p class="etiqueta mal">Proceso · fallo contenido</p>
+        <h3>Se ignora el mensaje</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:36-38</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Con cada mensaje mal formado.</dd></div>
+        </dl>
+        <p>El <code>catch</code> está vacío: la conexión sigue abierta y el jugador conserva la dirección que llevaba. No se avisa al cliente ni queda nada en el log, así que estos mensajes no se pueden contar.</p>
+        <p class="archivo">src/servidor.ts:36-38</p>
+        <ol start="36"><li><code>} catch {</code></li><li><code>  // un mensaje mal formado se ignora: el servidor manda</code></li><li><code>}</code></li></ol>
+      </section>
+
+      <section data-detalle="salir">
+        <p class="etiqueta">Proceso</p>
+        <h3>Sale de la partida</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:40-42</code> y <code>src/motor.ts:48-50</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Una vez por conexión, cuando Bun avisa del cierre; por ejemplo, al cerrar la pestaña.</dd></div>
+        </dl>
+        <p>Borra al jugador con sus puntos. Los demás dejan de verlo en el siguiente tick.</p>
+        <p class="archivo">src/servidor.ts:40-42</p>
+        <ol start="40"><li><code>close(ws) {</code></li><li><code>  salir(partida, ws.data.id);</code></li><li><code>},</code></li></ol>
+        <p class="archivo">src/motor.ts:48-50</p>
+        <ol start="48"><li><code>export function salir(p: Partida, id: string): void {</code></li><li><code>  p.jugadores.delete(id);</code></li><li><code>}</code></li></ol>
+      </section>
+
+      <section data-detalle="cerrada">
+        <p class="etiqueta">Fin</p>
+        <h3>Conexión cerrada</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:42</code>, donde termina <code>close</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Una vez por conexión.</dd></div>
+        </dl>
+        <p>Es el final normal. El servidor no guarda nada de esta conexión y la partida sigue para los demás.</p>
+        <p class="archivo">src/servidor.ts:40-42</p>
+        <ol start="40"><li><code>close(ws) {</code></li><li><code>  salir(partida, ws.data.id);</code></li><li><code>},</code></li></ol>
+      </section>
+
+      <section data-detalle="avanzar">
+        <p class="etiqueta">Proceso</p>
+        <h3>Avanza la partida</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:46-47</code> y <code>src/motor.ts:62-71</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Cada 50 ms, 20 veces por segundo. Un solo tick para todos, no uno por conexión.</dd></div>
+        </dl>
+        <p>Mueve a cada jugador, le suma las luces que toca y repone las que faltan.</p>
+        <p class="archivo">src/servidor.ts:46-47</p>
+        <ol start="46"><li><code>setInterval(() => {</code></li><li><code>  avanzar(partida, TICK_MS / 1000);</code></li></ol>
+        <p class="archivo">src/motor.ts:62-71</p>
+        <ol start="62"><li><code>export function avanzar(p: Partida, dt: number): void {</code></li><li><code>  for (const j of p.jugadores.values()) {</code></li><li><code>    j.x = dentro(j.x + j.dir.x * VELOCIDAD * dt, ANCHO);</code></li><li><code>    j.y = dentro(j.y + j.dir.y * VELOCIDAD * dt, ALTO);</code></li><li><code>    const antes = p.luces.length;</code></li><li><code>    p.luces = p.luces.filter((l) => Math.hypot(l.x - j.x, l.y - j.y) > RADIO * 2);</code></li><li><code>    j.puntos += antes - p.luces.length;</code></li><li><code>  }</code></li><li><code>  while (p.luces.length &lt; LUCES) p.luces.push(nuevaLuz(p));</code></li><li><code>}</code></li></ol>
+      </section>
+
+      <section data-detalle="lanza">
+        <p class="etiqueta">Decisión</p>
+        <h3>¿El tick lanza un error?</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:46-49</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Cada 50 ms. En el log del 10 de diciembre falló dos veces.</dd></div>
+        </dl>
+        <p>Tampoco hay un <code>if</code>, y ese es el problema: a diferencia de los mensajes, el tick no tiene <code>try</code>. Cualquier error en <code>avanzar()</code>, <code>foto()</code> o el envío sale sin que nadie lo capture (ticket #26).</p>
+        <p class="archivo">src/servidor.ts:46-49</p>
+        <ol start="46"><li><code>setInterval(() => {</code></li><li><code>  avanzar(partida, TICK_MS / 1000);</code></li><li><code>  servidor.publish("partida", JSON.stringify(foto(partida)));</code></li><li><code>}, TICK_MS);</code></li></ol>
+      </section>
+
+      <section data-detalle="publicar">
+        <p class="etiqueta">Proceso</p>
+        <h3>Envía la foto a todos</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:48</code> y <code>src/motor.ts:74-76</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Cada 50 ms, si <code>avanzar()</code> terminó bien.</dd></div>
+        </dl>
+        <p>Manda el estado completo, con todos los jugadores y luces, a cada conexión suscrita.</p>
+        <p class="archivo">src/servidor.ts:48</p>
+        <ol start="48"><li><code>servidor.publish("partida", JSON.stringify(foto(partida)));</code></li></ol>
+        <p class="archivo">src/motor.ts:74-76</p>
+        <ol start="74"><li><code>export function foto(p: Partida) {</code></li><li><code>  return { jugadores: [...p.jugadores.values()], luces: p.luces };</code></li><li><code>}</code></li></ol>
+      </section>
+
+      <section data-detalle="caer">
+        <p class="etiqueta mal">Proceso · fallo total</p>
+        <h3>El proceso termina</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd><code>src/servidor.ts:46-49</code>, sin captura</dd></div>
+          <div><dt>Cada cuánto</dt><dd>Con el primer tick que lance. El 10 de diciembre, a las 19:41:38 y a las 19:55:03 (hora del log).</dd></div>
+        </dl>
+        <p>El error sin capturar cierra el servidor con código 1. Nada en el repo lo reinicia: volvió a mano a los 14 segundos la primera vez y a los 3 min 37 s la segunda.</p>
+        <p class="archivo">datos/incidente/servidor.log:4-8</p>
+        <ol start="4"><li><code>2026-12-10T19:41:38Z error TypeError: Cannot read properties of undefined (reading 'x')</code></li><li><code>    at avanzar (src/motor.ts:61:28)</code></li><li><code>    at &lt;anonymous> (src/servidor.ts:46:3)</code></li><li><code>2026-12-10T19:41:38Z fatal proceso terminado (código 1)</code></li><li><code>2026-12-10T19:41:52Z info  reinicio manual: Luciérnagas en http://localhost:4321</code></li></ol>
+      </section>
+
+      <section data-detalle="caidas">
+        <p class="etiqueta mal">Fin · fallo</p>
+        <h3>Caen todas las conexiones</h3>
+        <dl>
+          <div><dt>Qué código</dt><dd>Ninguno del servidor: ya no hay proceso. La partida vivía en <code>src/servidor.ts:7</code></dd></div>
+          <div><dt>Cada cuánto</dt><dd>Una vez por caída, para todos a la vez. En la primera había 9 personas dentro.</dd></div>
+        </dl>
+        <p>La partida solo está en memoria, así que se pierden jugadores y puntos. El cliente no maneja el cierre ni reconecta: el prado se queda congelado hasta recargar la página.</p>
+        <p class="archivo">src/servidor.ts:7</p>
+        <ol start="7"><li><code>const partida = crearPartida();</code></li></ol>
+      </section>
+
+      <button class="volver" type="button">Volver al diagrama</button>
+    </aside>
+  </div>
+
+  <section class="notas">
+    <h2>Lo que el incidente no aclara</h2>
+    <p><strong>La causa no está confirmada.</strong> Ana sospecha de un nombre de 17 o más caracteres junto con una salida en el mismo tick. El código actual no lo explica: <code>unir()</code> recorta el nombre y siempre pone posición y dirección, y <code>avanzar()</code> corre de principio a fin sin que otro evento se cuele en medio.</p>
+    <p><strong>El parche no está en este repo.</strong> El log habla de ignorar a los jugadores sin posición, pero <code>src/motor.ts:62-71</code> no lo hace. El tick tampoco tiene captura, así que el camino rojo sigue abierto.</p>
+    <p><strong>Las líneas del log no coinciden.</strong> Señala <code>motor.ts:61</code>, que aquí es un comentario; <code>avanzar()</code> empieza en la 62. Pudo correr una versión distinta de la guardada.</p>
+  </section>
+</main>
+<script>
+  const nodos = [...document.querySelectorAll("[data-nodo]")];
+  const detalles = [...document.querySelectorAll("[data-detalle]")];
+  const panel = document.getElementById("panel"), lienzo = document.getElementById("lienzo");
+  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  let actual;
+
+  function elegir(nodo) {
+    actual = nodo;
+    for (const n of nodos) n === nodo ? n.setAttribute("aria-current", "true") : n.removeAttribute("aria-current");
+    for (const d of detalles) d.hidden = d.dataset.detalle !== nodo.dataset.nodo;
+    panel.scrollTop = 0;
+  }
+  function activar(nodo) {
+    elegir(nodo);
+    // En una columna el panel queda debajo del diagrama: hay que llevar la vista hasta él.
+    if (panel.offsetTop >= lienzo.offsetTop + lienzo.offsetHeight) panel.scrollIntoView({ behavior });
+  }
+  for (const n of nodos) {
+    const titulo = detalles.find((d) => d.dataset.detalle === n.dataset.nodo).querySelector("h3").textContent;
+    n.setAttribute("role", "button");
+    n.setAttribute("tabindex", "0");
+    n.setAttribute("aria-controls", "panel");
+    n.setAttribute("aria-label", titulo);
+    n.addEventListener("click", () => activar(n));
+    n.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activar(n); }
+    });
+  }
+  document.querySelector(".volver").addEventListener("click", () => {
+    actual.focus({ preventScroll: true });
+    actual.scrollIntoView({ behavior, block: "center", inline: "center" });
+  });
+  elegir(nodos[0]);
+  lienzo.scrollLeft = (lienzo.scrollWidth - lienzo.clientWidth) / 2; // en el móvil, empieza en la columna central
+</script>
+</body>
+</html>

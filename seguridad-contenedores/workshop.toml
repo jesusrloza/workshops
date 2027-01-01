@@ -1,0 +1,59 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "seguridad-contenedores"
+name = "Seguridad de contenedores"
+icon = "lock"   # ícono de Lucide (_shared/lucide.json)
+summary = "Escanear imágenes, triar vulnerabilidades con excepciones justificadas, SBOM, firmas y ejecución con el mínimo privilegio"
+level = "Intermedio (requisito: Podman 05, 06 y 11, o saber construir y correr imágenes)"
+duration = "~4–5 h en 2 sesiones"
+status = "en construcción"
+
+[home]
+eyebrow = "Laboratorio práctico · Trivy, Grype, OpenVEX y cosign"
+title_html = "Una imagen mala. <em>Hazla pasar la auditoría.</em>"
+lead_html = """Partes de una imagen de <code>lab-app</code> hecha mal a propósito y la endureces módulo a módulo hasta entregar el paquete de evidencias que pediría un área de ciberseguridad.
+  Cada paso tiene el comando exacto, la salida real y un <code>check.sh</code> que lo verifica. Los escáneres corren como contenedores: no instalas nada."""
+first_check = "exercises/01-escanear/check.sh"
+
+[docs]
+prompts = []
+
+[theme]
+# Paleta del taller: verde azulado (teal) con neutros fríos. Se separa del morado de Podman,
+# del azul de Redes Linux, del carmesí de Seguridad de redes y del naranja de Rust.
+# El build revisa el contraste; el resultado se ve en docs/diseno.html.
+accent      = ["#0f766e", "#2dd4bf"]
+accent-soft = ["#ccfbf1", "#0b2e2b"]
+accent-text = ["#115e59", "#5eead4"]
+code-prompt = ["#2dd4bf", "#2dd4bf"]
+goal        = ["#0f766e", "#2dd4bf"]
+goal-bg     = ["#f0fdfa", "#0a2422"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos"]
+
+[[groups]]
+name = "Encontrar y decidir"
+pages = ["01-escanear", "02-triar"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"01-escanear" = "radar"
+"02-triar" = "file-text"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+# Comandos lentos (timeout x5): construir, exportar, descargar bases de datos y escanear con Grype
+slow = 'podman .*\b(build|pull|save)\b|--download-db-only|\bdb update\b|^grype '
+
+# Lo que la guía pide escribir a mano en un editor: el probador lo copia de la solución
+[test.before_step.02-triar]
+"Paso 5" = "sed \"s/expired_at: .*/expired_at: $(date -d +90days +%F)/\" exercises/02-triar/solution/trivyignore.yaml > evidencias/trivyignore.yaml"
+"Paso 6" = "cp exercises/02-triar/solution/vex.openvex.json evidencias/"

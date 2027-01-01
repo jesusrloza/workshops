@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Limitador de mensajes · mapa de la semántica</title>
+<style>
+  :root {
+    --fondo: #faf9f7;
+    --caja: #ffffff;
+    --codigo: #f2efea;
+    --tinta: #1f1d1a;
+    --tenue: #6b655f;
+    --linea: #e2ddd5;
+    --linea-fuerte: #b9b1a7;
+    --acento: #a21caf;
+    --acento-suave: #fbf0fc;
+    --verde: #15803d;
+    --verde-suave: #effaf2;
+    --rojo: #b91c1c;
+    --rojo-suave: #fdf1f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1b1917;
+      --caja: #23211e;
+      --codigo: #2a2724;
+      --tinta: #ece8e2;
+      --tenue: #a39d96;
+      --linea: #3a3632;
+      --linea-fuerte: #5c5650;
+      --acento: #e07ce9;
+      --acento-suave: #2d1f2f;
+      --verde: #5fd08a;
+      --verde-suave: #1c2a21;
+      --rojo: #f08080;
+      --rojo-suave: #2e1f1f;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    a { transition: color .15s ease; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 70ch; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.25rem; margin: .5rem 0 1rem; }
+  h2 { font-size: 1.6rem; margin: 4.5rem 0 1rem; }
+  h3 { font-size: 1.2rem; margin: 0 0 .5rem; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--acento); }
+  a:hover { color: var(--tinta); }
+  strong { font-weight: 600; }
+  .acento { color: var(--acento); font-weight: 600; }
+
+  .etiqueta {
+    display: inline-block;
+    font: 600 .72rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--tenue);
+  }
+  .tag {
+    border: 1.5px solid var(--linea-fuerte);
+    border-radius: 10px;
+    padding: .1rem .55rem;
+  }
+  .tag.adaptada, .tag.nueva, .tag.decision { color: var(--acento); border-color: var(--acento); }
+  .tag.bien { color: var(--verde); border-color: var(--verde); }
+  .tag.mal { color: var(--rojo); border-color: var(--rojo); }
+
+  .entradilla { font-size: 1.125rem; color: var(--tenue); }
+
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .875rem; }
+  :not(pre) > code { background: var(--codigo); border-radius: 6px; padding: .05rem .35rem; overflow-wrap: anywhere; }
+  pre {
+    margin: 0;
+    background: var(--codigo);
+    border-radius: 10px;
+    padding: .9rem 1.1rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: hidden;
+  }
+
+  nav ol { padding-left: 1.25rem; margin: 0; }
+  nav li { margin: .2rem 0; }
+
+  .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 2rem 0; }
+  .cifra { border: 1.5px solid var(--linea); border-radius: 12px; padding: 1rem 1.1rem; background: var(--caja); }
+  .cifra b { display: block; font: 600 2rem/1.1 ui-serif, Georgia, serif; margin: .35rem 0 .2rem; }
+  .cifra span:last-child { color: var(--tenue); font-size: .9rem; }
+
+  .tarjeta {
+    border: 1.5px solid var(--linea);
+    border-radius: 14px;
+    background: var(--caja);
+    padding: 1.4rem 1.5rem;
+    margin: 1.25rem 0;
+  }
+  .tarjeta.acento { border-color: var(--acento); }
+  .tarjeta > .etiqueta, .tarjeta > .cabeza { margin-bottom: .75rem; }
+  .cabeza { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; justify-content: space-between; }
+  .cabeza h3 { margin: 0; }
+  .par { display: grid; gap: .5rem; margin: .9rem 0; }
+  .par .etiqueta { margin-top: .25rem; }
+  .tarjeta p:last-child { margin-bottom: 0; }
+
+  ul.limpia { list-style: none; padding: 0; margin: 0; }
+  ul.limpia li { padding: .7rem 0; border-top: 1.5px solid var(--linea); }
+  ul.limpia li:first-child { border-top: 0; padding-top: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: .6rem .5rem; border-bottom: 1.5px solid var(--linea); }
+  th { font: 600 .72rem/1.4 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--tenue); }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bien { color: var(--verde); }
+  .mal { color: var(--rojo); }
+
+  figure { margin: 2rem 0; }
+  figcaption { color: var(--tenue); font-size: .9rem; margin-top: .75rem; }
+  svg { display: block; width: 100%; height: auto; }
+  svg .caja { fill: var(--caja); stroke: var(--linea-fuerte); stroke-width: 1.5; }
+  svg .caja.acento { stroke: var(--acento); fill: var(--acento-suave); }
+  svg .caja.bien { stroke: var(--verde); fill: var(--verde-suave); }
+  svg .caja.mal { stroke: var(--rojo); fill: var(--rojo-suave); }
+  svg .t { fill: var(--tinta); font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  svg .t2 { fill: var(--tenue); font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  svg .lbl { fill: var(--tenue); font: 600 11px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; }
+  svg .lbl.bien { fill: var(--verde); }
+  svg .lbl.mal { fill: var(--rojo); }
+  svg .flecha { fill: none; stroke: var(--linea-fuerte); stroke-width: 1.5; }
+  svg .punta { fill: var(--linea-fuerte); }
+
+  footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1.5px solid var(--linea); color: var(--tenue); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <span class="etiqueta">Mapa de la semántica · pendiente de aprobación</span>
+  <h1>Limitador de mensajes: de <code>limitador.py</code> a TypeScript</h1>
+  <p class="entradilla">Qué hace la referencia, cómo se traduce cada comportamiento al servidor de Bun y dónde la traducción no puede ser literal. Todavía no se ha tocado código.</p>
+</header>
+
+<nav aria-label="Contenido">
+  <span class="etiqueta">Contenido</span>
+  <ol>
+    <li><a href="#que-hace">Qué hace la referencia</a></li>
+    <li><a href="#cifras">Qué significa en la práctica</a></li>
+    <li><a href="#traduccion">Traducción pieza a pieza</a></li>
+    <li><a href="#no-literal">Dónde no puede ser literal</a></li>
+    <li><a href="#propuesta">El código propuesto</a></li>
+    <li><a href="#decisiones">Decisiones que necesito de ti</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<h2 id="que-hace">1. Qué hace la referencia</h2>
+<p>Es una <strong>cubeta de fichas</strong> por jugador. Cada mensaje cuesta una ficha; las fichas vuelven solas a ritmo constante, sin pasar del tope. Si no hay ficha, el mensaje se tira sin avisar y se apunta un <em>exceso</em>. Cualquier mensaje aceptado pone los excesos a cero, así que solo cuentan los excesos <strong>seguidos</strong>.</p>
+
+<div class="cifras">
+  <div class="cifra"><span class="etiqueta">Capacidad</span><b>10</b><span>fichas; empieza llena</span></div>
+  <div class="cifra"><span class="etiqueta">Ritmo</span><b>30/s</b><span>una ficha cada ~33 ms</span></div>
+  <div class="cifra"><span class="etiqueta">Excesos máx.</span><b>50</b><span>descartes seguidos</span></div>
+</div>
+
+<figure>
+  <svg viewBox="0 0 680 548" role="img" aria-labelledby="flujo-t flujo-d">
+    <title id="flujo-t">Qué pasa con cada mensaje</title>
+    <desc id="flujo-d">Llega un mensaje, se rellena la cubeta según el tiempo pasado. Si hay al menos una ficha, se gasta, los excesos vuelven a cero y el mensaje se acepta. Si no, los excesos suben uno y el mensaje se descarta; si llegan a 50, se desconecta al jugador; si no, sigue conectado.</desc>
+    <defs>
+      <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path class="punta" d="M0 0 L10 5 L0 10 z"/>
+      </marker>
+    </defs>
+
+    <rect class="caja" x="240" y="20" width="200" height="44" rx="10"/>
+    <text class="t" x="340" y="47" text-anchor="middle">Llega un mensaje</text>
+
+    <path class="flecha" d="M340 64 V94" marker-end="url(#punta)"/>
+
+    <rect class="caja" x="110" y="96" width="460" height="44" rx="10"/>
+    <text class="t" x="340" y="123" text-anchor="middle">Rellenar: fichas = min(10, fichas + Δt × 30)</text>
+
+    <path class="flecha" d="M340 140 V170" marker-end="url(#punta)"/>
+
+    <rect class="caja acento" x="250" y="172" width="180" height="44" rx="10"/>
+    <text class="t" x="340" y="199" text-anchor="middle">¿fichas ≥ 1?</text>
+
+    <path class="flecha" d="M250 194 H160 V266" marker-end="url(#punta)"/>
+    <text class="lbl bien" x="205" y="184" text-anchor="middle">SÍ</text>
+    <path class="flecha" d="M430 194 H520 V266" marker-end="url(#punta)"/>
+    <text class="lbl mal" x="475" y="184" text-anchor="middle">NO</text>
+
+    <rect class="caja bien" x="20" y="268" width="280" height="72" rx="12"/>
+    <text class="t" x="160" y="298" text-anchor="middle">Gasta 1 ficha · excesos = 0</text>
+    <text class="t2" x="160" y="321" text-anchor="middle">Mensaje aceptado → dirigir()</text>
+
+    <rect class="caja mal" x="380" y="268" width="280" height="72" rx="12"/>
+    <text class="t" x="520" y="298" text-anchor="middle">excesos += 1</text>
+    <text class="t2" x="520" y="321" text-anchor="middle">Mensaje descartado, sin respuesta</text>
+
+    <path class="flecha" d="M520 340 V378" marker-end="url(#punta)"/>
+
+    <rect class="caja acento" x="430" y="380" width="180" height="44" rx="10"/>
+    <text class="t" x="520" y="407" text-anchor="middle">¿excesos ≥ 50?</text>
+
+    <path class="flecha" d="M430 402 H342" marker-end="url(#punta)"/>
+    <text class="lbl" x="386" y="392" text-anchor="middle">NO</text>
+    <rect class="caja" x="160" y="380" width="180" height="44" rx="10"/>
+    <text class="t" x="250" y="407" text-anchor="middle">Sigue conectado</text>
+
+    <path class="flecha" d="M520 424 V468" marker-end="url(#punta)"/>
+    <text class="lbl mal" x="532" y="451">SÍ</text>
+
+    <rect class="caja mal" x="390" y="470" width="260" height="64" rx="12"/>
+    <text class="t" x="520" y="497" text-anchor="middle">Desconectar al jugador</text>
+    <text class="t2" x="520" y="519" text-anchor="middle">lo hace quien llama a expulsar()</text>
+  </svg>
+  <figcaption>Todo el comportamiento de <code>Cubeta</code> cabe en este flujo. La última caja no está en la clase: la referencia solo <em>informa</em> con <code>expulsar()</code>; desconectar es trabajo de quien la usa.</figcaption>
+</figure>
+
+<!-- 2 -->
+<h2 id="cifras">2. Qué significa en la práctica</h2>
+<p>La regla de los 50 excesos <strong>seguidos</strong> es más permisiva de lo que parece. Tras vaciar la cubeta, en cuanto se acumula una ficha (≤ 33 ms) entra un mensaje y los excesos vuelven a cero. Para que te expulse tienen que llegarte 50 mensajes dentro de esa ventana.</p>
+
+<table>
+  <thead><tr><th>Quién manda</th><th>Ritmo</th><th>Qué pasa</th></tr></thead>
+  <tbody>
+    <tr><td>Jugador normal</td><td class="num">≤ 30/s, ráfagas cortas</td><td class="bien">Todo aceptado; las ráfagas caben en las 10 fichas</td></tr>
+    <tr><td>Autorrepetición rápida del teclado</td><td class="num">~40–50/s</td><td>Se descarta parte; excesos seguidos ≤ 1. Nunca expulsa</td></tr>
+    <tr><td>Flujo constante</td><td class="num">100/s</td><td>Patrón «3 descartes, 1 aceptado»; nunca expulsa</td></tr>
+    <tr><td>Flujo constante</td><td class="num">≳ 1500/s</td><td class="mal">Expulsado en unos 40 ms</td></tr>
+    <tr><td>Ráfaga instantánea</td><td class="num">60 de golpe</td><td class="mal">10 aceptados, 50 descartados: expulsado</td></tr>
+  </tbody>
+</table>
+<p>Cálculo: con un flujo de <em>f</em> mensajes por segundo, cada mensaje aporta 30/<em>f</em> fichas, así que hay unos <em>f</em>/30 − 1 descartes seguidos antes de que entre otro. Llegar a 50 exige <em>f</em> ≈ 1530/s.</p>
+
+<!-- 3 -->
+<h2 id="traduccion">3. Traducción pieza a pieza</h2>
+<p>Con las mismas entradas en segundos, el resultado es idéntico bit a bit: Python y JavaScript usan los mismos dobles IEEE-754 y el orden de operaciones no cambia.</p>
+
+<div class="tarjeta">
+  <div class="cabeza"><h3>Constantes</h3><span class="etiqueta tag">Literal</span></div>
+  <div class="par">
+    <span class="etiqueta">Python</span>
+    <pre>CAPACIDAD = 10
+RITMO = 30.0
+EXCESOS_MAX = 50</pre>
+    <span class="etiqueta">TypeScript</span>
+    <pre>export const CAPACIDAD = 10;
+export const RITMO = 30;
+export const EXCESOS_MAX = 50;</pre>
+  </div>
+  <p><code>30.0</code> y <code>30</code> son el mismo número en JS. Igual con <code>float(CAPACIDAD)</code>: en Python <code>min(10, 10.4)</code> devuelve el entero <code>10</code>, pero vale lo mismo que <code>10.0</code>, así que no cambia nada.</p>
+</div>
+
+<div class="tarjeta">
+  <div class="cabeza"><h3>permitir()</h3><span class="etiqueta tag">Literal</span></div>
+  <div class="par">
+    <span class="etiqueta">Python</span>
+    <pre>t = self.ahora()
+self.fichas = min(CAPACIDAD, self.fichas + (t - self.ultimo) * RITMO)
+self.ultimo = t
+if self.fichas &gt;= 1:
+    self.fichas -= 1
+    self.excesos = 0
+    return True
+self.excesos += 1
+return False</pre>
+    <span class="etiqueta">TypeScript</span>
+    <pre>const t = this.ahora();
+this.fichas = Math.min(CAPACIDAD, this.fichas + (t - this.ultimo) * RITMO);
+this.ultimo = t;
+if (this.fichas &gt;= 1) {
+  this.fichas -= 1;
+  this.excesos = 0;
+  return true;
+}
+this.excesos += 1;
+return false;</pre>
+  </div>
+  <p>Línea por línea. Que <code>ultimo</code> se actualice también al descartar no importa: el relleno es continuo.</p>
+</div>
+
+<div class="tarjeta">
+  <div class="cabeza"><h3>expulsar()</h3><span class="etiqueta tag">Literal</span></div>
+  <div class="par">
+    <span class="etiqueta">Python</span>
+    <pre>return self.excesos &gt;= EXCESOS_MAX</pre>
+    <span class="etiqueta">TypeScript</span>
+    <pre>return this.excesos &gt;= EXCESOS_MAX;</pre>
+  </div>
+</div>
+
+<div class="tarjeta acento">
+  <div class="cabeza"><h3>El reloj</h3><span class="etiqueta tag adaptada">Adaptada</span></div>
+  <div class="par">
+    <span class="etiqueta">Python</span>
+    <pre>def __init__(self, ahora=time.monotonic):</pre>
+    <span class="etiqueta">TypeScript</span>
+    <pre>constructor(private ahora: () =&gt; number = () =&gt; performance.now() / 1000)</pre>
+  </div>
+  <p>Se mantiene el reloj inyectable (para las pruebas), pero cambia la fuente y las unidades. Detalle en la sección siguiente.</p>
+</div>
+
+<div class="tarjeta acento">
+  <div class="cabeza"><h3>Lo que la referencia deja a quien la usa</h3><span class="etiqueta tag nueva">Nueva</span></div>
+  <ul class="limpia">
+    <li><strong>Una cubeta por jugador</strong> → en <code>ws.data.cubeta</code>, creada al aceptar el WebSocket.</li>
+    <li><strong>Cuándo se consulta</strong> → primera línea de <code>message()</code>, antes de <code>JSON.parse</code>.</li>
+    <li><strong>Desconectar</strong> → <code>ws.close(1008, "demasiados mensajes")</code> si <code>expulsar()</code>.</li>
+  </ul>
+</div>
+
+<!-- 4 -->
+<h2 id="no-literal">4. Dónde no puede ser literal</h2>
+
+<div class="tarjeta acento">
+  <span class="etiqueta">Unidades del reloj</span>
+  <h3>Segundos frente a milisegundos</h3>
+  <p><code>time.monotonic()</code> da segundos; <code>performance.now()</code> da <span class="acento">milisegundos</span>. Copiarlo tal cual haría que la cubeta se rellenara 1000 veces más rápido y el límite no existiría. Divido entre 1000 en el reloj por defecto para que la clase siga pensando en segundos, igual que la referencia, y las pruebas puedan usar los mismos números.</p>
+  <p>No vale <code>Date.now()</code>: no es monótono y un ajuste de hora del sistema daría Δt negativo (fichas que desaparecen) o enorme.</p>
+</div>
+
+<div class="tarjeta acento">
+  <span class="etiqueta">Expulsar</span>
+  <h3>La clase informa; el servidor cierra</h3>
+  <p>En Python no hay socket. En el servidor, el manejador de <code>message</code> llama a <code>ws.close</code> con el código 1008 («violación de política»). El <code>close()</code> que ya existe saca al jugador de la partida, así que no hace falta nada más.</p>
+</div>
+
+<div class="tarjeta acento">
+  <span class="etiqueta">Estado por jugador</span>
+  <h3>Sin un Map aparte</h3>
+  <p>La referencia no dice dónde viven las cubetas. Guardarla en <code>ws.data</code> hace que nazca y muera con la conexión: no hay que limpiarla y no puede haber fugas. Consecuencia: la cubeta es <span class="acento">por conexión</span>, no por nombre. Quien reconecta empieza con la cubeta llena. Eso coincide con usar la referencia una vez por conexión, y el id ya es por conexión (<code>randomUUID</code>).</p>
+</div>
+
+<div class="tarjeta acento">
+  <span class="etiqueta">Qué es «un mensaje»</span>
+  <h3>Se cuenta antes de leerlo</h3>
+  <p>La referencia dice «cada mensaje gasta una ficha», así que también los mal formados. Por eso el límite va antes de <code>JSON.parse</code>, y además ahorra el parseo en un ataque.</p>
+</div>
+
+<div class="tarjeta">
+  <span class="etiqueta">Concurrencia</span>
+  <h3>No cambia nada</h3>
+  <p>La clase de Python no tiene cerrojos. En Bun cada manejador corre entero en un solo hilo, así que tampoco hacen falta.</p>
+</div>
+
+<div class="tarjeta">
+  <span class="etiqueta">Riesgo heredado, no traducción</span>
+  <h3>Un <code>keyup</code> descartado</h3>
+  <p>Cada mensaje del cliente es la dirección completa, no un cambio. Si se descarta el último (al soltar la tecla), la luciérnaga sigue moviéndose hasta el siguiente mensaje. Con 30/s y 10 de margen solo pasa con autorrepetición muy rápida. Lo mantengo como la referencia: descartar sin excepciones.</p>
+</div>
+
+<!-- 5 -->
+<h2 id="propuesta">5. El código propuesto</h2>
+<p>Tres archivos. No se tocan ni el motor ni el cliente.</p>
+
+<div class="tarjeta">
+  <div class="cabeza"><h3><code>src/limitador.ts</code></h3><span class="etiqueta tag nueva">Nuevo · ~25 líneas</span></div>
+  <pre>// Limitador por jugador: misma semántica que referencia/limitador.py.
+export const CAPACIDAD = 10; // ráfaga máxima
+export const RITMO = 30; // fichas por segundo (el cliente manda en cada tecla)
+export const EXCESOS_MAX = 50;
+
+export class Cubeta {
+  fichas = CAPACIDAD; // empieza llena
+  excesos = 0;
+  ultimo: number;
+
+  // Segundos, como time.monotonic(); performance.now() da milisegundos.
+  constructor(private ahora: () =&gt; number = () =&gt; performance.now() / 1000) {
+    this.ultimo = ahora();
+  }
+
+  permitir(): boolean {
+    const t = this.ahora();
+    this.fichas = Math.min(CAPACIDAD, this.fichas + (t - this.ultimo) * RITMO);
+    this.ultimo = t;
+    if (this.fichas &gt;= 1) {
+      this.fichas -= 1;
+      this.excesos = 0;
+      return true;
+    }
+    this.excesos += 1;
+    return false;
+  }
+
+  expulsar(): boolean {
+    return this.excesos &gt;= EXCESOS_MAX;
+  }
+}</pre>
+</div>
+
+<div class="tarjeta">
+  <div class="cabeza"><h3><code>src/servidor.ts</code></h3><span class="etiqueta tag">+6 líneas</span></div>
+  <pre>import { Cubeta } from "./limitador";
+
+const servidor = Bun.serve&lt;{ id: string; nombre: string; cubeta: Cubeta }&gt;({
+  // …
+  return srv.upgrade(req, { data: { id: crypto.randomUUID(), nombre, cubeta: new Cubeta() } })
+  // …
+  message(ws, msg) {
+    const { cubeta } = ws.data;
+    if (!cubeta.permitir()) {
+      if (cubeta.expulsar()) ws.close(1008, "demasiados mensajes");
+      return;
+    }
+    try {
+      // … igual que ahora
+</pre>
+</div>
+
+<div class="tarjeta">
+  <div class="cabeza"><h3><code>tests/limitador.test.ts</code></h3><span class="etiqueta tag nueva">Nuevo</span></div>
+  <p>Con un reloj falso, comprueba que:</p>
+  <ul class="limpia">
+    <li>con la cubeta llena entran 10 seguidos y el 11.º se descarta;</li>
+    <li>tras 1/30 s vuelve exactamente una ficha, y nunca pasa de 10;</li>
+    <li>50 descartes seguidos activan <code>expulsar()</code>, pero 49 no;</li>
+    <li>un aceptado en medio pone los excesos a cero;</li>
+    <li>un flujo de 100/s no expulsa nunca.</li>
+  </ul>
+</div>
+
+<!-- 6 -->
+<h2 id="decisiones">6. Decisiones que necesito de ti</h2>
+
+<div class="tarjeta acento">
+  <div class="cabeza"><h3>El flag <code>limite_mensajes</code></h3><span class="etiqueta tag decision">Decidir</span></div>
+  <p><code>config/flags.json</code> lo tiene en <code>false</code>, pero hoy nada lee ese archivo. La referencia no tiene interruptor.</p>
+  <p><strong>Recomiendo:</strong> limitador siempre activo, como la referencia, y poner el flag a <code>true</code> para que el archivo no mienta. La alternativa es leer el flag al arrancar, que es el primer lector de flags del repo: más código y sale del alcance de #16.</p>
+</div>
+
+<div class="tarjeta acento">
+  <div class="cabeza"><h3>Código y motivo de cierre</h3><span class="etiqueta tag decision">Confirmar</span></div>
+  <p><strong>Recomiendo:</strong> <code>1008</code> con el motivo <code>"demasiados mensajes"</code>. El cliente no lo muestra; solo deja de recibir el estado.</p>
+</div>
+
+<div class="tarjeta acento">
+  <div class="cabeza"><h3>Mensajes mal formados</h3><span class="etiqueta tag decision">Confirmar</span></div>
+  <p><strong>Recomiendo:</strong> que gasten ficha, como dice la referencia («cada mensaje»).</p>
+</div>
+
+<div class="tarjeta">
+  <span class="etiqueta">Fuera de alcance, a propósito</span>
+  <p>Tamaño máximo de mensaje, límite por IP (reconectar llena la cubeta de nuevo) y registro de expulsiones en el log. Nada de eso está en la referencia.</p>
+</div>
+
+<footer>
+  Fuente: <code>referencia/limitador.py</code> · Destino: <code>src/servidor.ts</code> (Bun) · Ticket #16. Cuando lo apruebes, implemento exactamente la sección 5 con lo que decidas en la 6.
+</footer>
+
+</main>
+</body>
+</html>

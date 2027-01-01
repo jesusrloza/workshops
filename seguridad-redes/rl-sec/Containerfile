@@ -1,0 +1,11 @@
+# Imagen de los equipos de Seguridad de redes: la de Redes Linux (rl-net:1) más las herramientas de seguridad.
+# Se construye una vez (ejercicio 01, paso 1) y después todo el taller funciona offline.
+#   podman build -t localhost/rl-sec:1 rl-sec/
+FROM localhost/rl-net:1
+
+RUN apk add --no-cache \
+      nmap nmap-scripts nmap-ncat \
+      openssh wireguard-tools strongswan \
+      squid nginx suricata \
+      python3 py3-pip \
+ && pip install --no-cache-dir --break-system-packages scapy==2.6.1

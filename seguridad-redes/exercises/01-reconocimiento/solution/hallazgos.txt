@@ -1,0 +1,9 @@
+# Ejercicio 01 · Reconocimiento (solución)
+equipos_internet = 3
+tcp_router_wan = 80
+puerto_culpable = 80
+equipos_lan = 4
+tcp_srv = 53,80,443
+udp_srv = 53,5000
+version_dns = dnsmasq 2.91
+nombres_cert = www.oficina.lab,srv.oficina.lab

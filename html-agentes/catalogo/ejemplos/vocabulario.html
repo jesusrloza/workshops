@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netcode para Luciérnagas: el vocabulario</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --caja: #fffefc; --texto: #1f1d1a; --suave: #625c54; --borde: #e2ddd5;
+    --lienzo: #f2efe9; --acento: #a21caf; --bien: #15803d; --mal: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --caja: #201e1b; --texto: #ece8e2; --suave: #a9a39a; --borde: #3a3631;
+      --lienzo: #24211e; --acento: #e879f9; --bien: #4ade80; --mal: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.4rem; margin: .4rem 0 1.2rem; }
+  h2 { font-size: 1.7rem; margin: 5rem 0 1rem; }
+  h3 { font-size: 1.25rem; margin: 0 0 .5rem; }
+  p, li { max-width: 70ch; }
+  a { color: var(--acento); }
+  .etiqueta { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .07em; color: var(--suave); }
+  .entrada { font-size: 1.15rem; color: var(--suave); }
+  strong.acento, .acento { color: var(--acento); }
+  .bien { color: var(--bien); } .mal { color: var(--mal); }
+  code { font: .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  pre { margin: .6rem 0 0; padding: .9rem 1rem; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--fondo);
+        white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .caja { border: 1.5px solid var(--borde); border-radius: 14px; background: var(--caja); padding: 1.5rem; margin: 1.5rem 0; }
+  .caja.importante { border-color: var(--acento); }
+
+  ol.pasos { list-style: none; padding: 0; counter-reset: paso; }
+  ol.pasos > li { counter-increment: paso; position: relative; padding-left: 3rem; margin: 1.6rem 0; }
+  ol.pasos > li::before { content: counter(paso); position: absolute; left: 0; top: .1rem; width: 2rem; height: 2rem; border: 1.5px solid var(--acento);
+        border-radius: 10px; display: grid; place-items: center; font: 14px ui-monospace, monospace; color: var(--acento); }
+
+  figure { margin: 2rem 0; }
+  figure svg { width: 100%; height: auto; display: block; border: 1.5px solid var(--borde); border-radius: 14px; background: var(--caja); }
+  figcaption { margin-top: .6rem; font-size: .92rem; color: var(--suave); }
+  svg text { fill: var(--texto); font: 13px system-ui, sans-serif; }
+  svg text.mono { font: 12px ui-monospace, Menlo, monospace; letter-spacing: .06em; fill: var(--suave); }
+  svg text.ac { fill: var(--acento); }
+  svg .linea { stroke: var(--texto); stroke-width: 1.5; fill: none; }
+  svg .tenue { stroke: var(--borde); stroke-width: 1.5; fill: none; }
+  svg .flecha { stroke: var(--suave); stroke-width: 1.5; fill: none; }
+  svg .ac-trazo { stroke: var(--acento); stroke-width: 1.5; fill: none; }
+  svg .punto { fill: var(--texto); }
+  svg .punto-ac { fill: var(--acento); }
+
+  .peldano { margin-top: 3.5rem; }
+  .termino { border: 1.5px solid var(--borde); border-radius: 12px; background: var(--caja); padding: 1.25rem 1.4rem; margin: 1rem 0; }
+  .termino .en { font: 13px ui-monospace, Menlo, monospace; color: var(--suave); margin-left: .4rem; font-weight: 400; }
+  .termino p { margin: .4rem 0; }
+  .termino .pide { margin-top: .8rem; }
+  .estado { display: inline-block; margin-left: .3rem; }
+
+  canvas { width: 100%; aspect-ratio: 2 / 1; display: block; border: 1.5px solid var(--borde); border-radius: 12px; background: var(--lienzo); }
+  canvas:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .7rem 0 0; font-size: .92rem; color: var(--suave); }
+  .controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem 2rem; margin-top: 1.5rem; }
+  .controles label { display: grid; gap: .15rem; }
+  .controles .fila { display: flex; justify-content: space-between; gap: 1rem; }
+  input[type=range] { width: 100%; accent-color: var(--acento); }
+  .casillas { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin-top: 1.4rem; }
+  .casillas label { display: flex; align-items: center; gap: .45rem; }
+  .casillas label:has(input:disabled) { opacity: .5; }
+  input[type=checkbox] { accent-color: var(--acento); width: 1.05rem; height: 1.05rem; }
+  .botones { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0 0; }
+  button { font: inherit; font-size: .92rem; color: var(--texto); background: transparent; border: 1.5px solid var(--borde); border-radius: 10px; padding: .35rem .85rem; cursor: pointer; }
+  button:hover { border-color: var(--acento); }
+  button.principal { border-color: var(--acento); color: var(--acento); }
+  dl.lecturas { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 1.5rem 0 0; }
+  dl.lecturas div { border: 1.5px solid var(--borde); border-radius: 10px; padding: .7rem .9rem; }
+  dl.lecturas dd { margin: .2rem 0 0; font: 600 1.05rem ui-monospace, Menlo, monospace; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+
+<p class="etiqueta">Luciérnagas · netcode para quien empieza</p>
+<h1>Que se vea fluido con 200&nbsp;ms de latencia</h1>
+<p class="entrada">Lo justo para entender lo que no sabes y pedirlo con las palabras del oficio: un modelo mental en seis pasos, una escalera de términos y un prado de prueba donde puedes subir la latencia y encender las técnicas una a una.</p>
+
+<div class="caja importante">
+  <p class="etiqueta">Diagnóstico de hoy</p>
+  <p>Luciérnagas tiene ya la parte difícil bien resuelta: <strong>el servidor manda</strong> y el motor (<code>src/motor.ts</code>) es lógica pura, sin red ni reloj. Lo que falta está casi todo en el cliente:</p>
+  <ul>
+    <li><span class="mal">Dibuja solo cuando llega un mensaje</span> (<code>public/index.html:30</code>). Con 20 fotos por segundo y una pantalla a 60&nbsp;Hz, se ve a tirones incluso con latencia cero.</li>
+    <li><span class="mal">Tu luciérnaga espera al servidor.</span> Con 200&nbsp;ms de ida y vuelta, reacciona a la tecla un cuarto de segundo tarde.</li>
+    <li><span class="mal">Los mensajes no llevan número ni hora.</span> La dirección se manda sin número de secuencia (<code>index.html:61</code>) y <code>foto()</code> no dice de qué tick es (<code>motor.ts:74</code>). Sin eso no se puede interpolar ni reconciliar.</li>
+  </ul>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<h2 id="modelo">El modelo mental</h2>
+
+<ol class="pasos">
+  <li><strong>El servidor es el único que sabe la verdad.</strong> Tu pantalla es una copia que siempre llega tarde. No se puede eliminar el retraso; solo decidir dónde esconderlo.</li>
+  <li><strong>Todo cruza dos veces.</strong> Tu tecla viaja al servidor (~100&nbsp;ms), espera al siguiente tick (0–50&nbsp;ms) y la foto vuelve (~100&nbsp;ms). Eso son 200&nbsp;ms de <em>ida y vuelta</em>, más la espera.</li>
+</ol>
+
+<figure>
+  <svg viewBox="0 0 720 280" role="img" aria-labelledby="sec-t sec-d">
+    <title id="sec-t">Viaje de una tecla</title>
+    <desc id="sec-d">Pulsas en el cliente; el aviso tarda unos 100 ms en llegar al servidor, espera al tick y la foto vuelve unos 100 ms después: lo ves unos 225 ms tarde. Con predicción lo ves en el momento de pulsar.</desc>
+    <text class="mono" x="20" y="84">CLIENTE</text>
+    <text class="mono" x="20" y="204">SERVIDOR</text>
+    <line class="linea" x1="120" y1="80" x2="700" y2="80"/>
+    <line class="linea" x1="120" y1="200" x2="700" y2="200"/>
+    <g class="tenue">
+      <line x1="192" y1="194" x2="192" y2="206"/><line x1="265" y1="194" x2="265" y2="206"/>
+      <line x1="337" y1="194" x2="337" y2="206"/><line x1="410" y1="194" x2="410" y2="206"/>
+      <line x1="482" y1="194" x2="482" y2="206"/><line x1="555" y1="194" x2="555" y2="206"/>
+      <line x1="627" y1="194" x2="627" y2="206"/>
+    </g>
+    <line class="flecha" x1="120" y1="80" x2="263" y2="198"/>
+    <polyline class="flecha" points="252,197 263,198 260,187"/>
+    <line class="ac-trazo" x1="301" y1="200" x2="444" y2="82"/>
+    <polyline class="ac-trazo" points="433,83 444,82 441,93"/>
+    <circle class="punto-ac" cx="120" cy="80" r="5"/>
+    <circle class="punto" cx="301" cy="200" r="4"/>
+    <circle class="punto-ac" cx="446" cy="80" r="5"/>
+    <text class="ac" x="112" y="34">con predicción, lo ves aquí</text>
+    <text x="112" y="58">pulsas</text>
+    <text x="446" y="58" text-anchor="middle">sin predicción, lo ves ~225 ms después</text>
+    <text x="283" y="228" text-anchor="middle">llega y espera al tick (0–50 ms)</text>
+    <line class="tenue" x1="120" y1="246" x2="700" y2="246"/>
+    <text class="mono" x="120" y="268" text-anchor="middle">0</text>
+    <text class="mono" x="265" y="268" text-anchor="middle">100</text>
+    <text class="mono" x="410" y="268" text-anchor="middle">200</text>
+    <text class="mono" x="555" y="268" text-anchor="middle">300 ms</text>
+  </svg>
+  <figcaption>Viaje de una tecla con 200 ms de RTT y tick de 50 ms. Las marcas en la línea del servidor son sus ticks.</figcaption>
+</figure>
+
+<ol class="pasos" start="3" style="counter-reset: paso 2">
+  <li><strong>Las fotos llegan a saltos.</strong> El servidor manda 20 por segundo y además no llegan con regularidad (eso es el <em>jitter</em>). Tu pantalla pinta 60 o más veces por segundo. Si solo dibujas al recibir, se ve a tirones aunque la latencia sea cero.</li>
+  <li><strong>A los demás los ves un poco más en el pasado, pero suaves.</strong> En vez de pintar la última foto, guardas unas cuantas y dibujas un instante <em>entre</em> dos de ellas: interpolas. Pagas ~100&nbsp;ms más de retraso a cambio de movimiento continuo.</li>
+  <li><strong>A ti no te esperas: predices.</strong> Aplicas tu tecla al momento con el mismo motor que usa el servidor. Cuando llega la foto, compruebas si acertaste y corriges sin que se note: reconcilias.</li>
+  <li><strong>Resultado:</strong> tú respondes al instante; los demás van ~150–200&nbsp;ms atrasados pero fluidos. Nadie lo nota, porque nadie ve tu pantalla y la del otro a la vez.</li>
+</ol>
+
+<figure>
+  <svg viewBox="0 0 720 170" role="img" aria-labelledby="int-t int-d">
+    <title id="int-t">Interpolación entre fotos</title>
+    <desc id="int-d">Las fotos recibidas son puntos en una línea de tiempo. La última tiene unos 100 ms. Se dibuja un instante entre dos fotos anteriores; la distancia hasta la última foto es el búfer de interpolación.</desc>
+    <line class="tenue" x1="40" y1="80" x2="690" y2="80"/>
+    <circle class="punto" cx="100" cy="80" r="4"/><circle class="punto" cx="172" cy="80" r="4"/>
+    <circle class="punto" cx="245" cy="80" r="4"/><circle class="punto" cx="317" cy="80" r="4"/>
+    <circle class="punto" cx="390" cy="80" r="4"/><circle class="punto" cx="462" cy="80" r="4"/>
+    <circle class="punto" cx="535" cy="80" r="4"/>
+    <line class="linea" x1="680" y1="66" x2="680" y2="94"/>
+    <circle class="punto-ac" cx="426" cy="80" r="6"/>
+    <text x="535" y="52" text-anchor="middle">última foto (~100 ms vieja)</text>
+    <text x="680" y="52" text-anchor="middle">ahora</text>
+    <text class="ac" x="426" y="114" text-anchor="middle">dibujas aquí, entre dos fotos</text>
+    <text x="608" y="114" text-anchor="middle">latencia</text>
+    <polyline class="tenue" points="426,130 426,138 535,138 535,130"/>
+    <text x="480" y="158" text-anchor="middle">búfer de interpolación</text>
+  </svg>
+  <figcaption>Cada punto es una foto recibida, una cada 50 ms. Si el búfer es más corto que el jitter, a veces no hay foto «delante» y la luciérnaga se congela.</figcaption>
+</figure>
+
+<!-- ─────────────────────────────────────────────── -->
+<h2 id="prado">Pruébalo en el prado</h2>
+<p>Esto es una simulación dentro de la página: un servidor de mentira con tick fijo, una red de mentira con latencia, jitter y pérdida, y un cliente que puede usar o no cada técnica. <strong class="acento">Tú</strong> eres el círculo de color; el gris es otra jugadora que se mueve sola. El círculo discontinuo marca dónde está cada una <em>de verdad</em> en el servidor en este instante.</p>
+
+<div class="caja">
+  <canvas id="lienzo" tabindex="0" aria-label="Prado de prueba. Con el foco aquí, muévete con flechas o WASD."></canvas>
+  <div class="leyenda">
+    <span><span class="acento">●</span> tú, como te dibuja tu pantalla</span>
+    <span>● la otra jugadora</span>
+    <span>◌ dónde está ahora en el servidor</span>
+  </div>
+
+  <div class="botones" role="group" aria-label="Recetas">
+    <button data-receta="hoy">1 · Como hoy</button>
+    <button data-receta="interp">2 · + interpolación</button>
+    <button data-receta="pred">3 · + predicción</button>
+    <button data-receta="todo">4 · + reconciliación</button>
+    <button data-receta="lan">Red local (20 ms)</button>
+    <button id="pausa" class="principal">Pausa</button>
+  </div>
+
+  <div class="controles">
+    <label><span class="fila"><span class="etiqueta">Latencia (RTT)</span><output for="lat" data-u=" ms"></output></span>
+      <input id="lat" type="range" min="0" max="500" step="10" value="200"></label>
+    <label><span class="fila"><span class="etiqueta">Jitter</span><output for="jit" data-u=" ms"></output></span>
+      <input id="jit" type="range" min="0" max="150" step="5" value="20"></label>
+    <label><span class="fila"><span class="etiqueta">Pérdida de paquetes</span><output for="perd" data-u=" %"></output></span>
+      <input id="perd" type="range" min="0" max="20" step="1" value="0"></label>
+    <label><span class="fila"><span class="etiqueta">Tick del servidor</span><output for="tick" data-u=" Hz"></output></span>
+      <input id="tick" type="range" min="5" max="60" step="5" value="20"></label>
+    <label><span class="fila"><span class="etiqueta">Búfer de interpolación</span><output for="buf" data-u=" ms"></output></span>
+      <input id="buf" type="range" min="0" max="300" step="10" value="100"></label>
+  </div>
+
+  <div class="casillas">
+    <label><input id="interp" type="checkbox"> Interpolar</label>
+    <label><input id="pred" type="checkbox"> Predecir lo mío</label>
+    <label><input id="recon" type="checkbox"> Reconciliar</label>
+    <label><input id="verdad" type="checkbox" checked> Ver la verdad del servidor</label>
+    <label><input id="auto" type="checkbox" checked> Piloto automático</label>
+  </div>
+
+  <dl class="lecturas">
+    <div><dt class="etiqueta">Tu tecla se ve en</dt><dd id="l-resp"></dd></div>
+    <div><dt class="etiqueta">A los demás los ves con</dt><dd id="l-otros"></dd></div>
+    <div><dt class="etiqueta">Corrección al llegar la foto</dt><dd id="l-err"></dd></div>
+    <div><dt class="etiqueta">Congelones (últimos 5 s)</dt><dd id="l-cong"></dd></div>
+  </dl>
+</div>
+
+<p class="etiqueta">Recorrido sugerido</p>
+<ol>
+  <li><strong>Como hoy.</strong> Todo apagado. Quita el piloto, haz clic en el prado y muévete: notarás el cuarto de segundo de retraso y los saltos. Prueba «Red local»: el retraso casi desaparece, los saltos no. Por eso lo primero es desacoplar el dibujo de la red.</li>
+  <li><strong>+ interpolación.</strong> La otra jugadora se desliza. Baja el búfer a 0–30&nbsp;ms y sube el jitter a 80: aparecen congelones. Ese es el trato: más búfer, más suave y más atrasado.</li>
+  <li><strong>+ predicción.</strong> Tu círculo responde al instante… pero tiembla y da tirones hacia atrás cada vez que llega una foto: la foto es <em>vieja</em> y te devuelve adonde estabas hace 200&nbsp;ms. A eso se le llama <em>rubber banding</em>.</li>
+  <li><strong>+ reconciliación.</strong> Al llegar la foto, el cliente parte de ella y vuelve a aplicar las teclas que el servidor aún no había visto. La corrección baja a cero. Sube la pérdida: verás tirones de toda la conexión, no errores de predicción.</li>
+</ol>
+
+<!-- ─────────────────────────────────────────────── -->
+<h2 id="escalera">La escalera de términos</h2>
+<p>De abajo arriba: cada peldaño se apoya en el anterior. En cada término, qué es y una frase para pedirlo tal cual. Los nombres en inglés van al lado porque así los encontrarás en artículos y en código.</p>
+
+<section class="peldano">
+  <p class="etiqueta">Peldaño 1 · Medir</p>
+
+  <article class="termino">
+    <h3>Latencia, RTT y ping <span class="en">latency · round-trip time</span></h3>
+    <p>La latencia es lo que tarda un mensaje en llegar. El RTT es ida y vuelta; «ping» suele significar RTT. Cuando alguien dice «200&nbsp;ms de latencia» casi siempre habla de RTT: unos 100&nbsp;ms en cada sentido. Conviene decir cuál.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Muestra el RTT en una esquina del prado: el cliente manda {ping: performance.now()} cada segundo y el servidor lo devuelve tal cual.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Jitter <span class="en">jitter</span></h3>
+    <p>Cuánto varía la latencia de un mensaje a otro. Una latencia alta pero constante se esconde bien; el jitter es lo que hace que las cosas salten. Por eso los búferes se dimensionan por el jitter, no por la latencia.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Además del RTT medio, mide el jitter (desviación del RTT en la última ventana de 5 s) y muéstralo junto al RTT.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Pérdida y bloqueo en cabeza de línea <span class="en">packet loss · head-of-line blocking</span></h3>
+    <p>WebSocket va sobre TCP: ningún mensaje se pierde, pero si un paquete se pierde, TCP lo reenvía y retiene todos los que vienen detrás hasta recuperarlo. En pantalla no ves huecos, ves un tirón. Los juegos de acción rápidos usan UDP (o WebRTC en el navegador) para evitarlo; para Luciérnagas no hace falta todavía.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Nos quedamos en WebSocket. Que el cliente absorba los tirones con el búfer de interpolación y no dependa de que las fotos lleguen a ritmo fijo.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Simular condiciones de red <span class="en">network conditioning · netem</span></h3>
+    <p>Para probar en tu máquina con la latencia real hay que fabricarla. En Linux, <code>netem</code> añade retraso a la interfaz local. Ojo: afecta a <em>todo</em> lo que va por <code>localhost</code> y se aplica en ambos sentidos, así que 100&nbsp;ms dan 200&nbsp;ms de RTT.</p>
+    <pre>sudo tc qdisc add dev lo root netem delay 100ms 20ms   # 200 ms de RTT, ±20 ms de jitter
+sudo tc qdisc del dev lo root                          # quitarlo</pre>
+    <p class="etiqueta pide">Cómo se pide (alternativa sin root)</p>
+    <pre>Añade a servidor.ts un retraso artificial de red controlado por las variables LATENCIA_MS y JITTER_MS, para mensajes de entrada y de salida, sin reordenarlos. Desactivado por defecto.</pre>
+  </article>
+</section>
+
+<section class="peldano">
+  <p class="etiqueta">Peldaño 2 · Arquitectura (casi todo ya lo tienes)</p>
+
+  <article class="termino">
+    <h3>Servidor autoritativo <span class="en">authoritative server</span> <span class="etiqueta bien estado">ya lo tienes</span></h3>
+    <p>El servidor decide la posición de todos y quién recoge cada luz; los clientes solo mandan intenciones. Impide trampas y resuelve conflictos. Todo lo de abajo es maquillaje para que este diseño no se note.</p>
+  </article>
+
+  <article class="termino">
+    <h3>Tick y tasa de envío <span class="en">tick rate · snapshot rate</span> <span class="etiqueta bien estado">20&nbsp;Hz</span></h3>
+    <p>El tick es cada paso fijo de la simulación (50&nbsp;ms en <code>servidor.ts:6</code>). La tasa de envío es cada cuánto mandas el estado; puede ser igual o menor. Subir el tick reduce la espera, pero no arregla la latencia y cuesta CPU y ancho de banda.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Deja el tick en 20 Hz. No lo subas para arreglar la fluidez: eso es trabajo del cliente.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Instantánea con número de tick <span class="en">snapshot</span> <span class="etiqueta mal estado">falta</span></h3>
+    <p>La «foto» que envía el servidor. Para interpolar hay que saber <em>de qué momento</em> es cada foto; la hora de llegada no sirve, porque el jitter la desordena.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Que foto() incluya el número de tick y la hora del servidor en ms. El cliente debe ordenar y espaciar las fotos por esa marca, no por la hora de llegada.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Inputs con número de secuencia <span class="en">input sequence numbers</span> <span class="etiqueta mal estado">falta</span></h3>
+    <p>Cada orden del cliente («voy hacia arriba») lleva un número creciente. Así el servidor puede responder «he procesado hasta la 57» y el cliente sabe cuáles siguen en vuelo. Es la base de la reconciliación.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Cambia el protocolo de entrada a {seq, x, y}. El servidor guarda el último seq procesado de cada jugador y lo devuelve en la foto como ack.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Bucle de dibujo desacoplado <span class="en">render loop · requestAnimationFrame</span> <span class="etiqueta mal estado">falta</span></h3>
+    <p>La red y la pantalla van a ritmos distintos. Los mensajes solo actualizan datos; un bucle aparte pinta a la frecuencia del monitor. Es el primer paso y, por sí solo, no cambia nada visible: es lo que permite todo lo demás.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Desacopla el render de la red en public/index.html: onmessage solo guarda la foto en un búfer y un bucle con requestAnimationFrame dibuja cada frame.</pre>
+  </article>
+</section>
+
+<section class="peldano">
+  <p class="etiqueta">Peldaño 3 · Los demás</p>
+
+  <article class="termino">
+    <h3>Interpolación de entidades <span class="en">entity interpolation · interpolation delay</span></h3>
+    <p>Dibujas a los demás un poco en el pasado, entre las dos fotos que rodean ese instante. El retraso se suele fijar en dos ticks (100&nbsp;ms a 20&nbsp;Hz) más un margen para el jitter. Es la técnica que más fluidez da por menos código.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Interpola a los jugadores remotos con un retraso de interpolación de 100 ms, usando la hora del servidor de cada foto. Si se agota el búfer, mantén la última posición.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Sincronización de reloj <span class="en">clock offset · server time estimate</span></h3>
+    <p>Para saber qué hora del servidor toca dibujar, el cliente estima la diferencia entre su reloj y el del servidor. No hace falta exactitud: basta que sea estable, porque el búfer absorbe el resto.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Estima el desfase de reloj con las fotos recibidas (el mínimo retraso observado en una ventana de unos segundos) y ajústalo despacio para que no haya saltos.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Extrapolación <span class="en">extrapolation · dead reckoning</span></h3>
+    <p>Adivinar dónde estará alguien siguiendo su última velocidad. Elimina retraso, pero falla en cada giro, y las luciérnagas giran todo el rato. Úsala solo de reserva cuando el búfer se vacía, con un tope corto.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Si el búfer de interpolación se queda sin fotos, extrapola con la última dirección como máximo 100 ms; después, quieta.</pre>
+  </article>
+</section>
+
+<section class="peldano">
+  <p class="etiqueta">Peldaño 4 · Tú</p>
+
+  <article class="termino">
+    <h3>Predicción del lado del cliente <span class="en">client-side prediction</span></h3>
+    <p>El cliente mueve tu luciérnaga al instante con la misma lógica que el servidor, sin esperar. Funciona solo si cliente y servidor calculan igual; por eso es una suerte que <code>motor.ts</code> sea puro y determinista: se puede importar tal cual en el navegador.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Añade predicción del lado del cliente para el jugador local, reutilizando el movimiento de src/motor.ts en el cliente. No dupliques la lógica.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Reconciliación con el servidor <span class="en">server reconciliation · replay</span></h3>
+    <p>Cuando llega una foto, tu posición en ella es vieja. En vez de saltar ahí, partes de ella, tiras los inputs confirmados y vuelves a aplicar los que aún están en vuelo. Si la predicción era buena, el resultado coincide con lo que ya mostrabas y no se ve nada.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Reconciliación: al recibir una foto, toma la posición del servidor, descarta los inputs con seq ≤ ack y reaplica los pendientes en orden.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Suavizado de correcciones <span class="en">error smoothing · rubber banding</span></h3>
+    <p>A veces el servidor discrepa de verdad (por ejemplo, si un día hay choques entre luciérnagas). El salto brusco hacia atrás se llama <em>rubber banding</em>. Se disimula repartiendo la corrección en unos frames; si el error es enorme, mejor teletransportar.</p>
+    <p class="etiqueta pide">Cómo se pide</p>
+    <pre>Si tras reconciliar el error es menor de 40 px, corrígelo de forma gradual en unos 100 ms; si es mayor, salta directamente.</pre>
+  </article>
+</section>
+
+<section class="peldano">
+  <p class="etiqueta">Peldaño 5 · Para más adelante</p>
+
+  <article class="termino">
+    <h3>Predecir eventos y confirmarlos <span class="en">event prediction · rollback of effects</span></h3>
+    <p>Con predicción, pasas por encima de una luz y no se apaga hasta 200&nbsp;ms después, porque la recogida la decide el servidor. Puedes apagarla localmente al instante y «devolverla» si el servidor dice que la cogió otra.</p>
+    <pre>Apaga la luz en el cliente en cuanto la toque mi luciérnaga predicha; si en 300 ms el servidor no me la ha dado, vuelve a mostrarla.</pre>
+  </article>
+
+  <article class="termino">
+    <h3>Compensación de lag <span class="en">lag compensation · rewind</span></h3>
+    <p>El servidor «rebobina» el mundo al momento que veía el jugador para juzgar lo que hizo. Es esencial en juegos de disparos; en Luciérnagas, hoy solo importaría en empates por una luz. No lo pidas aún.</p>
+  </article>
+
+  <article class="termino">
+    <h3>Otras familias: lockstep y rollback <span class="en">deterministic lockstep · rollback netcode</span></h3>
+    <p>En lockstep todos ejecutan la misma simulación con los mismos inputs (estrategia en tiempo real); en rollback cada uno predice al rival y rebobina al recibir sus inputs reales (juegos de lucha). Son otro diseño, no una mejora del tuyo. Conviene reconocer los nombres para saber que no son lo que buscas.</p>
+  </article>
+</section>
+
+<!-- ─────────────────────────────────────────────── -->
+<h2 id="pedido">El pedido completo</h2>
+<p>Con todo lo anterior, esto es lo que pediría alguien del oficio. Cada línea es un paso que se puede revisar por separado.</p>
+<pre>Objetivo: que Luciérnagas se vea fluido con 200 ms de RTT y ±30 ms de jitter.
+
+1. Herramienta: retraso de red artificial en servidor.ts (LATENCIA_MS, JITTER_MS), apagado por defecto, y RTT visible en el cliente.
+2. Protocolo: inputs {seq, x, y}; foto() con tick, hora del servidor y ack (último seq procesado) por jugador.
+3. Cliente: render desacoplado con requestAnimationFrame; onmessage solo llena un búfer.
+4. Remotos: interpolación de entidades con 100 ms de retraso sobre la hora del servidor; si falta foto, mantener la última posición.
+5. Local: predicción del lado del cliente reutilizando src/motor.ts, con reconciliación (descartar seq ≤ ack, reaplicar los pendientes) y suavizado de errores pequeños.
+6. Fuera de alcance: UDP/WebRTC, compensación de lag, subir el tick.
+
+Pruebas: la reconciliación con inputs conocidos debe dar la misma posición que avanzar() en el servidor.</pre>
+
+</main>
+
+<script>
+// Simulación en la página: un servidor, una red y un cliente de mentira, todos con el mismo reloj simulado.
+const W = 800, H = 400, R = 12, V = 160;
+const $ = (s) => document.querySelector(s);
+const lienzo = $("#lienzo"), ctx = lienzo.getContext("2d");
+const P = {};
+const CONTROLES = ["lat", "jit", "perd", "tick", "buf", "interp", "pred", "recon", "verdad", "auto"];
+
+function leer() {
+  for (const k of CONTROLES) {
+    const el = $("#" + k);
+    P[k] = el.type === "checkbox" ? el.checked : Number(el.value);
+    const out = document.querySelector(`output[for=${k}]`);
+    if (out) out.value = el.value + out.dataset.u;
+  }
+  $("#buf").disabled = !P.interp;
+  $("#recon").disabled = !P.pred;
+}
+for (const k of CONTROLES) $("#" + k).addEventListener("input", leer);
+
+const RECETAS = {
+  hoy:    { interp: false, pred: false, recon: false, lat: 200, jit: 20 },
+  interp: { interp: true,  pred: false, recon: false, lat: 200, jit: 20, buf: 100 },
+  pred:   { interp: true,  pred: true,  recon: false, lat: 200, jit: 20, buf: 100 },
+  todo:   { interp: true,  pred: true,  recon: true,  lat: 200, jit: 20, buf: 100 },
+  lan:    { interp: false, pred: false, recon: false, lat: 20,  jit: 2 },
+};
+document.querySelectorAll("[data-receta]").forEach((b) => b.addEventListener("click", () => {
+  for (const [k, v] of Object.entries(RECETAS[b.dataset.receta])) {
+    const el = $("#" + k);
+    el.type === "checkbox" ? (el.checked = v) : (el.value = v);
+  }
+  leer();
+}));
+
+// Movimiento compartido por servidor y cliente, como haría src/motor.ts.
+const dentro = (v, max) => Math.min(Math.max(v, R), max - R);
+function mover(o, i) {
+  o.x = dentro(o.x + i.dx * V * i.dt, W);
+  o.y = dentro(o.y + i.dy * V * i.dt, H);
+}
+
+// Red ordenada como TCP: un paquete perdido se reenvía y retiene a los que vienen detrás.
+const canal = () => ({ cola: [], ultimo: 0 });
+function enviar(c, msg, ahora) {
+  let d = P.lat / 2 + Math.random() * P.jit;
+  if (Math.random() < P.perd / 100) d += Math.max(200, P.lat);
+  c.ultimo = Math.max(ahora + d, c.ultimo);
+  c.cola.push({ t: c.ultimo, msg });
+}
+function recibir(c, ahora) {
+  const listos = [];
+  while (c.cola.length && c.cola[0].t <= ahora) listos.push(c.cola.shift().msg);
+  return listos;
+}
+
+const bot = (t) => ({ x: 400 + 280 * Math.cos(t * 0.0011), y: 200 + 130 * Math.sin(t * 0.0022) });
+
+let reloj, subida, bajada, srv, cli;
+function reiniciar() {
+  reloj = 0; subida = canal(); bajada = canal();
+  srv = { yo: { x: 200, y: 140 }, ack: 0, prox: 0 };
+  cli = { fotos: [], pend: [], pred: { x: 200, y: 140 }, seq: 0, desfases: [], err: null, congelones: [], vacio: false };
+}
+
+function tickServidor(t) {
+  for (const i of recibir(subida, t)) { mover(srv.yo, i); srv.ack = i.seq; }
+  const b = bot(t);
+  enviar(bajada, { t, x: srv.yo.x, y: srv.yo.y, ack: srv.ack, bx: b.x, by: b.y }, t);
+}
+
+function alRecibir(f) {
+  cli.fotos.push(f);
+  while (cli.fotos.length > 2 && cli.fotos[0].t < f.t - 2000) cli.fotos.shift();
+  cli.desfases.push(f.t - reloj);
+  if (cli.desfases.length > 60) cli.desfases.shift();
+  cli.pend = cli.pend.filter((i) => i.seq > f.ack);
+  const antes = { ...cli.pred };
+  cli.pred = { x: f.x, y: f.y };
+  if (P.recon) for (const i of cli.pend) mover(cli.pred, i);
+  cli.err = Math.hypot(cli.pred.x - antes.x, cli.pred.y - antes.y);
+}
+
+// Posición dibujada de una entidad remota: interpolada en la hora del servidor menos el búfer.
+function remota(kx, ky) {
+  const f = cli.fotos;
+  if (!f.length) return null;
+  const ultima = f[f.length - 1];
+  if (!P.interp) return { x: ultima[kx], y: ultima[ky] };
+  const rt = reloj + Math.max(...cli.desfases) - P.buf;
+  if (rt >= ultima.t) { cli.vacio = true; return { x: ultima[kx], y: ultima[ky] }; }
+  for (let i = f.length - 1; i > 0; i--) {
+    if (f[i - 1].t <= rt) {
+      const a = f[i - 1], b = f[i], k = (rt - a.t) / (b.t - a.t);
+      return { x: a[kx] + (b[kx] - a[kx]) * k, y: a[ky] + (b[ky] - a[ky]) * k };
+    }
+  }
+  return { x: f[0][kx], y: f[0][ky] };
+}
+
+const teclas = new Set();
+const RUTA = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [0, 0]];
+function direccion() {
+  let x, y;
+  if (P.auto) [x, y] = RUTA[Math.floor(reloj / 700) % RUTA.length];
+  else {
+    x = (teclas.has("arrowright") || teclas.has("d")) - (teclas.has("arrowleft") || teclas.has("a"));
+    y = (teclas.has("arrowdown") || teclas.has("s")) - (teclas.has("arrowup") || teclas.has("w"));
+  }
+  const n = Math.hypot(x, y) || 1;
+  return { dx: x / n, dy: y / n };
+}
+lienzo.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (!["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) return;
+  e.preventDefault();
+  if (P.auto) { $("#auto").checked = false; leer(); }
+  teclas.add(k);
+});
+lienzo.addEventListener("keyup", (e) => teclas.delete(e.key.toLowerCase()));
+lienzo.addEventListener("blur", () => teclas.clear());
+
+// Colores del tema leídos del CSS, para que el lienzo siga al modo oscuro.
+let C;
+const leerColores = () => {
+  const s = getComputedStyle(document.documentElement);
+  C = Object.fromEntries(["lienzo", "texto", "suave", "acento", "borde"].map((k) => [k, s.getPropertyValue("--" + k).trim()]));
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { leerColores(); dibujar(); });
+
+function circulo(p, relleno, etiqueta) {
+  ctx.fillStyle = relleno;
+  ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.texto;
+  ctx.fillText(etiqueta, p.x, p.y < 40 ? p.y + R + 16 : p.y - R - 8);
+}
+function fantasma(p) {
+  ctx.strokeStyle = C.suave; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.arc(p.x, p.y, R + 3, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function dibujar() {
+  const dpr = devicePixelRatio || 1;
+  if (lienzo.width !== W * dpr) { lienzo.width = W * dpr; lienzo.height = H * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.lienzo; ctx.fillRect(0, 0, W, H);
+  ctx.font = "13px system-ui, sans-serif"; ctx.textAlign = "center";
+  if (!cli.fotos.length) {
+    ctx.fillStyle = C.suave;
+    ctx.fillText(corriendo ? "Esperando la primera foto del servidor…" : "En pausa (movimiento reducido): pulsa «Reproducir».", W / 2, H / 2);
+    return;
+  }
+  if (P.verdad) { fantasma(srv.yo); fantasma(bot(reloj)); }
+  cli.vacio = false;
+  circulo(remota("bx", "by"), C.suave, "otra");
+  circulo(P.pred ? cli.pred : remota("x", "y"), C.acento, "tú");
+}
+
+function lecturas() {
+  const tick = 1000 / P.tick;
+  const resp = P.pred ? 0 : Math.round(P.lat + tick / 2 + P.jit / 2 + (P.interp ? P.buf : 0));
+  const otros = Math.round(P.lat / 2 + (P.interp ? P.buf : P.jit / 2));
+  const fijar = (id, texto, bien) => { const el = $(id); el.textContent = texto; el.className = bien == null ? "" : bien ? "bien" : "mal"; };
+  fijar("#l-resp", P.pred ? "al instante" : `≈ ${resp} ms`, resp < 100);
+  fijar("#l-otros", `≈ ${otros} ms de retraso`, null);
+  fijar("#l-err", P.pred && cli.err != null ? `${cli.err.toFixed(1)} px` : "—", P.pred && cli.err != null ? cli.err < 1 : null);
+  const n = cli.congelones.filter((t) => t > reloj - 5000).length;
+  fijar("#l-cong", P.interp ? String(n) : "—", P.interp ? n === 0 : null);
+}
+
+let corriendo = false, previo = 0, sinLeer = 0, vacioAntes = false;
+function frame(ahora) {
+  if (!corriendo) return;
+  const dt = Math.min(ahora - previo, 50);
+  previo = ahora; reloj += dt;
+
+  while (srv.prox <= reloj) { tickServidor(srv.prox); srv.prox += 1000 / P.tick; }
+  for (const f of recibir(bajada, reloj)) alRecibir(f);
+
+  const i = { seq: ++cli.seq, ...direccion(), dt: dt / 1000 };
+  enviar(subida, i, reloj);
+  cli.pend.push(i);
+  mover(cli.pred, i);
+
+  dibujar();
+  if (cli.vacio && !vacioAntes) cli.congelones.push(reloj);
+  vacioAntes = cli.vacio;
+  if ((sinLeer += dt) > 200) { sinLeer = 0; lecturas(); }
+  requestAnimationFrame(frame);
+}
+
+function alternar(siguiente) {
+  corriendo = siguiente;
+  $("#pausa").textContent = corriendo ? "Pausa" : "Reproducir";
+  if (corriendo) requestAnimationFrame((t) => { previo = t; frame(t); });
+}
+$("#pausa").addEventListener("click", () => alternar(!corriendo));
+
+leerColores(); leer(); reiniciar(); lecturas();
+// Con movimiento reducido el prado empieza en pausa: se anima solo si lo pides.
+alternar(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+dibujar();
+</script>
+</body>
+</html>

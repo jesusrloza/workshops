@@ -1,0 +1,125 @@
+{
+  "id": "LeerOficio00008",
+  "name": "Leer oficio",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0028-4000-8000-000000000001",
+      "name": "POST /oficio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "oficio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "b5c1d3e0-0028-4000-8000-000000000001"
+    },
+    {
+      "id": "c1a5e0b2-0028-4000-8000-000000000002",
+      "name": "Texto del PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "archivo",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0028-4000-8000-000000000003",
+      "name": "Buscar folio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "folio",
+              "name": "folio",
+              "type": "string",
+              "value": "={{ $json.text.match(/OP-\\d{4}-\\d{4}/)?.[0] ?? null }}"
+            },
+            {
+              "id": "paginas",
+              "name": "paginas",
+              "type": "number",
+              "value": "={{ $json.numpages }}"
+            },
+            {
+              "id": "inicio",
+              "name": "inicio",
+              "type": "string",
+              "value": "={{ $json.text.replace(/\\s+/g, ' ').slice(0, 80) }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0028-4000-8000-000000000004",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "POST /oficio": {
+      "main": [
+        [
+          {
+            "node": "Texto del PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto del PDF": {
+      "main": [
+        [
+          {
+            "node": "Buscar folio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar folio": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

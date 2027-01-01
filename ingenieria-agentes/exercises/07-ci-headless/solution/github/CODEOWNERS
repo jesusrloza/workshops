@@ -1,0 +1,7 @@
+# Lo que decide qué entra: ningún cambio aquí se une sin tu aprobación.
+# Cambia @tu-usuario por tu usuario de GitHub.
+/tests/          @tu-usuario
+/scripts/ci.sh   @tu-usuario
+/.github/        @tu-usuario
+/.claude/        @tu-usuario
+/REVIEW.md       @tu-usuario

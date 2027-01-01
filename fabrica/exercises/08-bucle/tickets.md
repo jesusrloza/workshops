@@ -1,0 +1,2 @@
+- #14 La multa puede cambiar entre la pregunta y la confirmación al devolver — bug, multas. Decidido: no se registra; se vuelve a preguntar con la multa nueva
+- #15 Al prestar con el teclado, el foco vuelve al principio de la portada — bug, cliente. Decidido: pasa al siguiente botón «Prestar»; si no hay, al buscador

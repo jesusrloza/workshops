@@ -1,0 +1,9 @@
+[Unit]
+Description=lab · reto final
+
+[Kube]
+# Cambia la ruta por la de tu carpeta podman/ (ruta absoluta; %h = tu home)
+Yaml=%h/ruta/a/podman/exercises/12-reto-final/lab-final.yaml
+
+[Install]
+WantedBy=default.target

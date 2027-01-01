@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · maqueta del selector de salas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf9f7; --card: #ffffff; --ink: #1c1917; --muted: #6b645c; --line: #e3ddd5;
+    --accent: #a21caf; --accent-fill: #a21caf; --on-accent: #ffffff;
+    --ok: #15803d; --bad: #b91c1c;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1816; --card: #221f1c; --ink: #eeeae4; --muted: #a59d94; --line: #3b3632;
+      --accent: #e48bf0; /* el mismo magenta, aclarado para que se lea sobre fondo oscuro */
+      --ok: #4ade80; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 56px 24px 96px; display: grid; gap: 56px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; margin: 0; }
+  h1 { font-size: 34px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
+  p { margin: 0; max-width: 70ch; }
+  .etq { font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  .apagado { color: var(--muted); }
+  section { display: grid; gap: 20px; }
+  .bien { color: var(--ok); } .mal { color: var(--bad); }
+
+  /* controles comunes */
+  .barra { display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: end; }
+  label.campo { display: grid; gap: 6px; }
+  input[type=text] { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 16rem; max-width: 100%; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .segmentos { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; background: var(--card); flex-wrap: wrap; }
+  .segmentos label { padding: 6px 14px; border-radius: 9px; cursor: pointer; }
+  .segmentos input { position: absolute; opacity: 0; pointer-events: none; }
+  .segmentos label:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); }
+  .segmentos label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  button { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 16px; cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button.principal { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+  button:disabled { cursor: not-allowed; color: var(--muted); border-style: dashed; }
+
+  .marco { border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); padding: 28px; display: grid; gap: 24px; }
+  .cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 24px; flex-wrap: wrap; }
+  #aviso { font-family: var(--mono); font-size: 14px; color: var(--muted); min-height: 1.6em; overflow-wrap: anywhere; }
+
+  /* las tres variantes: solo se ve la elegida */
+  .variante { display: none; }
+  body:has(#v-lista:checked) #lista,
+  body:has(#v-tarjetas:checked) #tarjetas,
+  body:has(#v-rapida:checked) #rapida { display: grid; gap: 24px; }
+
+  /* A · lista */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 0 12px 10px 0; border-bottom: 1.5px solid var(--line); }
+  td { padding: 16px 12px 16px 0; border-bottom: 1.5px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  td:last-child, th:last-child { text-align: right; padding-right: 0; }
+  @media (max-width: 620px) { .ocultable { display: none; } }
+
+  /* B · tarjetas */
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .tarjeta { border: 1.5px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px; align-content: start; }
+  .tarjeta.recomendada { border-color: var(--accent); }
+  .asientos { display: flex; gap: 6px; }
+  .asientos i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--muted); }
+  .asientos i.ocupado { background: var(--ink); border-color: var(--ink); }
+  .pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+  /* C · entrada rápida */
+  .destacada { border: 1.5px solid var(--accent); border-radius: 14px; padding: 32px; display: grid; gap: 16px; justify-items: start; }
+  .destacada button.principal { font-size: 18px; padding: 12px 28px; }
+  details { border-top: 1.5px solid var(--line); padding-top: 16px; }
+  summary { cursor: pointer; }
+  details ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 0; }
+  details li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1.5px solid var(--line); flex-wrap: wrap; }
+  details li:last-child { border-bottom: 0; }
+
+  .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 8px; vertical-align: 1px; }
+
+  /* repo */
+  pre { margin: 0; font: 14px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 20px; max-width: 78ch; }
+  ul.lista { margin: 0; padding-left: 20px; max-width: 70ch; display: grid; gap: 8px; }
+  code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+  svg { width: 100%; height: auto; display: block; }
+  svg .caja { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+  svg .caja.nueva { stroke: var(--accent); }
+  svg .t { fill: var(--ink); font: 600 16px ui-serif, Georgia, serif; }
+  svg .m { fill: var(--muted); font: 12px var(--mono); }
+  svg .s { fill: var(--muted); font: 13px system-ui, sans-serif; }
+  svg .flecha { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  svg .punta { fill: var(--muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .variante { animation: entra .18s ease-out; }
+    @keyframes entra { from { opacity: 0; transform: translateY(4px); } }
+    button { transition: border-color .15s; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header style="display:grid; gap:12px">
+    <span class="etq">Maqueta · datos falsos · no se conecta a nada</span>
+    <h1>Luciérnagas: elegir sala</h1>
+    <p class="apagado">Tres maneras de distribuir el mismo selector. Cambia de variante,
+      escribe un nombre y pulsa los botones: abajo verás a qué URL te llevaría cada uno.</p>
+  </header>
+
+  <section>
+    <div class="barra">
+      <label class="campo"><span class="etq">Tu nombre</span>
+        <input type="text" id="nombre" value="lu" maxlength="16" autocomplete="nickname"></label>
+      <fieldset>
+        <legend class="etq">Variante</legend>
+        <div class="segmentos">
+          <label><input type="radio" name="v" id="v-lista" checked> A · Lista</label>
+          <label><input type="radio" name="v" id="v-tarjetas"> B · Tarjetas</label>
+          <label><input type="radio" name="v" id="v-rapida"> C · Entrada rápida</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="marco">
+      <!-- A -->
+      <div class="variante" id="lista">
+        <div class="cabecera">
+          <h2>Salas abiertas</h2>
+          <button data-crear>Crear sala</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th class="etq">Sala</th><th class="etq">Jugadores</th>
+            <th class="etq ocultable">Estado</th><th class="etq">Acción</th>
+          </tr></thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+
+      <!-- B -->
+      <div class="variante" id="tarjetas">
+        <div class="cabecera">
+          <h2>Salas abiertas</h2>
+          <button data-crear>Crear sala</button>
+        </div>
+        <div class="rejilla" id="rejilla"></div>
+      </div>
+
+      <!-- C -->
+      <div class="variante" id="rapida">
+        <div class="destacada" id="destacada"></div>
+        <details>
+          <summary>Ver todas las salas <span class="etq" id="total"></span></summary>
+          <ul id="compacta"></ul>
+        </details>
+      </div>
+
+      <p id="aviso" aria-live="polite">Pulsa un botón para ver adónde iría.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="etq">Para comparar</span>
+    <h2>Qué pone a prueba cada variante</h2>
+    <ul class="lista">
+      <li><strong>A · Lista.</strong> Densa y fácil de escanear con muchas salas; la que más se
+        parece a un panel. Se queda corta en emoción.</li>
+      <li><strong>B · Tarjetas.</strong> Los puntos muestran los huecos de un vistazo. Con más
+        de ocho o diez salas pide scroll.</li>
+      <li><strong>C · Entrada rápida.</strong> Un botón resuelve el caso de clase («entrad
+        todos a la misma»); el resto queda plegado. Elige el servidor, no el jugador.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="etq">Dónde viviría</span>
+    <h2>En el repo</h2>
+    <p>Una página aparte, <code>public/salas.html</code>, que el servidor ya sabe servir
+      porque entrega todo lo que hay en <code>public/</code>. El juego sigue en
+      <code>public/index.html</code>; solo tendría que pasar la sala al abrir el WebSocket.</p>
+
+    <svg viewBox="0 0 920 230" role="img" aria-labelledby="dtit">
+      <title id="dtit">El selector pide la lista de salas al servidor y abre el juego con la sala elegida; el servidor guarda una partida del motor por sala.</title>
+      <defs>
+        <marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path class="punta" d="M0 0 L10 5 L0 10 z"/>
+        </marker>
+      </defs>
+      <!-- caja 1 -->
+      <rect class="caja nueva" x="24" y="40" width="230" height="150" rx="12"/>
+      <text class="t" x="44" y="80">Selector</text>
+      <text class="m" x="44" y="108">public/salas.html</text>
+      <text class="s" x="44" y="140">nuevo: esta maqueta</text>
+      <text class="s" x="44" y="162">ya conectada</text>
+      <!-- caja 2 -->
+      <rect class="caja" x="384" y="40" width="230" height="150" rx="12"/>
+      <text class="t" x="404" y="80">Servidor</text>
+      <text class="m" x="404" y="108">src/servidor.ts</text>
+      <text class="s" x="404" y="140">Map de sala a Partida,</text>
+      <text class="s" x="404" y="162">un tick recorre todas</text>
+      <!-- caja 3 -->
+      <rect class="caja" x="666" y="40" width="230" height="150" rx="12"/>
+      <text class="t" x="686" y="80">Motor</text>
+      <text class="m" x="686" y="108">src/motor.ts</text>
+      <text class="s" x="686" y="140">sin cambios: una</text>
+      <text class="s" x="686" y="162">crearPartida() por sala</text>
+      <!-- flechas 1 → 2 -->
+      <text class="m" x="319" y="88" text-anchor="middle">GET /salas</text>
+      <line class="flecha" x1="262" y1="100" x2="376" y2="100" marker-end="url(#pt)"/>
+      <text class="m" x="319" y="138" text-anchor="middle">/ws?sala=…</text>
+      <line class="flecha" x1="262" y1="150" x2="376" y2="150" marker-end="url(#pt)"/>
+      <!-- flecha 2 → 3 -->
+      <line class="flecha" x1="622" y1="115" x2="658" y2="115" marker-end="url(#pt)"/>
+    </svg>
+
+    <ul class="lista">
+      <li><code>config/flags.json</code>: la página solo se enlaza con <code>salas.activo</code>.
+        <code>espectadores</code> ya depende de <code>salas</code>; el botón «Mirar» es ese caso (#19).</li>
+      <li><code>public/index.html</code>: leer <code>sala</code> de la URL igual que hoy lee
+        <code>nombre</code>, y añadirlo a la URL del WebSocket. Una línea.</li>
+      <li><code>src/servidor.ts</code>: <code>GET /salas</code> y una partida por sala. Ojo con
+        #26: hoy un <code>avanzar()</code> que lanza tumba el proceso; con salas tumbaría
+        todas a la vez. Conviene un <code>try</code> por sala en el tick.</li>
+    </ul>
+
+    <span class="etq">Forma de los datos que usa la maqueta</span>
+<pre>GET /salas → [{ "id": "prado-norte", "nombre": "Prado norte", "jugadores": 5, "capacidad": 8, "estado": "en-juego", "quedan_s": 130, "espectadores": 0 }, …]
+estado ∈ "esperando" | "en-juego" | "sin-respuesta"   (llena = jugadores ≥ capacidad, la calcula el cliente)
+Entrar:  /?sala=prado-norte&amp;nombre=lu
+Mirar:   /?sala=aula-3b&amp;nombre=lu&amp;espectador=1</pre>
+  </section>
+</main>
+
+<script>
+  // Datos falsos: capacidad 8 porque la semana 50 el máximo fue 9 jugadores en una sola partida.
+  const SALAS = [
+    { id: "prado-norte", nombre: "Prado norte", jugadores: 5, capacidad: 8, estado: "en-juego", quedan_s: 130, espectadores: 0 },
+    { id: "la-charca", nombre: "La charca", jugadores: 2, capacidad: 8, estado: "esperando", espectadores: 0 },
+    { id: "aula-3b", nombre: "Aula 3B", jugadores: 8, capacidad: 8, estado: "en-juego", quedan_s: 45, espectadores: 3 },
+    { id: "bosque", nombre: "Bosque", jugadores: 0, capacidad: 8, estado: "esperando", espectadores: 0 },
+    { id: "sala-de-marta", nombre: "Sala de Marta", jugadores: 6, capacidad: 8, estado: "sin-respuesta", espectadores: 0 },
+  ];
+
+  const llena = (s) => s.jugadores >= s.capacidad;
+  const caida = (s) => s.estado === "sin-respuesta";
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  // La recomendada: la que tiene más gente sin estar llena ni caída (juntar a la clase).
+  const recomendada = SALAS.filter((s) => !llena(s) && !caida(s)).toSorted((a, b) => b.jugadores - a.jugadores)[0];
+
+  function estado(s) {
+    if (caida(s)) return `<span class="mal"><span class="punto"></span>Sin respuesta</span>`;
+    if (llena(s)) return `<span class="apagado"><span class="punto"></span>Llena${s.espectadores ? ` · ${s.espectadores} mirando` : ""}</span>`;
+    const txt = s.estado === "en-juego" ? `En juego · quedan ${mmss(s.quedan_s)}` : s.jugadores ? "Esperando" : "Vacía";
+    return `<span class="bien"><span class="punto"></span>${txt}</span>`;
+  }
+
+  function boton(s) {
+    if (caida(s)) return `<button disabled aria-label="No se puede entrar en ${s.nombre}: sin respuesta">Entrar</button>`;
+    if (llena(s)) return `<button data-sala="${s.id}" data-mirar aria-label="Mirar ${s.nombre}">Mirar</button>`;
+    return `<button data-sala="${s.id}" class="${s === recomendada ? "principal" : ""}" aria-label="Entrar en ${s.nombre}">Entrar</button>`;
+  }
+
+  const huecos = (s) => `${s.jugadores} / ${s.capacidad}`;
+
+  document.getElementById("filas").innerHTML = SALAS.map((s) => `
+    <tr>
+      <td><strong>${s.nombre}</strong>${s === recomendada ? ` <span class="etq" style="color:var(--accent)">Recomendada</span>` : ""}</td>
+      <td style="font-family:var(--mono)">${huecos(s)}</td>
+      <td class="ocultable">${estado(s)}</td>
+      <td>${boton(s)}</td>
+    </tr>`).join("");
+
+  document.getElementById("rejilla").innerHTML = SALAS.map((s) => `
+    <article class="tarjeta${s === recomendada ? " recomendada" : ""}">
+      <div class="pie"><h3>${s.nombre}</h3><span class="etq">${huecos(s)}</span></div>
+      <div class="asientos" role="img" aria-label="${s.jugadores} de ${s.capacidad} sitios ocupados">
+        ${Array.from({ length: s.capacidad }, (_, i) => `<i class="${i < s.jugadores ? "ocupado" : ""}"></i>`).join("")}
+      </div>
+      <div class="pie"><span>${estado(s)}</span>${boton(s)}</div>
+    </article>`).join("");
+
+  document.getElementById("destacada").innerHTML = `
+    <span class="etq">Sala sugerida</span>
+    <h2>${recomendada.nombre}</h2>
+    <p class="apagado">${recomendada.jugadores} de ${recomendada.capacidad} jugadores · ${estado(recomendada)}</p>
+    <div class="barra" style="gap:16px; align-items:center">
+      <button class="principal" data-sala="${recomendada.id}">Entrar ya</button>
+      <button data-crear>Crear sala nueva</button>
+    </div>`;
+  document.getElementById("total").textContent = `(${SALAS.length})`;
+  document.getElementById("compacta").innerHTML = SALAS.map((s) => `
+    <li><span><strong>${s.nombre}</strong> <span class="etq">${huecos(s)}</span></span>
+      <span style="display:flex; gap:16px; align-items:center; flex-wrap:wrap">${estado(s)} ${boton(s).replace(' class="principal"', "")}</span></li>`).join("");
+
+  const aviso = document.getElementById("aviso");
+  const nombre = () => encodeURIComponent(document.getElementById("nombre").value.trim() || "luciérnaga");
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    if (b.hasAttribute("data-crear")) aviso.textContent = `POST /salas → luego /?sala=<id nuevo>&nombre=${nombre()}`;
+    else if (b.dataset.sala) aviso.textContent = `/?sala=${b.dataset.sala}&nombre=${nombre()}${b.hasAttribute("data-mirar") ? "&espectador=1" : ""}`;
+  });
+</script>
+</body>
+</html>

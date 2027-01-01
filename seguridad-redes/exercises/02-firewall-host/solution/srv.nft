@@ -1,0 +1,18 @@
+#!/usr/sbin/nft -f
+# Firewall de host de srv (ejercicio 02): entra solo lo que srv ofrece; lo demás se apunta y se descarta.
+# Cargar:  nft -f /etc/srv.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+table inet filtro
+delete table inet filtro
+table inet filtro {
+	chain entrada {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept   # respuestas a lo que srv inició y lo que sigue a lo ya aceptado
+		ct state invalid drop
+		iifname "lo" accept
+		icmp type echo-request accept
+		meta l4proto ipv6-icmp accept          # IPv6 no funciona sin Neighbor Discovery
+		tcp dport { 53, 80, 443 } accept       # DNS, web y HTTPS
+		udp dport 53 accept
+		log prefix "srv-descarta " group 1     # lo que llega hasta aquí se apunta; después, la política lo descarta
+	}
+}

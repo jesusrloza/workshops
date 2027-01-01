@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan: cuenta del socio · Bodega</title>
+<style>
+  /* Mismas variables que docs/maquetas/cuenta-socio.html. */
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --texto: #1c1917; --linea: #d6d3d1; --tenue: #78716c;
+    --mesa: #ffffff; --control: #78716c;
+    --rojo: #9f1239; --rojo-suave: #fdecef; --verde: #166534; --verde-suave: #e8f5ec;
+    --sans: system-ui, sans-serif; --serif: ui-serif, Georgia, serif; --mono: ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1c1917; --texto: #f5f4f1; --linea: #44403c; --tenue: #a8a29e;
+      --mesa: #100e0d; --control: #a8a29e;
+      --rojo: #fda4af; --rojo-suave: #3b1620; --verde: #86efac; --verde-suave: #12301e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 var(--sans); margin: 0; background: var(--mesa); color: var(--texto); overflow-wrap: break-word; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.2; margin: 0; text-wrap: balance; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 26px; margin-top: 56px; padding-top: 20px; border-top: 4px solid var(--texto); }
+  h3 { font-size: 20px; margin: 32px 0 8px; }
+  h4 { font: 600 16px/1.4 var(--sans); margin: 18px 0 4px; }
+  p { margin: 8px 0; max-width: 72ch; }
+  ul, ol { margin: 8px 0; padding-left: 22px; max-width: 72ch; }
+  li + li { margin-top: 4px; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+  .tenue { color: var(--tenue); }
+  code { font: .875em/1.5 var(--mono); overflow-wrap: anywhere; }
+  pre { margin: 10px 0; padding: 14px 16px; overflow-x: auto; background: var(--fondo); border: 1px solid var(--linea); border-radius: 6px; }
+  pre code { font-size: 13px; white-space: pre; overflow-wrap: normal; }
+  nav ul { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; padding: 0; }
+  nav li { margin: 0; }
+  nav a { display: inline-block; padding: 10px 0; }
+  .aviso { padding: 14px 16px; border-radius: 6px; margin: 16px 0; background: var(--rojo-suave); }
+  .aviso strong:first-child { color: var(--rojo); }
+  .tabla { overflow-x: auto; margin: 10px 0; }
+  table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 14px 8px 0; border-top: 1px solid var(--linea); }
+  thead th { border: 0; color: var(--tenue); font-weight: 400; font-size: 14px; }
+  tbody th { font-weight: 600; }
+  .hito { margin-top: 24px; padding: 20px; background: var(--fondo); border: 1px solid var(--control); border-radius: 8px; }
+  .hito h3 { margin-top: 0; }
+  .hito pre { background: var(--mesa); }
+  .capas { font-size: 14px; color: var(--tenue); margin: 0 0 8px; }
+  .riesgo { padding: 14px 0; border-top: 1px solid var(--linea); }
+  .riesgo h3 { font-size: 18px; margin: 0; }
+  @media (max-width: 480px) { .hito { padding: 16px 12px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Plan: cuenta del socio</h1>
+  <p>Diseño y plan para los tickets #4 (historial) y #6 (pagar y desbloquear), según <a href="../maquetas/decisiones.md">las decisiones</a> tomadas en <a href="../maquetas/cuenta-socio.html">la maqueta</a>. Todavía no hay código de la app.</p>
+  <p>Son cinco hitos. Los dos primeros solo leen y pueden empezar ya. El tercero es el primero que cobra.</p>
+  <div class="aviso">
+    <strong>No se cobra hasta cerrar el #11.</strong> Lo decidiste así: las multas negativas viejas se corrigen antes. Recomiendo cerrar también el #12 (la hora) antes del hito 3, porque la fecha de cada pago queda guardada y saldría mal por la tarde.
+  </div>
+  <nav aria-label="Secciones"><ul>
+    <li><a href="#diseno">Diseño</a></li><li><a href="#plan">Plan</a></li><li><a href="#riesgos">Riesgos</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#resumen">Resumen</a></li>
+  </ul></nav>
+</header>
+
+<section id="diseno">
+<h2>1. Diseño del programa</h2>
+
+<h3>Las cuatro ideas que lo sostienen</h3>
+<ul>
+  <li><strong>Un pago es una fila nueva, y no cambia ninguna tabla existente.</strong> Dos tablas nuevas bastan, así que <code>bodega.db</code> no necesita migración.</li>
+  <li><strong>Cada intento de cobro lleva una clave.</strong> Reintentar con la misma clave devuelve el pago ya hecho. Otra persona que cobre lo mismo lleva otra clave y recibe un error. Sin clave, el servidor no podría distinguir los dos casos, y en el segundo hay dinero que devolver.</li>
+  <li><strong>El servidor calcula el monto y decide el desbloqueo</strong>, todo en una transacción.</li>
+  <li><strong><code>src/multas.ts</code> no se toca.</strong> La tarifa, el tope y el umbral ya están ahí (<code>src/multas.ts:3</code>, <code>src/multas.ts:4</code> y <code>src/multas.ts:5</code>) y se reutilizan.</li>
+</ul>
+
+<h3>Tipos</h3>
+<p>Van en <code>src/bodega.ts</code>, junto a los que ya hay (<code>src/bodega.ts:7</code> y <code>src/bodega.ts:8</code>). Siguen su forma: fechas como texto, y 0 o 1 en lugar de booleanos cuando el dato sale tal cual de SQLite. El dinero son pesos enteros. <code>Herramienta</code> y <code>Prestamo</code> no cambian.</p>
+<pre tabindex="0" aria-label="Tipos nuevos"><code data-tipos>export type Socio = { id: number; nombre: string; bloqueado: number };
+
+/** Una multa sin pagar, con el préstamo que la causó. `nombre` es el de la herramienta. */
+export type MultaPendiente = {
+  id: number; prestamo: number; nombre: string;
+  vence: string; devuelto: string; monto: number;
+};
+
+/** Lo que tiene ahora. `siHoy` es la multa que nacería si lo devuelve hoy: no es deuda. */
+export type PrestamoActivo = { id: number; nombre: string; desde: string; vence: string; siHoy: number };
+
+export type Cuenta = {
+  socio: Socio;
+  deuda: number;                // la misma suma que usa devolver() para bloquear
+  pendientes: MultaPendiente[]; // de la más nueva a la más vieja
+  activos: PrestamoActivo[];
+  enRevision: boolean;          // tiene multas negativas sin pagar (#11): no se puede cobrar
+  bloqueo: number;              // BLOQUEO, para no repetir el 50 en la página
+  maxActivos: number;           // MAX_ACTIVOS, por lo mismo
+};
+
+/** Una fila del historial, con su multa si la hubo. */
+export type LineaHistorial = {
+  id: number; nombre: string; desde: string; vence: string; devuelto: string | null;
+  multa: number | null; pagada: number | null;
+};
+export type Historial = { prestamos: LineaHistorial[]; total: number };
+
+/** Lo que manda el navegador: qué se paga, nunca cuánto. */
+export type PeticionPago = { clave: string; multas: number[]; cobrador: string };
+
+export type Pago = {
+  id: number; socio: number; fecha: string;
+  monto: number; cobrador: string; multas: number[];
+};</code></pre>
+
+<h3>Funciones</h3>
+<p>También en <code>src/bodega.ts</code>, con la base como primer parámetro, igual que <code>prestar()</code> (<code>src/bodega.ts:22</code>). Todos los errores son <code>ErrorBodega</code> (<code>src/bodega.ts:10</code>).</p>
+<pre tabindex="0" aria-label="Firmas de las funciones"><code data-firmas>export function socios(db: Database): Socio[];
+
+/** Lanza: «socio desconocido». */
+export function cuenta(db: Database, socio: number, hoy: string): Cuenta;
+
+/** Del más nuevo al más viejo. `antes` es el id de la última fila ya vista; `limite` se ajusta entre 1 y 50.
+ *  Lanza: «socio desconocido». */
+export function historial(db: Database, socio: number, limite: number, antes?: number): Historial;
+
+/** Registra el pago de multas completas y desbloquea si la deuda baja de BLOQUEO.
+ *  `nuevo` es false si la clave ya se había usado para este mismo pago.
+ *  Lanza los seis errores de la tabla; con cualquiera, no cambia nada. */
+export function pagar(
+  db: Database, socio: number, peticion: PeticionPago, hoy: string,
+): { pago: Pago; nuevo: boolean };
+
+/** Interna. Suma de multas sin pagar; 0 si no hay. La usan cuenta(), pagar() y devolver(). */
+function deuda(db: Database, socio: number): number;
+
+/** Misma firma de hoy. Cambia por dentro: sus tres escrituras van en una transacción. */
+export function devolver(db: Database, prestamo: number, hoy: string): { multa: number };</code></pre>
+
+<p><code>pagar()</code> comprueba en este orden, dentro de una transacción que toma el turno de escritura desde el principio (<code>BEGIN IMMEDIATE</code>):</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Errores de pagar"><table>
+  <thead><tr><th scope="col">Si…</th><th scope="col">Lanza</th></tr></thead>
+  <tbody>
+    <tr><td>Falta la clave o quién cobra, o <code>multas</code> está vacía o no son enteros</td><td>«petición de pago incompleta»</td></tr>
+    <tr><td>La clave ya existe con el mismo socio y las mismas multas</td><td>Nada: devuelve aquel pago, con <code>nuevo: false</code></td></tr>
+    <tr><td>La clave ya existe con otro contenido</td><td>«esa clave ya se usó para otro pago»</td></tr>
+    <tr><td>El socio no existe</td><td>«socio desconocido»</td></tr>
+    <tr><td>El socio tiene multas negativas sin pagar</td><td>«cuenta en revisión: tiene multas negativas por corregir»</td></tr>
+    <tr><td>Alguna multa no existe o es de otro socio</td><td>«multa desconocida para este socio»</td></tr>
+    <tr><td>Alguna ya está pagada</td><td>«ya estaba pagada». No se cobra ninguna de la petición</td></tr>
+  </tbody>
+</table></div>
+<p>Si todo pasa: suma los montos guardados, crea el pago, lo une a sus multas, las marca pagadas y, si la deuda queda por debajo de <code>BLOQUEO</code>, pone <code>bloqueado = 0</code>. Nunca pone <code>bloqueado = 1</code>: bloquear sigue siendo cosa de <code>devolver()</code> (<code>src/bodega.ts:44</code>).</p>
+
+<h3>Rutas HTTP</h3>
+<p>Se añaden a <code>routes</code> (<code>src/servidor.ts:14</code>) con el mismo trato de errores: <code>ErrorBodega</code> responde 409 con <code>{"error": "…"}</code> (<code>src/servidor.ts:22</code>), también para un socio desconocido.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Rutas nuevas"><table>
+  <thead><tr><th scope="col">Ruta</th><th scope="col">Petición</th><th scope="col">Respuesta</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>GET /cuenta</code></th><td><code>?socio=1</code>, lo lee la página</td><td>200, <code>public/cuenta.html</code></td></tr>
+    <tr><th scope="row"><code>GET /api/socios</code></th><td>Sin datos</td><td>200, <code>Socio[]</code></td></tr>
+    <tr><th scope="row"><code>GET /api/socios/:id/cuenta</code></th><td>Sin datos</td><td>200, <code>Cuenta</code><br>409, socio desconocido</td></tr>
+    <tr><th scope="row"><code>GET /api/socios/:id/prestamos</code></th><td><code>?limite=20&amp;antes=335</code></td><td>200, <code>Historial</code><br>409, socio desconocido</td></tr>
+    <tr><th scope="row"><code>POST /api/socios/:id/pagos</code></th><td><code>PeticionPago</code> con <code>Content-Type: application/json</code></td><td>201, pago nuevo<br>200, ya estaba registrado con esa clave<br>409, cualquier error de la tabla anterior<br>415, otro <code>Content-Type</code></td></tr>
+  </tbody>
+</table></div>
+<p>Las respuestas 200 y 201 de un pago traen el pago y la cuenta ya actualizada, para que la página no tenga que pedirla otra vez:</p>
+<pre tabindex="0" aria-label="Ejemplo de pago"><code>POST /api/socios/1/pagos
+{ "clave": "5f0c…", "multas": [1, 2], "cobrador": "Rosa" }
+
+201
+{ "pago": { "id": 1, "socio": 1, "fecha": "2026-12-15", "monto": 90, "cobrador": "Rosa", "multas": [1, 2] },
+  "cuenta": { "socio": { "id": 1, "nombre": "Ana", "bloqueado": 0 }, "deuda": 0, … } }</code></pre>
+<p>Además, <code>Bun.serve</code> pasa a llevar <code>hostname: "localhost"</code>. Hoy no lo fija (<code>src/servidor.ts:12</code>) y responde a cualquier equipo de la red. Lo comprobé con un servidor de prueba: con ese valor, <code>localhost</code> responde y la dirección de red rechaza la conexión.</p>
+
+<h3>Tablas de SQLite</h3>
+<p>Dos tablas nuevas en <code>abrir()</code>, con el mismo <code>CREATE TABLE IF NOT EXISTS</code> de las demás (<code>src/db.ts:16</code>). Las cuatro que existen quedan igual.</p>
+<pre tabindex="0" aria-label="Tablas nuevas"><code data-sql>CREATE TABLE IF NOT EXISTS pagos (
+  id INTEGER PRIMARY KEY,
+  socio INTEGER NOT NULL REFERENCES socios(id),
+  fecha TEXT NOT NULL,
+  monto INTEGER NOT NULL CHECK (monto > 0),
+  cobrador TEXT NOT NULL,
+  clave TEXT NOT NULL UNIQUE);
+
+CREATE TABLE IF NOT EXISTS pagos_multas (
+  multa INTEGER PRIMARY KEY REFERENCES multas(id),
+  pago INTEGER NOT NULL REFERENCES pagos(id));</code></pre>
+<ul>
+  <li><code>multa</code> es la clave primaria de <code>pagos_multas</code>: la propia base impide que una multa esté en dos pagos.</li>
+  <li><code>multas.pagada</code> sigue diciendo qué se debe, porque <code>devolver()</code> ya la lee (<code>src/bodega.ts:43</code>).</li>
+  <li>La alternativa era una columna <code>multas.pago</code>. Obligaba a migrar los datos reales y no daba esa garantía.</li>
+  <li><code>abrir()</code> añade <code>PRAGMA busy_timeout = 5000</code>. Hoy es 0: si otro programa está escribiendo en la base, la petición falla al instante.</li>
+</ul>
+
+<h3>Archivos</h3>
+<pre tabindex="0" aria-label="Árbol de archivos"><code>bodega/
+├── public/
+│   ├── index.html                       cambia  socios desde la API y enlace «Ver cuenta»
+│   └── cuenta.html                      nuevo   la pantalla
+├── src/
+│   ├── bodega.ts                        cambia  tipos y funciones de arriba; devolver() en transacción
+│   ├── db.ts                            cambia  dos tablas y busy_timeout
+│   ├── servidor.ts                      cambia  cinco rutas y hostname
+│   └── multas.ts                        igual
+├── tests/
+│   ├── cuenta.test.ts                   nuevo   casos de error y de dinero (lo escribe el agente)
+│   └── aceptacion/
+│       └── cuenta-socio.test.ts         nuevo   las pruebas de este plan (lo pones tú)
+└── scripts/check.sh                     igual   su «bun test» ya recoge las pruebas nuevas</code></pre>
+<p>La pantalla va en su propio archivo para que recargar conserve el socio y <code>public/index.html</code> siga siendo corto. El selector de socios hoy está escrito a mano con tres nombres (<code>public/index.html:18</code>): se llena con <code>GET /api/socios</code> antes de pintar la lista, porque la skill <code>/verify</code> elige socio en cuanto ve las 8 herramientas.</p>
+</section>
+
+<section id="plan">
+<h2>2. Plan en cortes verticales</h2>
+<p>Cada hito se puede usar en el mostrador al terminar. Se cierra con su prueba, <code>bash scripts/check.sh</code> en verde y <code>/verify</code>.</p>
+<p>Las pruebas de abajo son el contrato. El agente no puede escribir en <code>tests/aceptacion/</code>, así que las copias tú antes de cada hito, como en el #3. Empiezan en rojo.</p>
+<p>Las ejecuté contra un prototipo desechable, fuera del repositorio, y pasan todas junto con las que ya existen. Al quitarle la clave, la transacción o mover el límite de 50, fallan.</p>
+
+<details>
+<summary><strong>Ayudas que comparten las pruebas</strong> (van al principio del archivo)</summary>
+<p>Ana es siempre la misma: debe $90 (multa 1 de $40 y multa 2 de $50), está bloqueada y aún tiene la desbrozadora, 5 días tarde. El día es 2026-12-15.</p>
+<pre tabindex="0" aria-label="Ayudas de las pruebas"><code data-prueba="ayudas">import type { Database } from "bun:sqlite";
+import { expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { devolver, prestar } from "../../src/bodega";
+import { abrir, sembrar } from "../../src/db";
+
+const HOY = "2026-12-15";
+
+function anaDebe90(db: Database) {
+  const taladro = prestar(db, 1, 1, "2026-12-01");
+  const escalera = prestar(db, 2, 1, "2026-12-01");
+  devolver(db, taladro.id, "2026-12-12");  // 4 días tarde: multa 1, $40
+  prestar(db, 8, 1, "2026-12-03");         // desbrozadora: vence el 10 y sigue fuera
+  devolver(db, escalera.id, "2026-12-13"); // 5 días tarde: multa 2, $50. Queda bloqueada
+}
+
+/** Prepara una base en un archivo temporal, arranca el servidor real sobre ella y lo para al final. */
+async function conServidor(preparar: (db: Database) => void, usar: (base: string, ruta: string) => Promise<void>) {
+  const dir = mkdtempSync(join(tmpdir(), "bodega-"));
+  const ruta = join(dir, "prueba.db");
+  const db = abrir(ruta);
+  sembrar(db);
+  preparar(db);
+  db.close();
+  const srv = Bun.spawn([process.execPath, fileURLToPath(new URL("../../src/servidor.ts", import.meta.url))], {
+    env: { ...process.env, BODEGA_DB: ruta, PORT: "0", BODEGA_HOY: HOY }, stdout: "pipe", stderr: "inherit",
+  });
+  try {
+    let salida = "", base: string | undefined;
+    const texto = new TextDecoder();
+    for await (const trozo of srv.stdout) {
+      salida += texto.decode(trozo, { stream: true });
+      base = salida.match(/http:\/\/localhost:\d+(?=\s)/)?.[0];
+      if (base) break;
+    }
+    if (!base) throw new Error(`el servidor no arrancó: ${salida}`);
+    await usar(base, ruta);
+  } finally {
+    srv.kill();
+    await srv.exited;
+    rmSync(dir, { recursive: true });
+  }
+}
+
+const leer = async (url: string) => (await fetch(url)).json() as Promise<any>;
+const pagar = (base: string, socio: number, clave: string, multas: number[]) =>
+  fetch(`${base}/api/socios/${socio}/pagos`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clave, multas, cobrador: "Rosa" }),
+  });
+
+/** Abre la cuenta en Chrome sin pantalla, a 360 px. Si no hay Chrome, falla: no se salta en silencio. */
+async function conPagina(url: string, usar: (p: {
+  js: (codigo: string) => Promise<any>; hasta: (texto: string) => Promise<void>;
+  clic: (selector: string) => Promise<void>; escribir: (selector: string, valor: string) => Promise<void>;
+}) => Promise<void>) {
+  const v = new Bun.WebView({ backend: "chrome", width: 360, height: 740 });
+  const espera = async (codigo: string) => {
+    for (let i = 0; i < 40; i++) { if (await v.evaluate(codigo)) return; await Bun.sleep(50); }
+    throw new Error(`no llegó: ${codigo}\n${await v.evaluate("document.body.innerText")}`);
+  };
+  try {
+    await v.navigate(url);
+    await usar({
+      js: (codigo) => v.evaluate(codigo),
+      hasta: (texto) => espera(`document.body.innerText.includes(${JSON.stringify(texto)})`),
+      clic: async (s) => { await espera(`!!document.querySelector(${JSON.stringify(s)})`); await v.evaluate(`document.querySelector(${JSON.stringify(s)}).click()`); },
+      escribir: async (s, valor) => {
+        await espera(`!!document.querySelector(${JSON.stringify(s)})`);
+        await v.evaluate(`(() => { const c = document.querySelector(${JSON.stringify(s)}); c.value = ${JSON.stringify(valor)}; c.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      },
+    });
+  } finally { v.close(); }
+}</code></pre>
+<p>Las pruebas de página se apoyan en estos nombres, que la pantalla debe respetar: <code>data-accion</code> con <code>mas</code>, <code>cobrar</code>, <code>confirmar</code> y <code>reintentar</code>; <code>data-multas</code> con los números de multa que cobra un botón; y los campos <code>#cobrador</code> y <code>#recibido</code>.</p>
+</details>
+
+<article class="hito" data-hito="1" data-capas="api pagina prueba">
+  <h3>Hito 1. Ver cuánto debe un socio y qué tiene</h3>
+  <p class="capas">Capas: API, página y prueba. Puede empezar ya.</p>
+  <p><strong>Al terminar:</strong> desde la página de Bodega se elige un socio, se abre su cuenta y se le puede contestar «¿cuánto debo?» y «¿por qué estoy bloqueado?».</p>
+  <ul>
+    <li><strong>API:</strong> <code>socios()</code>, <code>cuenta()</code>, sus dos rutas, <code>GET /cuenta</code> y <code>hostname</code>.</li>
+    <li><strong>Página:</strong> nombre, si puede pedir, deuda, multas y «Tiene ahora». Lo vencido se muestra como «si la devuelve hoy», nunca sumado a la deuda.</li>
+    <li><strong>Casos:</strong> socio sin nada, con un texto claro; cuenta en revisión por el #11; socio desconocido; y fallo de red, con un botón para reintentar.</li>
+  </ul>
+  <h4>Lo demuestra</h4>
+  <div data-verifica><pre tabindex="0" aria-label="Prueba del hito 1"><code data-prueba="1">test("hito 1: la cuenta dice que Ana debe 90, está bloqueada y deberá otros 50 si devuelve hoy", () =>
+  conServidor(anaDebe90, async (base) => {
+    expect(await leer(`${base}/api/socios/1/cuenta`)).toMatchObject({
+      socio: { id: 1, nombre: "Ana", bloqueado: 1 },
+      deuda: 90,
+      pendientes: [{ id: 2, nombre: "Escalera de 3 m", monto: 50 }, { id: 1, nombre: "Taladro percutor", monto: 40 }],
+      activos: [{ nombre: "Desbrozadora", vence: "2026-12-10", siHoy: 50 }],
+      enRevision: false,
+    });
+    expect(await leer(`${base}/api/socios/2/cuenta`)).toMatchObject({ deuda: 0, pendientes: [], activos: [] });
+    const nadie = await fetch(`${base}/api/socios/99/cuenta`);
+    expect(nadie.status).toBe(409);
+    expect(await nadie.json()).toEqual({ error: "socio desconocido" });
+  }));
+
+test("hito 1, página: enseña $90 y no los suma con los $50 que aún no debe", () =>
+  conServidor(anaDebe90, (base) => conPagina(`${base}/cuenta?socio=1`, async (p) => {
+    await p.hasta("Bloqueado");
+    await p.hasta("$90");
+    await p.hasta("Si la devuelve hoy");
+    expect(await p.js("document.body.innerText")).not.toContain("$140");
+    expect(await p.js("document.documentElement.scrollWidth <= innerWidth")).toBe(true);
+  })));</code></pre></div>
+</article>
+
+<article class="hito" data-hito="2" data-capas="api pagina prueba">
+  <h3>Hito 2. Ver el historial completo</h3>
+  <p class="capas">Capas: API, página y prueba. Con esto se cierra el #4.</p>
+  <p><strong>Al terminar:</strong> se puede aclarar de qué préstamo salió cada multa, aunque sea de hace años.</p>
+  <ul>
+    <li><strong>API:</strong> <code>historial()</code> y su ruta. Pagina por número de préstamo, así que un préstamo nuevo a media lectura no repite filas.</li>
+    <li><strong>Página:</strong> 5 filas al abrir y «Ver más» de 20 en 20, con la multa en la fila de su préstamo. El foco no se pierde al añadir filas.</li>
+  </ul>
+  <h4>Lo demuestra</h4>
+  <div data-verifica><pre tabindex="0" aria-label="Prueba del hito 2"><code data-prueba="2">test("hito 2: con 340 préstamos se llega al más viejo sin repetir ni saltar ninguno", () =>
+  conServidor((db) => {
+    for (let i = 0; i < 340; i++) devolver(db, prestar(db, 1, 2, "2026-01-01").id, i === 0 ? "2026-01-11" : "2026-01-08");
+  }, async (base) => {
+    const url = `${base}/api/socios/2/prestamos`;
+    const primera = await leer(`${url}?limite=5`);
+    expect(primera.total).toBe(340);
+    expect(primera.prestamos).toHaveLength(5);
+    const ids: number[] = primera.prestamos.map((p: any) => p.id);
+    let ultima = primera.prestamos.at(-1);
+    while (ids.length < 340) {
+      const { prestamos } = await leer(`${url}?limite=20&amp;antes=${ultima.id}`);
+      if (!prestamos.length) break;
+      ids.push(...prestamos.map((p: any) => p.id));
+      ultima = prestamos.at(-1);
+    }
+    expect(ids).toEqual(Array.from({ length: 340 }, (_, i) => 340 - i));
+    expect(ultima).toMatchObject({ id: 1, nombre: "Taladro percutor", multa: 30, pagada: 0 });
+  }));
+
+test("hito 2, página: abre con 5 filas y «Ver más» añade 20", () =>
+  conServidor((db) => {
+    for (let i = 0; i < 30; i++) devolver(db, prestar(db, 1, 2, "2026-01-01").id, "2026-01-08");
+  }, (base) => conPagina(`${base}/cuenta?socio=2`, async (p) => {
+    await p.hasta("Se ven 5 de 30");
+    await p.clic("[data-accion=mas]");
+    await p.hasta("Se ven 25 de 30");
+  })));</code></pre></div>
+</article>
+
+<article class="hito" data-hito="3" data-capas="datos api pagina prueba">
+  <h3>Hito 3. Cobrar toda la deuda y desbloquear</h3>
+  <p class="capas">Capas: datos, API, página y prueba. Espera al #11, y mejor también al #12.</p>
+  <p><strong>Al terminar:</strong> Ana paga $90, queda desbloqueada y se lleva otra herramienta en la misma visita. Este hito lleva junto todo lo que protege el dinero, porque sin ello no se debería usar.</p>
+  <ul>
+    <li><strong>Datos:</strong> las dos tablas y <code>busy_timeout</code>. Antes de abrir la base real, una copia de <code>bodega.db</code>.</li>
+    <li><strong>API:</strong> <code>pagar()</code>, su ruta y <code>devolver()</code> en transacción.</li>
+    <li><strong>Página:</strong> «Cobrar $90 y desbloquear», nombre de quien cobra y confirmación. La clave se crea al confirmar y se conserva al reintentar.</li>
+    <li><strong>Sin respuesta:</strong> si se corta la red, pasan 10 segundos o llega un 5xx, dice que no se sabe, pide no cobrar otra vez y deja reintentar.</li>
+    <li><strong>Con un 409:</strong> enseña el motivo y vuelve a cargar la cuenta.</li>
+  </ul>
+  <h4>Lo demuestra</h4>
+  <div data-verifica><pre tabindex="0" aria-label="Prueba del hito 3"><code data-prueba="3">test("hito 3: Ana paga 90, se desbloquea y puede pedir otra herramienta", () =>
+  conServidor(anaDebe90, async (base) => {
+    const r = await pagar(base, 1, "clave-a", [1, 2]);
+    expect(r.status).toBe(201);
+    expect(await r.json()).toMatchObject({
+      pago: { socio: 1, fecha: HOY, monto: 90, cobrador: "Rosa", multas: [1, 2] },
+      cuenta: { deuda: 0, pendientes: [], socio: { bloqueado: 0 } },
+    });
+    const prestado = await fetch(`${base}/api/prestamos`, { method: "POST", body: JSON.stringify({ herramienta: 3, socio: 1 }) });
+    expect(prestado.status).toBe(201);
+  }));
+
+test("hito 3: repetir la petición no cobra otra vez, y otra persona recibe un error", () =>
+  conServidor(anaDebe90, async (base) => {
+    const uno = await (await pagar(base, 1, "clave-a", [1, 2])).json() as any;
+    const repetido = await pagar(base, 1, "clave-a", [1, 2]);
+    expect(repetido.status).toBe(200);
+    expect(((await repetido.json()) as any).pago).toEqual(uno.pago);
+    const otra = await pagar(base, 1, "clave-b", [1, 2]);
+    expect(otra.status).toBe(409);
+    expect(((await otra.json()) as any).error).toContain("ya estaba pagada");
+  }));
+
+test("hito 3: dos cobros a la vez de las mismas multas dejan un solo pago", () =>
+  conServidor(anaDebe90, async (base, ruta) => {
+    const rs = await Promise.all(["clave-a", "clave-b"].map((c) => pagar(base, 1, c, [1, 2])));
+    expect(rs.map((r) => r.status).sort()).toEqual([201, 409]);
+    const db = abrir(ruta);
+    expect(db.query("SELECT count(*) AS n, sum(monto) AS total FROM pagos").get()).toEqual({ n: 1, total: 90 });
+    db.close();
+  }));
+
+test("hito 3, página: si se pierde la respuesta dice que no se sabe, y reintentar no cobra dos veces", () =>
+  conServidor(anaDebe90, (base, ruta) => conPagina(`${base}/cuenta?socio=1`, async (p) => {
+    await p.hasta("$90");
+    // El servidor recibe y registra el primer pago, pero la respuesta no llega a la página.
+    await p.js(`(() => { const real = fetch; let perdida = false;
+      window.fetch = async (...a) => { const r = await real(...a);
+        if (a[1]?.method === "POST" &amp;&amp; !perdida) { perdida = true; throw new TypeError("sin red"); } return r; }; })()`);
+    await p.clic("[data-accion=cobrar][data-multas='2,1']");
+    await p.escribir("#cobrador", "Rosa");
+    await p.clic("[data-accion=confirmar]");
+    await p.hasta("No sabemos si el pago");
+    await p.clic("[data-accion=reintentar]");
+    await p.hasta("Pago de $90 registrado");
+    const db = abrir(ruta);
+    expect(db.query("SELECT count(*) AS n FROM pagos").get()).toEqual({ n: 1 });
+    db.close();
+  })));</code></pre></div>
+  <h4>Además, en <code>tests/cuenta.test.ts</code></h4>
+  <p>Los rechazos y los fallos a medias. Cada uno comprueba que no cambió nada.</p>
+  <pre tabindex="0" aria-label="Pruebas unitarias del hito 3"><code data-prueba="unidad">import { expect, test } from "bun:test";
+import { devolver, pagar, prestar } from "../src/bodega";
+import { abrir, sembrar } from "../src/db";
+
+const HOY = "2026-12-15";
+function nueva() {
+  const db = abrir(":memory:");
+  sembrar(db);
+  const a = prestar(db, 1, 1, "2026-12-01"), b = prestar(db, 2, 1, "2026-12-01"), c = prestar(db, 3, 2, "2026-12-01");
+  devolver(db, a.id, "2026-12-12"); // multa 1, Ana, $40
+  devolver(db, b.id, "2026-12-13"); // multa 2, Ana, $50: bloqueada
+  devolver(db, c.id, "2026-12-09"); // multa 3, Luis, $10
+  return db;
+}
+const foto = (db: ReturnType<typeof abrir>) =>
+  ["multas", "socios", "pagos", "pagos_multas", "prestamos"].map((t) => db.query(`SELECT * FROM ${t}`).all());
+
+test.each([
+  ["una multa de otro socio", 1, [1, 3], "Rosa", "multa desconocida"],
+  ["una multa que no existe", 1, [77], "Rosa", "multa desconocida"],
+  ["un socio desconocido", 99, [1], "Rosa", "socio desconocido"],
+  ["ninguna multa", 1, [], "Rosa", "incompleta"],
+  ["sin decir quién cobra", 1, [1], "  ", "incompleta"],
+])("no se paga: %s", (_caso, socio, multas, cobrador, error) => {
+  const db = nueva(), antes = foto(db);
+  expect(() => pagar(db, socio, { clave: "a", multas, cobrador }, HOY)).toThrow(error);
+  expect(foto(db)).toEqual(antes);
+});
+
+test("la misma multa repetida en la petición se cobra una vez", () => {
+  expect(pagar(nueva(), 1, { clave: "a", multas: [1, 1], cobrador: "Rosa" }, HOY).pago).toMatchObject({ monto: 40, multas: [1] });
+});
+
+test("una clave usada no sirve para otro pago", () => {
+  const db = nueva();
+  pagar(db, 1, { clave: "a", multas: [1], cobrador: "Rosa" }, HOY);
+  expect(() => pagar(db, 1, { clave: "a", multas: [2], cobrador: "Rosa" }, HOY)).toThrow("otro pago");
+});
+
+test("con multas negativas viejas (#11) no se cobra", () => {
+  const db = nueva();
+  db.run("INSERT INTO multas (socio, prestamo, monto) VALUES (1, 1, -70)");
+  const antes = foto(db);
+  expect(() => pagar(db, 1, { clave: "a", multas: [2], cobrador: "Rosa" }, HOY)).toThrow("en revisión");
+  expect(foto(db)).toEqual(antes);
+});
+
+test("pagar nunca bloquea a quien no lo estaba", () => {
+  const db = nueva();
+  db.run("UPDATE socios SET bloqueado = 0 WHERE id = 1");
+  pagar(db, 1, { clave: "a", multas: [1], cobrador: "Rosa" }, HOY); // aún debe 50
+  expect(db.query("SELECT bloqueado FROM socios WHERE id = 1").get()).toEqual({ bloqueado: 0 });
+});
+
+test("si falla el desbloqueo, el pago tampoco queda", () => {
+  const db = nueva();
+  db.run("CREATE TRIGGER falla BEFORE UPDATE ON socios BEGIN SELECT RAISE(ABORT, 'fallo'); END");
+  const antes = foto(db);
+  expect(() => pagar(db, 1, { clave: "a", multas: [1, 2], cobrador: "Rosa" }, HOY)).toThrow("fallo");
+  expect(foto(db)).toEqual(antes);
+});
+
+test("si falla la multa, la herramienta no queda devuelta", () => {
+  const db = nueva(), p = prestar(db, 4, 2, "2026-12-01"), antes = foto(db);
+  db.run("CREATE TRIGGER falla BEFORE INSERT ON multas BEGIN SELECT RAISE(ABORT, 'fallo'); END");
+  expect(() => devolver(db, p.id, HOY)).toThrow("fallo");
+  expect(foto(db)).toEqual(antes);
+});</code></pre>
+</article>
+
+<article class="hito" data-hito="4" data-capas="pagina prueba">
+  <h3>Hito 4. Cobrar solo una multa</h3>
+  <p class="capas">Capas: página y prueba. La API del hito 3 ya acepta cualquier grupo de multas.</p>
+  <p><strong>Al terminar:</strong> quien no trae todo el dinero paga una multa completa, y se le dice antes de cobrar si con eso se desbloquea.</p>
+  <ul>
+    <li><strong>Página:</strong> «Cobrar solo esta» en cada multa, cuando hay más de una. El botón y la confirmación dicen si se desbloquea o sigue bloqueado, y cuánto deberá.</li>
+  </ul>
+  <h4>Lo demuestra</h4>
+  <div data-verifica><pre tabindex="0" aria-label="Prueba del hito 4"><code data-prueba="4">// Los dos lados del límite: deber exactamente 50 bloquea, deber 40 no.
+test.each([
+  ["la de 40, debe 50 y sigue bloqueada", 1, "Pago de $40 registrado", 50, 1],
+  ["la de 50, debe 40 y se desbloquea", 2, "Pago de $50 registrado", 40, 0],
+])("hito 4, página: si Ana paga solo %s", (_caso, multa, aviso, deuda, bloqueado) =>
+  conServidor(anaDebe90, (base) => conPagina(`${base}/cuenta?socio=1`, async (p) => {
+    await p.clic(`[data-accion=cobrar][data-multas='${multa}']`);
+    await p.escribir("#cobrador", "Rosa");
+    await p.clic("[data-accion=confirmar]");
+    await p.hasta(aviso);
+    await p.hasta(bloqueado ? "Bloqueado" : "Puede pedir prestado");
+    expect(await leer(`${base}/api/socios/1/cuenta`)).toMatchObject({ deuda, socio: { bloqueado } });
+  })));</code></pre></div>
+</article>
+
+<article class="hito" data-hito="5" data-capas="pagina prueba">
+  <h3>Hito 5. Dar el cambio y despedir al socio</h3>
+  <p class="capas">Capas: página y prueba. Con esto se cierra el #6.</p>
+  <p><strong>Al terminar:</strong> quien cobra no hace restas de cabeza, y el socio se va sabiendo qué le falta devolver y cuánto le costará.</p>
+  <ul>
+    <li><strong>Página:</strong> «¿Con cuánto paga?», que empieza con el total, y el cambio o lo que falta. Ese dato no se envía ni se guarda.</li>
+    <li><strong>Pantalla final:</strong> cómo quedó el socio y lo que aún tiene. Si está vencido, avisa de cuánto deberá y de si volverá a bloquearse.</li>
+  </ul>
+  <h4>Lo demuestra</h4>
+  <div data-verifica><pre tabindex="0" aria-label="Prueba del hito 5"><code data-prueba="5">test("hito 5, página: calcula el cambio, no registra si falta dinero y avisa de lo que falta devolver", () =>
+  conServidor(anaDebe90, (base) => conPagina(`${base}/cuenta?socio=1`, async (p) => {
+    await p.clic("[data-accion=cobrar][data-multas='2,1']");
+    await p.escribir("#cobrador", "Rosa");
+    await p.escribir("#recibido", "80");
+    await p.hasta("Faltan $10");
+    await p.clic("[data-accion=confirmar]");
+    expect(await leer(`${base}/api/socios/1/cuenta`)).toMatchObject({ deuda: 90 });
+    await p.escribir("#recibido", "100");
+    await p.hasta("Cambio: $10");
+    await p.clic("[data-accion=confirmar]");
+    await p.hasta("Pago de $90 registrado");
+    await p.hasta("Puede pedir prestado");
+    await p.hasta("Desbrozadora");
+    await p.hasta("deberá otros $50 y quedará bloqueado");
+  })));</code></pre></div>
+</article>
+</section>
+
+<section id="riesgos">
+<h2>3. Riesgos</h2>
+
+<h3>Dinero</h3>
+<div class="riesgo" data-riesgo="reintento">
+  <h3>Se cobra dos veces por un reintento</h3>
+  <p><strong>Qué pasa:</strong> el pago se registra, la respuesta se pierde y quien cobra pulsa otra vez.</p>
+  <p><strong>Cómo se evita:</strong> la misma clave devuelve el mismo pago, y <code>clave</code> es única en la tabla. La página nunca dice «falló» si no lo sabe.</p>
+</div>
+<div class="riesgo" data-riesgo="dos-pagos">
+  <h3>Dos personas cobran la misma multa a la vez</h3>
+  <p><strong>Qué pasa:</strong> las dos reciben billetes, pero solo hay una deuda.</p>
+  <p><strong>Cómo se evita:</strong> la primera transacción gana y la segunda recibe «ya estaba pagada». La página añade: «Este cobro no se registró. Si ya recibiste el dinero, devuélvelo». El programa no puede impedir que se reciba el billete, solo avisar.</p>
+</div>
+<div class="riesgo" data-riesgo="monto">
+  <h3>La página manda un monto falso o la multa de otro socio</h3>
+  <p><strong>Cómo se evita:</strong> la petición no lleva monto, y cada multa se busca junto con su socio. Si el monto registrado no coincide con el que se confirmó en pantalla, la página lo avisa.</p>
+</div>
+<div class="riesgo" data-riesgo="negativas">
+  <h3>Una multa negativa vieja tapa deuda real</h3>
+  <p><strong>Qué pasa:</strong> con multas de 60 y −20, el socio paga 60 y le quedan 20 a favor, que taparán la próxima multa. <code>devolver()</code> suma sin distinguirlas (<code>src/bodega.ts:43</code>).</p>
+  <p><strong>Cómo se evita:</strong> el hito 3 espera al #11. Por si quedara alguna, <code>pagar()</code> rechaza esa cuenta y la página la muestra «en revisión», sin botones de cobrar.</p>
+</div>
+<div class="riesgo" data-riesgo="fecha">
+  <h3>El pago queda con la fecha de mañana</h3>
+  <p><strong>Qué pasa:</strong> el día sale de UTC (<code>src/servidor.ts:6</code>). En Ciudad de México cambia a las 6 de la tarde: la caja no cuadra y una devolución de esa hora puede costar $10 de más.</p>
+  <p><strong>Cómo se evita:</strong> resolver el #12 antes del hito 3. Después, las fechas ya guardadas no se podrían corregir con certeza.</p>
+</div>
+<div class="riesgo" data-riesgo="error-humano">
+  <h3>Se registra un pago que no era</h3>
+  <p><strong>Cómo se evita:</strong> se confirma con el nombre del socio y el monto a la vista. No hay deshacer, como decidiste, pero la fila guarda quién cobró, cuánto y qué multas. Quién la corrige es la pregunta 3.</p>
+</div>
+
+<h3>Bloqueos</h3>
+<div class="riesgo" data-riesgo="a-medias">
+  <h3>Paga y sigue bloqueado</h3>
+  <p><strong>Qué pasa:</strong> algo falla entre marcar la multa y desbloquear. <code>prestar()</code> solo mira <code>bloqueado</code> (<code>src/bodega.ts:25</code>), así que el socio no podría pedir aunque no deba nada.</p>
+  <p><strong>Cómo se evita:</strong> una sola transacción, con una prueba que provoca ese fallo.</p>
+</div>
+<div class="riesgo" data-riesgo="pago-y-devolucion">
+  <h3>Un pago y una devolución se cruzan</h3>
+  <p><strong>Qué pasa:</strong> <code>devolver()</code> hace tres escrituras sueltas (<code>src/bodega.ts:39</code>, <code>src/bodega.ts:42</code> y <code>src/bodega.ts:44</code>). Si otro proceso cobra entre su suma y su bloqueo, el socio queda bloqueado sin deber. Si se corta tras la primera, la herramienta vuelve y la multa se pierde.</p>
+  <p><strong>Cómo se evita:</strong> <code>devolver()</code> también pasa a ser una transacción. Dentro de un solo servidor no se cruzan, porque el código entre lectura y escritura no espera a nada.</p>
+  <p><strong>Lo que las pruebas no ven:</strong> usan un solo servidor, así que no fallan si alguien cambia <code>BEGIN IMMEDIATE</code> por una transacción normal. Eso se mira al revisar el código.</p>
+</div>
+<div class="riesgo" data-riesgo="bloqueo-por-pagar">
+  <h3>Pagar bloquea a alguien</h3>
+  <p><strong>Qué pasa:</strong> tras el #11 puede haber socios que deban 50 o más sin estar bloqueados, por decisión propia (<code>specs/03-multa-negativa.md:50</code>). Recalcular el bloqueo al cobrar los castigaría por pagar una parte.</p>
+  <p><strong>Cómo se evita:</strong> <code>pagar()</code> solo quita bloqueos, nunca los pone.</p>
+</div>
+<div class="riesgo" data-riesgo="vencida">
+  <h3>Se desbloquea con una herramienta vencida y vuelve a bloquearse</h3>
+  <p><strong>Cómo se evita:</strong> está decidido que se desbloquea. El aviso del hito 5 dice cuánto deberá al devolverla, para que no sea una sorpresa.</p>
+</div>
+
+<h3>Datos y acceso</h3>
+<div class="riesgo" data-riesgo="base-ocupada">
+  <h3>La base está ocupada justo al cobrar</h3>
+  <p><strong>Qué pasa:</strong> otro programa la tiene abierta, por ejemplo la corrección del #11. Hoy la petición falla al instante; lo comprobé con dos conexiones.</p>
+  <p><strong>Cómo se evita:</strong> <code>busy_timeout</code> espera hasta 5 segundos. Si aun así falla, no se guarda nada y la página lo trata como «no se sabe».</p>
+</div>
+<div class="riesgo" data-riesgo="base-real">
+  <h3>Se dañan los datos de <code>bodega.db</code></h3>
+  <p><strong>Cómo se evita:</strong> solo se crean tablas, y la versión anterior del programa sigue funcionando con ellas. Aun así, copia antes del hito 3. Las pruebas usan memoria o archivos temporales.</p>
+</div>
+<div class="riesgo" data-riesgo="acceso">
+  <h3>Alguien ve cuentas o registra pagos desde fuera</h3>
+  <p><strong>Qué pasa:</strong> no hay claves de acceso y el servidor responde a toda la red. Además, una web abierta en la misma computadora podría enviar un pago a ciegas, porque el servidor lee el cuerpo sin mirar su tipo (<code>src/servidor.ts:20</code>).</p>
+  <p><strong>Cómo se evita:</strong> <code>hostname: "localhost"</code> cierra la red, y exigir <code>application/json</code> al pagar hace que el navegador bloquee a esas webs. El nombre de quien cobra es una nota, no una prueba, hasta que haya claves.</p>
+</div>
+</section>
+
+<section id="preguntas">
+<h2>4. Preguntas abiertas</h2>
+<p>Ninguna frena los hitos 1 y 2, salvo la primera.</p>
+<ol>
+  <li><strong>¿Se usará desde un celular?</strong> Tus decisiones dicen «a menudo en el celular» y también «solo se abre en la computadora del mostrador». El plan sigue lo segundo y cierra la red, <strong>también para la página actual</strong>. Si alguien ya presta desde un celular, dejaría de poder. En ese caso recomiendo esperar a las claves de acceso.</li>
+  <li><strong>¿Cómo deja el #11 las multas negativas?</strong> <code>pagar()</code> supone que ninguna queda sin pagar y por debajo de 0. Si se corrigen de otra forma, hay que ajustar esa comprobación. Bloquea el hito 3.</li>
+  <li><strong>¿Quién corrige un cobro equivocado, y cómo?</strong> Desde la página no se deshace, y no hay otra vía. Recomiendo un ticket antes de usar el hito 3 con dinero real. Mientras, que lo haga una sola persona, con copia de la base.</li>
+  <li><strong>¿Basta con cobrar todas o de una en una?</strong> «Elige cuáles paga» permitiría pagar 2 de 3, y la propuesta A no tiene casillas. Con el plan serían dos cobros seguidos. Recomiendo dejarlo así: la API ya admite grupos si luego hacen falta.</li>
+</ol>
+<p class="tenue">Dos decisiones que junté: se guarda «fecha y monto», y también quién cobró, porque otra decisión lo pide. Queda fuera de este plan: ver la lista de pagos, perdonar multas, claves de acceso y recibos.</p>
+<p class="tenue">Una tarea tuya: la skill <code>/verify</code> no conoce esta pantalla y el agente no puede editarla. Conviene añadirle un recorrido de cobro al cerrar el hito 3.</p>
+</section>
+
+<section id="resumen">
+<h2>Resumen</h2>
+<ol>
+  <li><strong>Diseño:</strong> dos tablas nuevas sin migración, cuatro funciones y cinco rutas; <code>src/multas.ts</code> no cambia.</li>
+  <li><strong>Plan:</strong> cinco hitos utilizables; el 1 y el 2 solo leen, y el 3 cobra con todas las protecciones desde el primer día.</li>
+  <li><strong>Falta de ti:</strong> cerrar el #11 (y mejor el #12) antes del hito 3, y decidir si se usará desde un celular.</li>
+</ol>
+</section>
+</main>
+</body>
+</html>

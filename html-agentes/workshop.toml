@@ -1,0 +1,57 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "html-agentes"
+name = "HTML efectivo con agentes"
+icon = "shapes"   # ícono de Lucide (_shared/lucide.json)
+summary = "Documentación y planes que se leen: pedirle al agente un HTML (explorar, revisar, diagramas, explicadores, reportes, editores) en vez de un muro de markdown"
+level = "Inicial (sin requisitos: basta con usar un agente de código)"
+duration = "~6 h en 3 sesiones (hechos 00–05)"
+status = "en construcción"
+
+[home]
+eyebrow = "Laboratorio práctico · fase 11 · sin requisitos"
+title_html = "Pide una página, <em>no un muro de texto.</em>"
+lead_html = """Un plan, una revisión o una explicación se leen mejor como una página que se puede recorrer, comparar y tocar. Aquí aprendes a pedírselo a tu agente y a juzgar lo que te entrega.
+  Empieza por el <a href="../catalogo/index.html">catálogo</a>: 31 tipos de pedido, cada uno con su miniatura, cuándo no usarlo y el prompt listo para copiar."""
+first_check = "exercises/01-explorar/check.sh"
+
+[docs]
+prompts = []
+
+# Paleta del taller: fucsia con neutros cálidos. Se separa del morado de Podman, el azul de Redes,
+# el carmesí de Seguridad de redes, el naranja de Rust, el verde azulado de Seguridad de contenedores
+# y el verde de Ingeniería con agentes. El build revisa el contraste (docs/diseno.html).
+[theme]
+accent      = ["#a21caf", "#e879f9"]
+accent-soft = ["#fae8ff", "#3b1a40"]
+accent-text = ["#86198f", "#f0abfc"]
+code-prompt = ["#e879f9", "#e879f9"]
+goal        = ["#a21caf", "#e879f9"]
+goal-bg     = ["#fdf4ff", "#2a1230"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos"]
+
+[[groups]]
+name = "Los pedidos"
+pages = ["01-explorar", "02-revisar", "03-entender", "04-diagramas", "05-prototipos"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario", "troubleshooting", "facilitador"]
+
+[icons]
+"00-conceptos" = "brain"
+"01-explorar" = "arrow-left-right"
+"02-revisar" = "radar"
+"03-entender" = "map"
+"04-diagramas" = "workflow"
+"05-prototipos" = "mouse-pointer-click"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+troubleshooting = "stethoscope"
+facilitador = "presentation"
+
+[test]
+slow = 'claude -p'
+expected_errors = []

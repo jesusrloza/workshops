@@ -1,0 +1,276 @@
+{
+  "id": "AvisoAreasHtml06",
+  "name": "Aviso diario a las áreas (HTML)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0006-4000-8000-000000000001",
+      "name": "Al pulsar Ejecutar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1a5e0b2-0006-4000-8000-000000000002",
+      "name": "Pedir áreas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "http://n8n-lab-api:8080/api/areas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CredApiVilla0001",
+          "name": "API Villa Ejemplo"
+        }
+      }
+    },
+    {
+      "id": "c1a5e0b2-0006-4000-8000-000000000003",
+      "name": "Pedir recibidas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -100
+      ],
+      "parameters": {
+        "url": "http://n8n-lab-api:8080/api/solicitudes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "recibida"
+            },
+            {
+              "name": "por_pagina",
+              "value": "50"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CredApiVilla0001",
+          "name": "API Villa Ejemplo"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "c1a5e0b2-0006-4000-8000-000000000004",
+      "name": "Una por solicitud",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -100
+      ],
+      "parameters": {
+        "fieldToSplitOut": "datos",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0006-4000-8000-000000000005",
+      "name": "Línea del aviso",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        -100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "l",
+              "name": "linea",
+              "type": "string",
+              "value": "={{ $json.folio }} · {{ $json.tipo }} · {{ $json.ciudadano.colonia }} ({{ $json.prioridad }})"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0006-4000-8000-000000000006",
+      "name": "Agrupar por área",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        -100
+      ],
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "folio",
+              "aggregation": "count"
+            },
+            {
+              "field": "linea",
+              "aggregation": "concatenate",
+              "separateBy": "\n"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "area",
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0006-4000-8000-000000000007",
+      "name": "Con su área",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "area",
+              "field2": "clave"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1a5e0b2-0006-4000-8000-000000000008",
+      "name": "Enviar aviso",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "oficialia@villa-ejemplo.example",
+        "toEmail": "={{ $json.correo }}",
+        "subject": "=Solicitudes por turnar en {{ $json.nombre }}: {{ $json.count_folio }}",
+        "emailFormat": "html",
+        "options": {
+          "appendAttribution": false
+        },
+        "html": "=<p>Buenos días, {{ $json.nombre }}:</p>\n<p>Estas solicitudes están recibidas y pendientes de turnar. Su plazo es de <strong>{{ $json.plazo_dias }} días hábiles</strong>.</p>\n<ul>{{ $json.concatenated_linea.split(\"\\n\").map(l => \"<li>\" + l + \"</li>\").join(\"\") }}</ul>\n<p>Oficialía de partes · Dirección de Trámites de Villa Ejemplo</p>"
+      },
+      "credentials": {
+        "smtp": {
+          "id": "CredCorreoOfic01",
+          "name": "Correo de la oficialía"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Al pulsar Ejecutar": {
+      "main": [
+        [
+          {
+            "node": "Pedir áreas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir áreas": {
+      "main": [
+        [
+          {
+            "node": "Pedir recibidas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Con su área",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Pedir recibidas": {
+      "main": [
+        [
+          {
+            "node": "Una por solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una por solicitud": {
+      "main": [
+        [
+          {
+            "node": "Línea del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Línea del aviso": {
+      "main": [
+        [
+          {
+            "node": "Agrupar por área",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupar por área": {
+      "main": [
+        [
+          {
+            "node": "Con su área",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Con su área": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

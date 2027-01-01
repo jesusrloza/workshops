@@ -1,0 +1,10 @@
+Lee docs/maquetas/decisiones.md: son las decisiones que tomé en la maqueta docs/maquetas/cuenta-socio.html para la pantalla «cuenta del socio» (tickets #4 y #6). Antes de que nadie programe, quiero el diseño del programa y el plan, como un solo archivo HTML en docs/planes/cuenta-socio.html. No toques src/, public/ ni tests/.
+
+Lee el código real (src/, public/index.html, tests/ y specs/) y entrega:
+
+1. El diseño del programa: los tipos nuevos o cambiados (en TypeScript, como bloques de código), las firmas de las funciones (nombre, parámetros, retorno y errores que lanzan), las rutas HTTP nuevas con su petición y respuesta, los cambios a las tablas de SQLite y el árbol de archivos que se crean o cambian. Solo firmas y tipos, sin implementar.
+2. El plan en cortes verticales: cada hito atraviesa las capas que necesita y ya se puede probar y usar al terminar (nada de «primero toda la base de datos, luego toda la API»). Marca cada hito con data-hito="1", "2"… y data-capas con las capas que toca, separadas por espacios, de entre: datos, api, pagina, prueba (siempre prueba). Dentro de cada hito, un elemento data-verifica con la prueba de aceptación que lo demuestra, escrita como la escribirías en bun:test (nombre y qué afirma).
+3. Los riesgos, cada uno con data-riesgo: qué puede salir mal y cómo se evita. Piensa en dinero, en bloqueos de socios y en lo que pasa con dos pagos a la vez.
+4. Las preguntas que todavía quedan abiertas, si alguna decisión no alcanza.
+
+Cita el código real como archivo:línea dentro de <code> cuando te apoyes en él, y comprueba que esas líneas existen. Usa el mismo estilo de la maqueta (variables CSS, modo oscuro con prefers-color-scheme, nada de menos de 11 px), sin red. Termina con un resumen de tres líneas.

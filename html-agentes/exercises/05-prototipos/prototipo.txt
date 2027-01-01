@@ -1,0 +1,9 @@
+Antes de tocar public/index.html, hazme un prototipo desechable, en un solo archivo HTML y sin librerías, de la pantalla para entrar a la partida: escribir tu nombre, elegir el color de tu luciérnaga con una vista previa y entrar. Tiene que poder usarse solo con el teclado. Debajo, explica las decisiones de diseño que ya incluye (para que pueda discutirlas), lo que dejaste fuera a propósito y las preguntas abiertas, mirando qué acepta hoy el servidor (src/servidor.ts y src/motor.ts).
+
+Marcas para revisarlo con un script:
+- cada decisión de diseño lleva data-decision;
+- cada cosa que dejaste fuera lleva data-fuera;
+- cada pregunta abierta lleva data-pregunta;
+- el botón para entrar lleva data-entrar.
+
+Guarda el archivo en salida/prototipo.html.

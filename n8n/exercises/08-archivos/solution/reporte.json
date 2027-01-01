@@ -1,0 +1,131 @@
+{
+  "id": "ReporteExcel008",
+  "name": "Reporte en Excel",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c1a5e0b2-0018-4000-8000-000000000001",
+      "name": "GET /reporte",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "reporte",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "b5c1d3e0-0018-4000-8000-000000000001"
+    },
+    {
+      "id": "c1a5e0b2-0018-4000-8000-000000000002",
+      "name": "Leer la base",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "solicitudes",
+          "cachedResultName": "solicitudes"
+        },
+        "returnAll": true,
+        "sort": {
+          "values": [
+            {
+              "column": "folio"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "CredBaseVilla007",
+          "name": "Base de la dirección"
+        }
+      }
+    },
+    {
+      "id": "c1a5e0b2-0018-4000-8000-000000000003",
+      "name": "Hoja de cálculo",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "fileName": "reporte-solicitudes.xlsx",
+          "sheetName": "Solicitudes"
+        }
+      }
+    },
+    {
+      "id": "c1a5e0b2-0018-4000-8000-000000000004",
+      "name": "Responder Excel",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "respondWith": "binary",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "GET /reporte": {
+      "main": [
+        [
+          {
+            "node": "Leer la base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer la base": {
+      "main": [
+        [
+          {
+            "node": "Hoja de cálculo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hoja de cálculo": {
+      "main": [
+        [
+          {
+            "node": "Responder Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

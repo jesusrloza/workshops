@@ -1,0 +1,11 @@
+[
+  {
+    "id": "CredOllamaLab010",
+    "name": "Ollama del laboratorio",
+    "type": "ollamaApi",
+    "data": {
+      "baseUrl": "http://n8n-lab-ia:11434",
+      "apiKey": ""
+    }
+  }
+]

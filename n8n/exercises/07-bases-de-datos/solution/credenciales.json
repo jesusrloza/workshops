@@ -1,0 +1,15 @@
+[
+  {
+    "id": "CredBaseVilla007",
+    "name": "Base de la dirección",
+    "type": "postgres",
+    "data": {
+      "host": "n8n-lab-db",
+      "database": "tramites",
+      "user": "n8n_app",
+      "password": "app-2026",
+      "port": 5432,
+      "ssl": "disable"
+    }
+  }
+]

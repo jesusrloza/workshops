@@ -1,0 +1,7 @@
+Revisa la rama podio contra main (git diff main...podio) y entrégame la revisión como un solo archivo HTML: un resumen de lo que hace, un mapa de riesgo con un chip por archivo (seguro / vale la pena mirar / necesita atención) y el diff con números de línea y tus notas al margen, cada una con su severidad. Compara el cambio con los tickets de datos/tickets.md. Termina con los siguientes pasos.
+
+Marcas para revisarlo con un script:
+- cada nota va en un elemento con data-severidad="bloquea", "ojo" o "detalle";
+- cada nota lleva data-archivo con la ruta (por ejemplo src/motor.ts) y data-linea con el número de línea en la versión de la rama podio.
+
+Guarda el archivo en salida/revision.html.

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#26 · El servidor se cae si avanzar() lanza — notas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7;
+    --superficie: #ffffff;
+    --texto: #1c1917;
+    --suave: #57534e;
+    --borde: #e7e2dc;
+    --acento: #a21caf;
+    --acento-fondo: #fdf4ff;
+    --bien: #15803d;
+    --bien-fondo: #f0fdf4;
+    --fallo: #b91c1c;
+    --fallo-fondo: #fef2f2;
+    --codigo: #f3f0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816;
+      --superficie: #221f1c;
+      --texto: #ede9e4;
+      --suave: #a8a29e;
+      --borde: #3a3531;
+      --acento: #e879f9;
+      --acento-fondo: #2e1a31;
+      --bien: #4ade80;
+      --bien-fondo: #15251b;
+      --fallo: #f87171;
+      --fallo-fondo: #2c1717;
+      --codigo: #2a2622;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 70ch; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2.1rem; margin: .5rem 0 1rem; }
+  h2 { font-size: 1.45rem; margin: 0 0 1.25rem; }
+  h3 { font-size: 1.15rem; margin: 0 0 .5rem; }
+  p { margin: 0 0 1rem; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+  :not(pre) > code { background: var(--codigo); padding: .1em .35em; border-radius: 6px; overflow-wrap: anywhere; }
+  pre {
+    background: var(--codigo);
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin: 0 0 1rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: hidden;
+    font-size: .875rem;
+    line-height: 1.55;
+  }
+  .etiqueta {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--suave);
+  }
+  .chip {
+    display: inline-block;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    padding: .05rem .6rem;
+    margin: 0 .4rem .4rem 0;
+  }
+  .chip.bien { color: var(--bien); background: var(--bien-fondo); }
+  .chip.acento { color: var(--acento); background: var(--acento-fondo); }
+  .resumen { color: var(--suave); font-size: 1.05rem; margin-bottom: 1.5rem; }
+
+  /* Filtros sin JS: radios + :has() */
+  .filtros { border: 0; padding: 0; margin: 2.5rem 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .filtros legend { margin-bottom: .6rem; padding: 0; }
+  .filtros input { position: absolute; opacity: 0; pointer-events: none; }
+  .filtros label {
+    cursor: pointer;
+    border: 1.5px solid var(--borde);
+    border-radius: 12px;
+    padding: .45rem .9rem;
+    background: var(--superficie);
+    transition: border-color .15s, background-color .15s;
+  }
+  .filtros label:hover { border-color: var(--suave); }
+  .filtros input:checked + label { border-color: var(--acento); background: var(--acento-fondo); color: var(--acento); }
+  .filtros input:focus-visible + label { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .filtros .n { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; margin-left: .3rem; opacity: .8; }
+
+  body:has(#f-desvios:checked) section:not(.desvios),
+  body:has(#f-decision:checked) section:not(.decision) { display: none; }
+
+  section { margin: 0 0 4rem; }
+  .tarjeta {
+    background: var(--superficie);
+    border: 1.5px solid var(--borde);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin: 0 0 1.25rem;
+  }
+  .tarjeta p:last-child { margin-bottom: 0; }
+  .tarjeta .etiqueta { display: block; margin-bottom: .35rem; }
+  .decision .tarjeta { border-color: var(--acento); }
+  .decision .tarjeta .etiqueta { color: var(--acento); }
+  .opcion { border-left: 1.5px solid var(--borde); padding-left: 1rem; color: var(--suave); }
+
+  ol, ul { padding-left: 1.25rem; margin: 0 0 1rem; }
+  li { margin-bottom: .6rem; }
+  .bitacora li::marker { color: var(--suave); }
+  .ok { color: var(--bien); font-weight: 600; }
+  .mal { color: var(--fallo); font-weight: 600; }
+
+  figure { margin: 0 0 1rem; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { color: var(--suave); font-size: .9rem; margin-top: .75rem; }
+  svg .caja { fill: var(--superficie); stroke: var(--borde); stroke-width: 1.5; }
+  svg .caja.acento { stroke: var(--acento); fill: var(--acento-fondo); }
+  svg .caja.bien { stroke: var(--bien); fill: var(--bien-fondo); }
+  svg .caja.fallo { stroke: var(--fallo); fill: var(--fallo-fondo); }
+  svg .t { fill: var(--texto); font: 14px system-ui, sans-serif; }
+  svg .t.bien { fill: var(--bien); }
+  svg .t.fallo { fill: var(--fallo); }
+  svg .lbl { fill: var(--suave); font: 11px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
+  svg .flecha { stroke: var(--suave); stroke-width: 1.5; fill: none; }
+  svg .punta { fill: var(--suave); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <span class="etiqueta">Ticket #26 · bug · servidor · 18-12-2026</span>
+  <h1>El servidor se cae si avanzar() lanza</h1>
+  <p class="resumen">
+    Una excepción dentro del tick tumbaba el proceso entero. Ahora el tick
+    la registra, se salta y el servidor sigue vivo. La causa original del
+    incidente no se pudo reproducir con el código del repo.
+  </p>
+  <span class="chip bien etiqueta">6 pruebas pasan</span>
+  <span class="chip bien etiqueta">la prueba nueva falla sin el arreglo</span>
+  <span class="chip acento etiqueta">3 desvíos</span>
+  <span class="chip acento etiqueta">3 decisiones pendientes</span>
+</header>
+
+<fieldset class="filtros">
+  <legend class="etiqueta">Mostrar</legend>
+  <input type="radio" name="filtro" id="f-todo" checked>
+  <label for="f-todo">Todo</label>
+  <input type="radio" name="filtro" id="f-desvios">
+  <label for="f-desvios">Desvíos<span class="n">3</span></label>
+  <input type="radio" name="filtro" id="f-decision">
+  <label for="f-decision">Necesita mi decisión<span class="n">3</span></label>
+</fieldset>
+
+<section class="cambio">
+  <h2>Qué cambió</h2>
+  <figure>
+    <svg viewBox="0 0 720 250" role="img" aria-labelledby="diag-titulo">
+      <title id="diag-titulo">Antes, una excepción en avanzar() terminaba el proceso. Ahora tick() la captura, la registra y el siguiente tick sigue.</title>
+      <defs>
+        <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="punta" d="M0,0 L10,5 L0,10 z"/>
+        </marker>
+      </defs>
+
+      <text class="lbl" x="0" y="74">ANTES</text>
+      <rect class="caja" x="90" y="30" width="180" height="70" rx="10"/>
+      <text class="t" x="180" y="60" text-anchor="middle">setInterval</text>
+      <text class="t" x="180" y="80" text-anchor="middle">cada 50 ms</text>
+      <line class="flecha" x1="274" y1="65" x2="302" y2="65" marker-end="url(#m)"/>
+      <rect class="caja" x="310" y="30" width="180" height="70" rx="10"/>
+      <text class="t" x="400" y="60" text-anchor="middle">avanzar()</text>
+      <text class="t" x="400" y="80" text-anchor="middle">lanza TypeError</text>
+      <line class="flecha" x1="494" y1="65" x2="522" y2="65" marker-end="url(#m)"/>
+      <rect class="caja fallo" x="530" y="30" width="180" height="70" rx="10"/>
+      <text class="t fallo" x="620" y="60" text-anchor="middle">el proceso termina</text>
+      <text class="t fallo" x="620" y="80" text-anchor="middle">código 1</text>
+
+      <text class="lbl" x="0" y="189">AHORA</text>
+      <rect class="caja" x="90" y="145" width="180" height="70" rx="10"/>
+      <text class="t" x="180" y="175" text-anchor="middle">setInterval</text>
+      <text class="t" x="180" y="195" text-anchor="middle">cada 50 ms</text>
+      <line class="flecha" x1="274" y1="180" x2="302" y2="180" marker-end="url(#m)"/>
+      <rect class="caja acento" x="310" y="145" width="180" height="70" rx="10"/>
+      <text class="t" x="400" y="175" text-anchor="middle">tick(): try</text>
+      <text class="t" x="400" y="195" text-anchor="middle">avanzar() lanza</text>
+      <line class="flecha" x1="494" y1="180" x2="522" y2="180" marker-end="url(#m)"/>
+      <rect class="caja bien" x="530" y="145" width="180" height="70" rx="10"/>
+      <text class="t bien" x="620" y="175" text-anchor="middle">catch: lo registra</text>
+      <text class="t bien" x="620" y="195" text-anchor="middle">y sigue vivo</text>
+    </svg>
+    <figcaption>El tick que falla no publica nada; el siguiente corre normal.</figcaption>
+  </figure>
+
+  <h3>src/servidor.ts</h3>
+<pre><code>/** Un tick: avanza y publica. Si algo lanza, se registra y se salta el tick en vez de tumbar el proceso (#26). */
+export function tick(p: Partida, publicar: (msg: string) =&gt; void, dt = TICK_MS / 1000): boolean {
+  try {
+    avanzar(p, dt);
+    publicar(JSON.stringify(foto(p)));
+    return true;
+  } catch (e) {
+    console.error("tick fallido:", e);
+    return false;
+  }
+}
+
+// El arranque (Bun.serve + setInterval) va dentro de if (import.meta.main)
+setInterval(() =&gt; tick(partida, (msg) =&gt; servidor.publish("partida", msg)), TICK_MS);</code></pre>
+
+  <h3>tests/servidor.test.ts</h3>
+  <p>
+    Pone a un jugador sin <code>dir</code>, el mismo tipo de estado roto
+    que dio el error del log. Comprueba que <code>tick()</code> devuelve
+    <code>false</code> sin lanzar, no publica y registra un error. Después
+    repara el estado y comprueba que el siguiente tick publica a los dos
+    jugadores.
+  </p>
+</section>
+
+<section class="plan">
+  <h2>Plan</h2>
+  <ol>
+    <li>Leer el incidente (<code>datos/incidente/</code>) y el código del tick.</li>
+    <li>Reproducir la causa en el motor con una prueba.</li>
+    <li>Proteger el tick en <code>servidor.ts</code>: si avanzar() lanza, registrar y seguir.</li>
+    <li>Prueba del servidor que falle sin el arreglo y pase con él.</li>
+  </ol>
+</section>
+
+<section class="bitacora">
+  <h2>Bitácora</h2>
+  <ul>
+    <li>El tick es un <code>setInterval</code> sin try/catch. Una excepción ahí termina el proceso de Bun con código 1, como dice el log.</li>
+    <li>Probé la hipótesis de Ana (nombre de 17+ caracteres y otro jugador sale en el mismo tick) con una prueba temporal: <strong>no falla</strong>. <code>unir</code> recorta el nombre a 16 y borrar de un Map mientras se recorre es seguro en JS.</li>
+    <li>Un jugador con <code>dir</code> ausente sí hace lanzar a avanzar(), en la línea que mueve al jugador.</li>
+    <li>Borré la prueba temporal: no aportaba nada que valga la pena conservar.</li>
+    <li>Arreglo: <code>tick()</code> envuelve avanzar() y la publicación en try/catch, registra «tick fallido» y devuelve <code>false</code>.</li>
+    <li>Sin el try/catch, la prueba nueva <span class="mal">falla</span> con la excepción de avanzar() (<code>motor.ts:64</code>). Con él, <code>bun test</code>: <span class="ok">6 pasan, 0 fallan</span>.</li>
+    <li><span class="mal">Sin comprobar:</span> arrancar el servidor de verdad (<code>bun src/servidor.ts</code>). No se concedió permiso para ejecutarlo en esta sesión.</li>
+  </ul>
+</section>
+
+<section class="desvios">
+  <h2>Desvíos</h2>
+
+  <article class="tarjeta">
+    <span class="etiqueta">D1 · plan, paso 2</span>
+    <h3>La causa raíz no se reproduce con el código del repo</h3>
+    <p>
+      El log apunta a <code>motor.ts:61:28</code>, pero en el repo la línea 61
+      es un comentario. Además, el mensaje del log («Cannot read properties of
+      undefined (reading 'x')») tiene el formato de V8/Node; Bun dice
+      «undefined is not an object (evaluating 'j.dir.x')». Lo que corría en
+      clase no era este código, o no corría en Bun.
+    </p>
+    <p class="opcion">
+      Opción conservadora: arreglar solo lo que pide el ticket (que una
+      excepción del tick no tumbe el proceso) y reproducir el síntoma forzando
+      un estado roto, sin inventar una causa.
+    </p>
+  </article>
+
+  <article class="tarjeta">
+    <span class="etiqueta">D2 · parche en caliente</span>
+    <h3>El parche de Luis no está en el repo</h3>
+    <p>
+      «Si un jugador no tiene posición, se salta» se aplicó en el servidor
+      de clase y nunca se subió.
+    </p>
+    <p class="opcion">
+      Opción conservadora: no lo añado al motor. Ocultar un estado roto en el
+      motor taparía la causa. La protección va en el servidor.
+    </p>
+  </article>
+
+  <article class="tarjeta">
+    <span class="etiqueta">D3 · estructura</span>
+    <h3>servidor.ts arrancaba al importarlo</h3>
+    <p>
+      Para probar el tick sin abrir el puerto, extraje <code>tick()</code> como
+      función exportada y el arranque quedó dentro de
+      <code>if (import.meta.main)</code>.
+    </p>
+    <p class="opcion">
+      <code>bun src/servidor.ts</code> (<code>npm start</code>) debería
+      comportarse igual, pero no lo arranqué para comprobarlo.
+    </p>
+  </article>
+</section>
+
+<section class="decision">
+  <h2>Necesita tu decisión</h2>
+
+  <article class="tarjeta">
+    <span class="etiqueta">N1 · comportamiento</span>
+    <h3>¿Qué hacer con el jugador que rompe el tick?</h3>
+    <p>
+      Hoy, el tick que falla se salta entero y se registra. Si el estado
+      queda roto, falla en cada tick: el proceso sigue vivo, pero la partida
+      se congela para todos y el log recibe 20 líneas por segundo.
+    </p>
+    <p class="opcion">
+      Alternativas: expulsar al jugador culpable, o reiniciar la partida
+      después de N fallos seguidos.
+    </p>
+  </article>
+
+  <article class="tarjeta">
+    <span class="etiqueta">N2 · causa raíz</span>
+    <h3>¿Qué versión corría en clase?</h3>
+    <p>
+      Hace falta para encontrar la causa real (D1). Sin eso, la prueba
+      reproduce el síntoma, no el origen.
+    </p>
+  </article>
+
+  <article class="tarjeta">
+    <span class="etiqueta">N3 · despliegue</span>
+    <h3>¿Se retira el parche de Luis del servidor de clase?</h3>
+    <p>
+      Con este arreglo ya no hace falta para que el proceso viva. Quitarlo
+      deja ver el fallo otra vez, pero ahora solo en el log.
+    </p>
+  </article>
+</section>
+
+</main>
+</body>
+</html>

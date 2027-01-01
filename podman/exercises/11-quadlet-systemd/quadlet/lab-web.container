@@ -1,0 +1,22 @@
+# Quadlet: un contenedor descrito como unidad de systemd.
+# Cópialo a ~/.config/containers/systemd/ y ejecuta: systemctl --user daemon-reload
+[Unit]
+Description=lab · nginx gestionado por systemd
+After=network-online.target
+
+[Container]
+ContainerName=lab-web
+Image=docker.io/library/nginx:1.29-alpine
+PublishPort=8080:80
+Volume=lab-web-html:/usr/share/nginx/html:Z
+Label=lab=podman-lab
+# Permite que 'podman auto-update' actualice la imagen si cambia en el registry
+AutoUpdate=registry
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+# Arrancar al iniciar sesión (o al arrancar la máquina si activas linger)
+WantedBy=default.target

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo: entrar a la partida</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --panel: #ffffff; --tinta: #1f1d1a; --suave: #655f57; --borde: #ddd8d0; --control: #8a8379;
+    --codigo: #f1ede7; --acento: #a21caf; --sobre-acento: #ffffff;
+    --mono: ui-monospace, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #181614; --panel: #211e1b; --tinta: #eeeae4; --suave: #b0a89d; --borde: #3d3832; --control: #8a8379;
+      --codigo: #302b27; --acento: #e879f9; --sobre-acento: #181614;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 868px; margin: 0 auto; padding: 64px 24px 96px; display: grid; gap: 72px; }
+  main > *, section > * { min-width: 0; }
+  header, section { display: grid; gap: 20px; }
+  h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(30px, 7vw, 40px); }
+  h2 { font-size: 28px; }
+  h3 { font-size: 20px; }
+  p { margin: 0; max-width: 70ch; }
+  code { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+  .etiqueta, thead th { font: 600 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+  .suave { color: var(--suave); }
+  :focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+
+  /* La pantalla */
+  .pantalla { background: var(--panel); border: 1.5px solid var(--borde); border-radius: 14px; padding: 32px; }
+  form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 28px 40px; align-items: start; }
+  form h2, .campos { grid-column: 1; }
+  form h2 { grid-column: 1 / -1; }
+  .campos, .campo, #dentro { display: grid; gap: 28px; }
+  .campo { gap: 8px; }
+  .campo label, legend { font-weight: 600; padding: 0; }
+  input[type="text"] { width: 100%; font: inherit; color: inherit; background: var(--fondo); border: 1.5px solid var(--control); border-radius: 10px; padding: 11px 14px; }
+  .ayuda { font-size: 15px; color: var(--suave); }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .colores { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; margin-top: 10px; }
+  .colores label { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--borde); border-radius: 10px; cursor: pointer; }
+  .colores label:has(:checked) { border-color: var(--acento); }
+  .colores label:has(:focus-visible) { outline: 3px solid var(--acento); outline-offset: 2px; }
+  .colores input { margin: 0; flex: none; width: 16px; height: 16px; accent-color: var(--acento); outline: none; }
+  .muestra { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--control); }
+  button { font: 600 16px/1.6 system-ui, sans-serif; padding: 11px 22px; border-radius: 10px; border: 1.5px solid var(--acento); background: var(--acento); color: var(--sobre-acento); cursor: pointer; }
+  button.segundo { background: transparent; color: var(--tinta); border-color: var(--control); justify-self: start; }
+  figure { margin: 0; display: grid; gap: 10px; }
+  figure svg { display: block; width: 100%; height: auto; background: #05070d; border: 1.5px solid var(--borde); border-radius: 14px; }
+  figure text { font: bold 12px system-ui, sans-serif; fill: #e5e7eb; text-anchor: middle; }
+  #dentro { gap: 18px; }
+  #dentro h2:focus { outline: none; }
+  pre { margin: 0; padding: 16px; background: var(--codigo); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: no-preference) { #bicho circle { transition: fill .15s; } }
+
+  /* Las notas */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 14px 24px 14px 0; border-bottom: 1.5px solid var(--borde); }
+  tbody th { width: 24%; font-weight: 600; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); padding: 24px 0; border-top: 1.5px solid var(--borde); }
+  .lista .etiqueta { line-height: 25px; }
+  .lista div { display: grid; gap: 8px; }
+
+  @media (max-width: 720px) {
+    form { grid-template-columns: minmax(0, 1fr); }
+    form figure { grid-row: 2; }
+  }
+  @media (max-width: 520px) {
+    main { padding: 40px 16px 64px; gap: 56px; }
+    .pantalla { padding: 20px 16px; }
+    .colores label { padding: 8px 10px; gap: 6px; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, tbody th, td { display: block; width: auto; }
+    tr { padding: 14px 0; border-bottom: 1.5px solid var(--borde); }
+    tbody th, td { border: 0; padding: 2px 0; }
+    .lista > li { grid-template-columns: 36px minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="etiqueta">Prototipo desechable · ticket #13</p>
+    <h1>Entrar a la partida</h1>
+    <p>Pruébalo sin ratón: escribe tu nombre, <strong>Tab</strong> para llegar a los colores, <strong>flechas</strong> para cambiar y <strong>Intro</strong> para entrar. No se conecta al servidor: al entrar te enseña lo que enviaría.</p>
+  </header>
+
+  <div class="pantalla">
+    <form id="entrada" autocomplete="off">
+      <h2>Luciérnagas</h2>
+      <div class="campos">
+        <div class="campo">
+          <label for="nombre">Tu nombre</label>
+          <input type="text" id="nombre" name="nombre" maxlength="16" spellcheck="false" aria-describedby="ayuda-nombre" autofocus>
+          <p class="ayuda" id="ayuda-nombre">Hasta 16 caracteres. Si lo dejas vacío, entras como «anónima».</p>
+        </div>
+        <fieldset>
+          <legend>El color de tu luciérnaga</legend>
+          <div class="colores" id="colores"></div>
+        </fieldset>
+        <button data-entrar>Entrar a la partida</button>
+      </div>
+      <figure>
+        <svg viewBox="0 0 240 150" aria-hidden="true">
+          <g id="bicho">
+            <circle cx="120" cy="86" r="24" opacity=".12"/>
+            <circle cx="120" cy="86" r="19" opacity=".25"/>
+            <circle cx="120" cy="86" r="12"/>
+          </g>
+          <text id="rotulo" x="120" y="50"></text>
+        </svg>
+        <figcaption class="ayuda">Así te verán en el prado</figcaption>
+      </figure>
+    </form>
+
+    <div id="dentro" hidden>
+      <p class="etiqueta">Simulación</p>
+      <h2 tabindex="-1" id="saludo"></h2>
+      <p>Aquí aparecería el prado. El cliente abriría esta conexión:</p>
+      <pre><code id="peticion"></code></pre>
+      <p>Hoy el servidor leería <code>nombre</code> e ignoraría <code>color</code>: te tocaría uno por orden de llegada, no necesariamente <span id="elegido"></span>.</p>
+      <button type="button" class="segundo" id="volver">Volver a la pantalla</button>
+    </div>
+  </div>
+
+  <section>
+    <h2>Qué acepta hoy el servidor</h2>
+    <p>El nombre ya funciona. <strong>Elegir color todavía no es posible</strong>: aunque el ticket #13 dice «cliente», también hay que cambiar <code>servidor.ts</code> y <code>motor.ts</code>.</p>
+    <table>
+      <thead><tr><th scope="col">Dato</th><th scope="col">Qué hace hoy</th><th scope="col">Dónde</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nombre</th><td>Llega en <code>/ws?nombre=…</code>. Se le quitan los espacios de los extremos y se corta a 16. Si queda vacío, es «anónima». Nunca se rechaza y puede repetirse.</td><td><code>servidor.ts:15</code> <code>motor.ts:37</code></td></tr>
+        <tr><th scope="row">Color</th><td>No se lee. Lo asigna <code>unir()</code> de una lista de 8, según cuántos jugadores haya en ese momento.</td><td><code>motor.ts:7</code> <code>motor.ts:42</code></td></tr>
+        <tr><th scope="row">Entrar</th><td>Abrir el WebSocket ya es entrar: la luciérnaga aparece en el prado de todos.</td><td><code>servidor.ts:28</code></td></tr>
+        <tr><th scope="row">Una vez dentro</th><td>Solo se aceptan direcciones <code>{x, y}</code>. No se puede cambiar de nombre ni de color.</td><td><code>servidor.ts:34</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Decisiones que ya incluye</h2>
+    <p>Cada una con su motivo y lo que cuesta, para que puedas discutirla.</p>
+    <ol class="lista">
+      <li data-decision><span class="etiqueta">D1</span><div>
+        <h3>No se conecta hasta que pulsas «Entrar»</h3>
+        <p>Hoy <code>index.html</code> se conecta al cargar. Si siguiera así, tu luciérnaga estaría quieta en el prado mientras escribes, y las letras W, A, S y D de tu nombre la moverían. Al llevarlo al cliente, la conexión y la escucha del teclado deben empezar al entrar.</p>
+        <p class="suave">Coste: un paso más antes de jugar.</p></div></li>
+      <li data-decision><span class="etiqueta">D2</span><div>
+        <h3>El nombre vacío no bloquea</h3>
+        <p>El servidor lo acepta como «anónima», así que la pantalla lo avisa y la vista previa lo muestra, en vez de dar un error. Se puede entrar con solo pulsar Intro.</p>
+        <p class="suave">Coste: puede haber varias «anónima» en el marcador (pregunta P3).</p></div></li>
+      <li data-decision><span class="etiqueta">D3</span><div>
+        <h3>El límite de 16 se aplica al escribir</h3>
+        <p>Es el mismo corte que hace el servidor. Así nadie descubre dentro de la partida que su nombre quedó a medias.</p>
+        <p class="suave">Coste: el 16 queda escrito en dos sitios. Y el campo deja de admitir letras sin más aviso que el texto de ayuda.</p></div></li>
+      <li data-decision><span class="etiqueta">D4</span><div>
+        <h3>Ocho colores fijos, con su nombre escrito</h3>
+        <p>Son los ocho de <code>motor.ts</code>, pensados para verse sobre el prado oscuro. El nombre ayuda a quien no distingue bien, por ejemplo, el verde del turquesa. En el código solo hay valores hexadecimales: los nombres los puse yo.</p>
+        <p class="suave">Coste: menos libertad que un selector de color abierto.</p></div></li>
+      <li data-decision><span class="etiqueta">D5</span><div>
+        <h3>Empieza con un color al azar ya elegido</h3>
+        <p>Quien no quiera elegir puede entrar directamente. Si el primero viniera siempre marcado, el prado se llenaría de luciérnagas amarillas.</p>
+        <p class="suave">Coste: al recargar la página cambia el color propuesto.</p></div></li>
+      <li data-decision><span class="etiqueta">D6</span><div>
+        <h3>Controles nativos y tres paradas de Tab</h3>
+        <p>Nombre, colores y botón. El cursor empieza en el nombre. Los colores son botones de opción: cuentan como una sola parada y se recorren con las flechas. Intro entra desde cualquiera de las tres.</p>
+        <p class="suave">Coste: al empezar en el campo, un lector de pantalla se salta lo que hay encima, y un móvil puede abrir el teclado.</p></div></li>
+      <li data-decision><span class="etiqueta">D7</span><div>
+        <h3>La vista previa imita el prado, no la página</h3>
+        <p>Fondo oscuro también en tema claro, con el nombre encima y la misma proporción entre luciérnaga y letra que en el juego. El halo es plano; en el juego es un brillo difuminado y el nombre queda algo más cerca. Los lectores de pantalla la omiten porque repite lo que ya dicen los campos.</p>
+        <p class="suave">Coste: es un dibujo aparte y puede desviarse del juego si este cambia.</p></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Lo que dejé fuera a propósito</h2>
+    <ul class="lista">
+      <li data-fuera><span class="etiqueta">F1</span><div>
+        <h3>La conexión real</h3>
+        <p>No toqué <code>public/index.html</code>, <code>servidor.ts</code> ni <code>motor.ts</code>. El color no serviría de nada hasta que el servidor lo lea.</p></div></li>
+      <li data-fuera><span class="etiqueta">F2</span><div>
+        <h3>«Conectando…» y el fallo de conexión</h3>
+        <p>La versión real sí los necesita: el servidor se ha caído en clase (#26) y el cliente actual no avisa. Lo mínimo sería un mensaje junto al botón, conservando lo escrito, y poder reintentar.</p></div></li>
+      <li data-fuera><span class="etiqueta">F3</span><div>
+        <h3>Marcar los colores ocupados</h3>
+        <p>Antes de entrar no hay forma de saberlos: <code>/salud</code> solo da el número de jugadores, y el estado de la partida llega cuando ya estás dentro.</p></div></li>
+      <li data-fuera><span class="etiqueta">F4</span><div>
+        <h3>Recordar tu nombre y color</h3>
+        <p>Sería cómodo, pero en un equipo compartido de clase aparecería el nombre de la persona anterior.</p></div></li>
+      <li data-fuera><span class="etiqueta">F5</span><div>
+        <h3>Elegir sala o entrar a mirar</h3>
+        <p>Son los tickets #14 y #19. Hoy hay una sola partida y todo el que se conecta juega.</p></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Preguntas abiertas</h2>
+    <p>P1 y P2 hay que responderlas antes de programar el color. Las demás pueden esperar a la pantalla real.</p>
+    <ol class="lista">
+      <li data-pregunta><span class="etiqueta">P1</span><div>
+        <h3>¿Cómo le llega el color al servidor y qué hace si no es válido?</h3>
+        <p><strong>Propongo</strong> enviarlo junto al nombre, <code>/ws?nombre=…&amp;color=…</code>, y aceptarlo solo si está en <code>COLORES</code>. Si falta o no está, se asigna por orden de llegada, como hoy. Sin esa comprobación, cualquiera podría enviar un texto arbitrario que se reenviaría a todos.</p></div></li>
+      <li data-pregunta><span class="etiqueta">P2</span><div>
+        <h3>¿Pueden dos jugadores llevar el mismo color?</h3>
+        <p>Hoy ya ocurre: con el noveno jugador, y también antes si alguien sale y entra otro. <strong>Propongo</strong> permitirlo. Con colores únicos solo cabrían 8, y en clase ha habido 9 a la vez.</p></div></li>
+      <li data-pregunta><span class="etiqueta">P3</span><div>
+        <h3>¿«anónima» o «luciérnaga-42» para quien no escribe nombre?</h3>
+        <p>El servidor pone lo primero. El cliente actual se adelanta y envía lo segundo, con un número al azar del 0 al 99. <strong>Propongo</strong> «anónima» por ser más simple; si suele haber varias a la vez, el número las distingue mejor.</p></div></li>
+      <li data-pregunta><span class="etiqueta">P4</span><div>
+        <h3>¿Qué pasa con los enlaces que ya llevan <code>?nombre=Ana</code>?</h3>
+        <p>Hoy entran directamente con ese nombre. <strong>Propongo</strong> que rellenen el campo y muestren la pantalla, para poder elegir color. Si alguien los usa para entrar sin pasos, convendría respetarlo.</p></div></li>
+      <li data-pregunta><span class="etiqueta">P5</span><div>
+        <h3>¿Importa que dos personas usen el mismo nombre?</h3>
+        <p>El servidor las distingue por su <code>id</code>, pero en el marcador se ven iguales. <strong>Propongo</strong> permitirlo y resolver antes el #15, para que al menos sepas cuál eres tú.</p></div></li>
+    </ol>
+  </section>
+</main>
+<script>
+  // Copia de COLORES en src/motor.ts; los nombres solo existen aquí.
+  const COLORES = {
+    "#facc15": "Amarillo", "#4ade80": "Verde", "#38bdf8": "Celeste", "#f472b6": "Rosa",
+    "#fb923c": "Naranja", "#a78bfa": "Violeta", "#2dd4bf": "Turquesa", "#f87171": "Coral",
+  };
+  const $ = (id) => document.getElementById(id);
+  const form = $("entrada"), campo = $("nombre");
+
+  $("colores").innerHTML = Object.entries(COLORES).map(([hex, nombre]) =>
+    `<label><input type="radio" name="color" value="${hex}"><span class="muestra" style="background:${hex}"></span>${nombre}</label>`).join("");
+  const opciones = form.elements.color;
+  opciones[Math.floor(Math.random() * opciones.length)].checked = true;
+
+  const nombreFinal = () => campo.value.trim().slice(0, 16) || "anónima"; // igual que unir() en motor.ts
+
+  function pintar() {
+    $("rotulo").textContent = nombreFinal();
+    $("bicho").setAttribute("fill", opciones.value);
+  }
+  form.addEventListener("input", pintar);
+  pintar();
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    $("saludo").textContent = `Entras como ${nombreFinal()}`;
+    $("peticion").textContent = "/ws?" + new URLSearchParams({ nombre: nombreFinal(), color: opciones.value });
+    $("elegido").textContent = `el ${COLORES[opciones.value].toLowerCase()} que elegiste`;
+    form.hidden = true;
+    $("dentro").hidden = false;
+    $("saludo").focus();
+  });
+  $("volver").addEventListener("click", () => {
+    $("dentro").hidden = true;
+    form.hidden = false;
+    campo.focus();
+  });
+</script>
+</body>
+</html>

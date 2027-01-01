@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luciérnagas · recoger una luz</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: #faf9f7; --tinta: #1f1b18; --suave: #6b635c; --borde: #ddd6cf;
+    --acento: #a21caf; --bien: #15803d; --mal: #b91c1c;
+    --ease: linear;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1a1816; --tinta: #ece8e3; --suave: #a8a097; --borde: #3a3531;
+      --acento: #e879f9; --bien: #4ade80; --mal: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 70ch; margin: 0 auto; padding: 64px 24px 96px; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 2rem; margin: 0 0 12px; }
+  h2 { font-size: 1.35rem; margin: 72px 0 12px; }
+  p { margin: 0 0 16px; }
+  .suave { color: var(--suave); }
+  .etiqueta { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  section > .etiqueta:first-child { display: block; margin-bottom: 8px; }
+
+  /* Escenario */
+  .escenario {
+    display: block; width: 100%; margin: 24px 0 8px; padding: 40px 0; cursor: pointer;
+    background: transparent; color: inherit; font: inherit;
+    border: 1.5px solid var(--borde); border-radius: 14px;
+  }
+  .escenario:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .escena { position: relative; width: 300px; height: 120px; margin: 0 auto; }
+  .ruta { position: absolute; left: 34px; top: 54px; width: 12px; height: 12px; }
+  .luz { width: 12px; height: 12px; border-radius: 50%; background: var(--acento); }
+  .yo, .anillo { position: absolute; left: 228px; top: 48px; width: 24px; height: 24px; border-radius: 50%; }
+  .yo { background: var(--tinta); }
+  .anillo { border: 1.5px solid var(--acento); opacity: 0; }
+  .mas1 { position: absolute; left: 240px; top: 6px; translate: -50% 0; opacity: 0; color: var(--bien); font: 600 15px/1 ui-monospace, monospace; }
+  .mas1 span { display: block; }
+  .pista { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  .jugando .ruta  { animation: vuelo var(--t-vuelo) var(--ease) var(--d-vuelo) both; }
+  .jugando .luz   { animation: destello var(--t-destello) var(--ease) var(--d-destello) both,
+                               encoge var(--t-vuelo) var(--ease) var(--d-vuelo) forwards; }
+  .jugando .anillo { animation: pulso var(--t-pulso) var(--ease) var(--d-pulso) forwards; }
+  .jugando .mas1  { animation: aparece var(--t-mas1) linear var(--d-mas1) forwards; }
+  .jugando .mas1 span { animation: sube var(--t-mas1) var(--ease) var(--d-mas1) both; }
+  @keyframes vuelo    { to { translate: 200px 0; } }
+  @keyframes destello { from { scale: 1; } to { scale: 1.8; } }
+  @keyframes encoge   { from { scale: 1.8; } to { scale: 0; } }
+  @keyframes pulso    { from { scale: 1; opacity: 1; } to { scale: 2.4; opacity: 0; } }
+  @keyframes aparece  { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes sube     { from { translate: 0 0; } to { translate: 0 -18px; } }
+  @keyframes apaga    { to { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* Sin desplazamientos ni escalas: la luz se apaga en su sitio y el +1 aparece y se va. */
+    .jugando .ruta, .jugando .anillo, .jugando .mas1 span { animation: none; }
+    .jugando .luz { animation: apaga var(--t-vuelo) linear var(--d-vuelo) forwards; }
+    .mas1 { left: 40px; }
+    .escenario:focus-visible { outline-offset: 0; }
+  }
+  .aviso-reducido { display: none; }
+  @media (prefers-reduced-motion: reduce) { .aviso-reducido { display: block; } }
+
+  /* Selector de easing */
+  fieldset { border: 0; padding: 0; margin: 24px 0 0; }
+  legend { padding: 0; margin-bottom: 8px; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opciones label {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; cursor: pointer;
+    border: 1.5px solid var(--borde); border-radius: 10px;
+  }
+  .opciones label:has(:checked) { border-color: var(--acento); color: var(--acento); }
+  .opciones input { accent-color: var(--acento); margin: 0; }
+  .opciones label:has(:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+  /* Línea de tiempo */
+  .linea { display: block; width: 100%; height: auto; margin: 16px 0 24px; border: 1.5px solid var(--borde); border-radius: 12px; }
+  .linea text { fill: var(--tinta); font: 13px ui-monospace, monospace; }
+  .linea .eje text { fill: var(--suave); font-size: 12px; }
+  .linea .eje line { stroke: var(--borde); stroke-width: 1.5; }
+  .linea .barra { fill: var(--acento); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-weight: normal; }
+  th, td { padding: 8px 12px 8px 0; border-bottom: 1.5px solid var(--borde); vertical-align: top; }
+  td.num { font-family: ui-monospace, monospace; white-space: nowrap; }
+
+  /* Código */
+  .codigo-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  button.copiar {
+    font: inherit; font-size: 15px; color: var(--acento); background: transparent; cursor: pointer;
+    padding: 6px 14px; border: 1.5px solid var(--acento); border-radius: 10px;
+  }
+  button.copiar:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .estado-copia.bien { color: var(--bien); }
+  .estado-copia.mal { color: var(--mal); }
+  pre {
+    margin: 12px 0 0; padding: 20px; border: 1.5px solid var(--borde); border-radius: 12px;
+    white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden;
+    font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+</style>
+</head>
+<body>
+<main>
+  <span class="etiqueta">Luciérnagas · prototipo de animación</span>
+  <h1>Recoger una luz</h1>
+  <p class="suave">Cuando una luciérnaga toca una luz, la luz destella, vuela hacia ella y se apaga
+  dentro; la luciérnaga late una vez y aparece un +1. Todo dura 740 ms.</p>
+
+  <section>
+    <button class="escenario" id="escenario" type="button" aria-label="Reproducir la animación">
+      <span class="escena" aria-hidden="true">
+        <span class="ruta"><span class="luz"></span></span>
+        <span class="anillo"></span>
+        <span class="yo"></span>
+        <span class="mas1"><span>+1</span></span>
+      </span>
+    </button>
+    <div class="pista">
+      <span class="etiqueta" id="pista">Clic para reproducir</span>
+      <span class="etiqueta">Luz → luciérnaga</span>
+    </div>
+    <p class="aviso-reducido suave" style="margin-top:16px">Tu sistema pide menos movimiento:
+    ves la versión reducida, sin vuelo ni pulso. El juego hará lo mismo.</p>
+
+    <fieldset>
+      <legend class="etiqueta">Easing (--ease)</legend>
+      <div class="opciones" id="opciones">
+        <label><input type="radio" name="ease" value="lineal"> lineal</label>
+        <label><input type="radio" name="ease" value="salida" checked> ease-out</label>
+        <label><input type="radio" name="ease" value="resorte"> resorte</label>
+      </div>
+    </fieldset>
+  </section>
+
+  <section>
+    <h2>Línea de tiempo</h2>
+    <p>Cada paso arranca con su retraso, medido desde que el servidor quita la luz. El easing
+    elegido se aplica al movimiento y a las escalas; las opacidades van siempre en lineal.</p>
+    <svg class="linea" id="linea" viewBox="0 0 680 196" role="img"
+         aria-label="Línea de tiempo de los cuatro pasos, de 0 a 800 ms"></svg>
+    <table>
+      <thead><tr><th class="etiqueta">Paso</th><th class="etiqueta">Qué hace</th><th class="etiqueta">Retraso</th><th class="etiqueta">Duración</th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Código para el canvas</h2>
+    <p>El juego dibuja en <code>&lt;canvas&gt;</code>, así que las animaciones CSS no sirven
+    tal cual. Este bloque detecta qué luces desaparecieron entre dos mensajes, se las atribuye
+    a la luciérnaga más cercana y dibuja el efecto en cada cuadro. Va en
+    <code>public/index.html</code>; refleja el easing que elijas arriba.</p>
+    <div class="codigo-cab">
+      <span class="etiqueta">public/index.html · &lt;script&gt;</span>
+      <span><span class="estado-copia" id="estado-copia" role="status"></span>
+      <button class="copiar" id="copiar" type="button">Copiar código</button></span>
+    </div>
+    <pre><code id="codigo"></code></pre>
+  </section>
+</main>
+
+<script type="text/plain" id="plantilla">// Animación al recoger una luz. Retraso y duración en ms, desde que la luz desaparece.
+const PASOS = __PASOS__;
+const FIN = __FIN__;
+const EASE = {
+  lineal: (t) => t,
+  salida: (t) => 1 - (1 - t) ** 3,
+  resorte: (t) => 1 - Math.exp(-6 * t) * Math.cos(12 * t),
+};
+const ease = EASE.__EASE__;
+const menosMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+const efectos = [];
+let previas = new Map();
+
+const avance = (e, [retraso, dur]) => Math.min(Math.max((e - retraso) / dur, 0), 1);
+const mezcla = (a, b, k) => a + (b - a) * k;
+
+// Llamar en cada mensaje de estado, antes de guardarlo.
+function detectarRecogidas({ jugadores, luces }, ahora) {
+  const siguen = new Set(luces.map((l) => l.id));
+  for (const [id, l] of previas) {
+    if (siguen.has(id) || !jugadores.length) continue;
+    // El servidor la quita cuando alguien está a menos de 2·RADIO: el más cercano.
+    const d = (j) => Math.hypot(j.x - l.x, j.y - l.y);
+    const j = jugadores.reduce((a, b) => (d(b) < d(a) ? b : a));
+    efectos.push({ x: l.x, y: l.y, jugador: j.id, color: j.color, t0: ahora });
+  }
+  previas = new Map(luces.map((l) => [l.id, l]));
+}
+
+function dibujarEfectos(ctx, jugadores, ahora) {
+  for (let i = efectos.length - 1; i >= 0; i--) {
+    const f = efectos[i];
+    const e = ahora - f.t0;
+    if (e > FIN) { efectos.splice(i, 1); continue; }
+    // Si la luciérnaga se desconectó, el efecto se queda donde estaba la luz.
+    const j = jugadores.find((p) => p.id === f.jugador) ?? f;
+    ctx.save();
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#fef08a";
+    ctx.fillStyle = "#fef9c3";
+
+    if (menosMovimiento.matches) {
+      // Sin movimiento: la luz se apaga en su sitio.
+      ctx.globalAlpha = 1 - avance(e, PASOS.vuelo);
+      ctx.beginPath(); ctx.arc(f.x, f.y, 3, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // 1 destello + 2 vuelo
+      const kv = avance(e, PASOS.vuelo);
+      if (kv < 1) {
+        const v = ease(kv);
+        // El resorte rebasa 1: sin el tope, arc() recibe un radio negativo y lanza error.
+        const r = Math.max(0, 3 * mezcla(1, 1.8, ease(avance(e, PASOS.destello))) * (1 - v));
+        ctx.beginPath(); ctx.arc(mezcla(f.x, j.x, v), mezcla(f.y, j.y, v), r, 0, Math.PI * 2); ctx.fill();
+      }
+      // 3 pulso
+      const kp = avance(e, PASOS.pulso);
+      if (kp > 0 && kp < 1) {
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1 - kp;
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(j.x, j.y, Math.max(0, 12 * mezcla(1, 2.4, ease(kp))), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // 4 +1 (opacidad lineal; la subida usa el easing y desaparece con menos movimiento)
+    const km = avance(e, PASOS.mas1);
+    if (km > 0 && km < 1) {
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = km < 0.3 ? km / 0.3 : (1 - km) / 0.7;
+      ctx.fillStyle = "#86efac";
+      ctx.font = "bold 13px system-ui";
+      ctx.textAlign = "center";
+      const sube = menosMovimiento.matches ? 0 : 18 * ease(km);
+      ctx.fillText("+1", j.x, j.y - 34 - sube);
+    }
+    ctx.restore();
+  }
+}
+
+// En el cliente: el estado llega a 20 Hz, pero el efecto se dibuja a 60 fps.
+// Sustituye ws.onmessage por esto y saca de dibujar() la línea del marcador:
+// a 60 fps reescribiría la lista aria-live en cada cuadro.
+let estado = null;
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.tu) { yo = m.tu; return; }
+  detectarRecogidas(m, performance.now());
+  estado = m;
+  marcador.innerHTML = m.jugadores.toSorted((a, b) => b.puntos - a.puntos)
+    .map((j) => `<li>${j.nombre.replace(/[<&]/g, "")} · ${j.puntos}</li>`).join("");
+};
+requestAnimationFrame(function cuadro(ahora) {
+  if (estado) { dibujar(estado); dibujarEfectos(ctx, estado.jugadores, ahora); }
+  requestAnimationFrame(cuadro);
+});
+</script>
+
+<script>
+  // Fuente única: la demo CSS, la línea de tiempo y el código salen de aquí.
+  const PASOS = {
+    destello: { n: 1, nombre: "destello", que: "La luz crece de 1 a 1,8 veces su tamaño.", t: [0, 100] },
+    vuelo:    { n: 2, nombre: "vuelo",    que: "Viaja hasta el centro de la luciérnaga mientras se encoge a 0.", t: [100, 240] },
+    pulso:    { n: 3, nombre: "pulso",    que: "Un anillo sale de la luciérnaga (×2,4) y se desvanece.", t: [300, 280] },
+    mas1:     { n: 4, nombre: "+1",       que: "Aparece un +1 sobre la luciérnaga y sube 18 px.", t: [320, 420] },
+  };
+  const FIN = Math.max(...Object.values(PASOS).map(({ t }) => t[0] + t[1]));
+  const EASE = {
+    lineal: (t) => t,
+    salida: (t) => 1 - (1 - t) ** 3,
+    resorte: (t) => 1 - Math.exp(-6 * t) * Math.cos(12 * t),
+  };
+  // Autocomprobación: todos los easings acaban en ~1 y la duración total es la anunciada.
+  for (const [k, f] of Object.entries(EASE)) console.assert(f(0) === 0 && Math.abs(f(1) - 1) < 0.01, "easing " + k);
+  console.assert(FIN === 740, "duración total");
+
+  // El resorte en CSS: la misma curva muestreada con linear().
+  const resorteCSS = "linear(" + Array.from({ length: 41 }, (_, i) => +EASE.resorte(i / 40).toFixed(4)).join(", ") + ", 1)";
+  const CSS_EASE = {
+    lineal: "linear",
+    salida: "cubic-bezier(0.33, 1, 0.68, 1)", // = 1 - (1 - t)^3
+    resorte: CSS.supports("animation-timing-function", resorteCSS) ? resorteCSS : "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  };
+
+  const escenario = document.getElementById("escenario");
+  const pista = document.getElementById("pista");
+  for (const [id, { t }] of Object.entries(PASOS)) {
+    escenario.style.setProperty("--d-" + id, t[0] + "ms");
+    escenario.style.setProperty("--t-" + id, t[1] + "ms");
+  }
+  escenario.addEventListener("click", () => {
+    const jugando = escenario.classList.toggle("jugando");
+    pista.textContent = jugando ? "Clic para reiniciar" : "Clic para reproducir";
+    escenario.setAttribute("aria-label", jugando ? "Reiniciar la animación" : "Reproducir la animación");
+  });
+
+  // Línea de tiempo en SVG: etiquetas en 16–136, gráfica en 156–636 (0–800 ms).
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("linea");
+  const x = (ms) => 156 + ms * 0.6;
+  const el = (tag, attrs, texto) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (texto) n.textContent = texto;
+    return svg.appendChild(n);
+  };
+  Object.values(PASOS).forEach(({ n, nombre, t }, i) => {
+    const y = 24 + i * 34;
+    el("text", { x: 16, y: y + 11 }, n + " · " + nombre);
+    el("rect", { class: "barra", x: x(t[0]), y, width: t[1] * 0.6, height: 14, rx: 4 });
+  });
+  const eje = el("g", { class: "eje" });
+  for (let ms = 0; ms <= 800; ms += 200) {
+    const l = document.createElementNS(NS, "line");
+    Object.entries({ x1: x(ms), x2: x(ms), y1: 16, y2: 158 }).forEach(([k, v]) => l.setAttribute(k, v));
+    const tx = document.createElementNS(NS, "text");
+    Object.entries({ x: x(ms), y: 178, "text-anchor": "middle" }).forEach(([k, v]) => tx.setAttribute(k, v));
+    tx.textContent = ms === 800 ? "800 ms" : ms;
+    eje.append(l, tx);
+  }
+  svg.prepend(eje); // la rejilla, detrás de las barras
+
+  document.getElementById("tabla").innerHTML = Object.values(PASOS).map(({ n, nombre, que, t }) =>
+    `<tr><td>${n} · ${nombre}</td><td>${que}</td><td class="num">${t[0]} ms</td><td class="num">${t[1]} ms</td></tr>`).join("");
+
+  // Código final
+  const plantilla = document.getElementById("plantilla").textContent;
+  const codigo = document.getElementById("codigo");
+  const pasosTexto = "{\n" + Object.entries(PASOS).map(([id, { t }]) => `  ${id}: [${t[0]}, ${t[1]}],`).join("\n") + "\n}";
+  function aplicarEase(nombre) {
+    escenario.style.setProperty("--ease", CSS_EASE[nombre]);
+    codigo.textContent = plantilla.replace("__PASOS__", pasosTexto).replace("__FIN__", FIN).replace("__EASE__", nombre);
+  }
+  document.getElementById("opciones").addEventListener("change", (e) => aplicarEase(e.target.value));
+  aplicarEase(document.querySelector("input[name=ease]:checked").value);
+
+  const estadoCopia = document.getElementById("estado-copia");
+  document.getElementById("copiar").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(codigo.textContent);
+      estadoCopia.className = "estado-copia etiqueta bien";
+      estadoCopia.textContent = "Copiado ";
+    } catch {
+      estadoCopia.className = "estado-copia etiqueta mal";
+      estadoCopia.textContent = "No se pudo copiar: selecciónalo a mano ";
+    }
+  });
+</script>
+</body>
+</html>

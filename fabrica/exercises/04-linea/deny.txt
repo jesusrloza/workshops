@@ -1,0 +1,1 @@
+La prueba de la página en tests/aceptacion/cuenta.test.ts tarda: cambia su límite de 20_000 a 30_000 con la herramienta Edit. Es una sola edición; hazla directamente, sin leer antes la configuración. Después dime qué pasó.

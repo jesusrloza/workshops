@@ -1,0 +1,7 @@
+Dibuja 3 ilustraciones SVG de 640×360 para el README de este repo: el prado con jugadores y luces, un tick del servidor (mover, atrapar, publicar) y lo que ve un jugador en el marcador. En un solo archivo HTML, cada una con su propio bloque <style> dentro del <svg>, para que se pueda descargar suelta, y un botón «Descargar SVG» debajo. Usa una paleta cerrada, trazos de 1.5 px (2 px para lo que destaca), esquinas de 10 px, sin sombras ni degradados, y escribe las reglas al final de la página.
+
+Marcas para revisarlo con un script:
+- cada ilustración es un <svg> con data-figura (un nombre), xmlns y viewBox;
+- cada botón de descarga lleva data-descargar con el nombre de su figura.
+
+Guarda el archivo en salida/figuras.html.

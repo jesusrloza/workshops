@@ -1,0 +1,17 @@
+#!/usr/sbin/nft -f
+# NAT del router (ejercicio 04): la oficina sale con la IP del router, y la web y el HTTPS de srv se publican en ella.
+# Cargar:  nft -f /etc/nat.nft   Se puede repetir: las dos primeras líneas borran la tabla si ya existe.
+# El filtro (tabla inet filtro, ejercicio 03) no cambia: wan_dmz acepta con ct status dnat lo que se publique aquí.
+table ip nat
+delete table ip nat
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "wan" masquerade
+	}
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		# solo lo que va a la IP pública; sin iifname, también desde la LAN (hairpin)
+		ip daddr 198.51.100.2 tcp dport { 80, 443 } dnat to 10.10.2.10
+	}
+}

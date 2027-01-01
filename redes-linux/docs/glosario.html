@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glosario · Redes Linux</title>
+<link rel="stylesheet" href="assets/style.css"><style>:root{--bg:light-dark(#f5f8fb,#0b131c);--surface:light-dark(#ffffff,#111c27);--surface-2:light-dark(#eef3f8,#172634);--border:light-dark(#dbe4ee,#263849);--text:light-dark(#13202e,#e6eef6);--muted:light-dark(#556273,#9fb0c2);--accent:light-dark(#0369a1,#38bdf8);--accent-soft:light-dark(#e0f2fe,#0c2a3d);--accent-text:light-dark(#075985,#7dd3fc);--accent-2:light-dark(#4f46e5,#818cf8);--code-bg:light-dark(#0f1a26,#070d14);--code-text:light-dark(#e6eef6,#e6eef6);--code-muted:light-dark(#8ea3b8,#7d93a9);--code-prompt:light-dark(#38bdf8,#38bdf8);--goal:light-dark(#0369a1,#38bdf8);--goal-bg:light-dark(#eef7fd,#0d2231);--dg-bg:light-dark(#f8fbfd,#0e1720);--dg-box:light-dark(#ffffff,#15212d);--dg-line:light-dark(#a3b4c5,#3d5266);--dg-text:light-dark(#13202e,#e6eef6);--dg-muted:light-dark(#556273,#9fb0c2);--dg-arrow:light-dark(#45556a,#b3c3d4);--dg-p:light-dark(#0284c7,#38bdf8);--dg-p-fill:light-dark(#e0f2fe,#0c2a3d);}</style>
+<script>try{var t=localStorage.getItem('lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false"><svg class="icon i-menu " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="index.html"><span><svg class="icon i-network " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg></span> Redes Linux</a>
+  <a class="home-link" href="../../index.html" title="Ver todos los talleres"><svg class="icon i-wrench " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span>Talleres</span></a>
+  <button class="theme-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="icon i-moon " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="icon i-sun " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Módulos"><p class="nav-group">Empieza aquí</p><ul><li><a href="00-conceptos.html" data-slug="00-conceptos"><span class="nav-num">00</span><span class="nav-title">Conceptos: el mapa antes de empezar</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="00b-laboratorio.html" data-slug="00b-laboratorio"><span class="nav-num">00b</span><span class="nav-title">El laboratorio: equipos, switches y cómo entrar en ellos</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Fundamentos</p><ul><li><a href="01-tu-maquina.html" data-slug="01-tu-maquina"><span class="nav-num">01</span><span class="nav-title">Tu máquina en la red</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="02-subredes.html" data-slug="02-subredes"><span class="nav-num">02</span><span class="nav-title">Direcciones y subredes</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="03-capa2.html" data-slug="03-capa2"><span class="nav-num">03</span><span class="nav-title">Capa 2: dos equipos en un switch</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="04-router.html" data-slug="04-router"><span class="nav-num">04</span><span class="nav-title">Capa 3: un router entre dos redes</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Transporte y servicios</p><ul><li><a href="05-icmp-mtu.html" data-slug="05-icmp-mtu"><span class="nav-num">05</span><span class="nav-title">ICMP y MTU: los mensajes de la red y el tamaño de los paquetes</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="06-tcp-udp.html" data-slug="06-tcp-udp"><span class="nav-num">06</span><span class="nav-title">TCP y UDP: puertos, conexiones y el saludo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="07-nat.html" data-slug="07-nat"><span class="nav-num">07</span><span class="nav-title">NAT: salir a internet con una sola IP</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="08-dhcp.html" data-slug="08-dhcp"><span class="nav-num">08</span><span class="nav-title">DHCP: que cada equipo se configure solo</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="09-dns.html" data-slug="09-dns"><span class="nav-num">09</span><span class="nav-title">DNS: nombres en lugar de números</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="10-http-tls.html" data-slug="10-http-tls"><span class="nav-num">10</span><span class="nav-title">HTTP y TLS: la web, en claro y cifrada</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Avanzado</p><ul><li><a href="11-ipv6.html" data-slug="11-ipv6"><span class="nav-num">11</span><span class="nav-title">IPv6: la oficina en doble pila</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="12-red-a-mano.html" data-slug="12-red-a-mano"><span class="nav-num">12</span><span class="nav-title">La red a mano: namespaces, cables, switches y VLANs</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="13-ospf.html" data-slug="13-ospf"><span class="nav-num">13</span><span class="nav-title">OSPF: dos sedes que se encuentran solas</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="14-diagnostico.html" data-slug="14-diagnostico"><span class="nav-num">14</span><span class="nav-title">Rendimiento y diagnóstico: medir antes de opinar</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Reto final</p><ul><li><a href="15-reto-sede2.html" data-slug="15-reto-sede2"><span class="nav-num">15</span><span class="nav-title">Reto: monta la sede 2</span><span class="nav-done" aria-hidden="true"></span></a></li></ul><p class="nav-group">Referencia</p><ul><li><a href="cheatsheet.html" data-slug="cheatsheet"><span class="nav-num"><svg class="icon i-clipboard-list " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nav-title">Cheat sheet</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="glosario.html" aria-current="page" data-slug="glosario"><span class="nav-num"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span class="nav-title">Glosario</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="troubleshooting.html" data-slug="troubleshooting"><span class="nav-num"><svg class="icon i-stethoscope " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span class="nav-title">Troubleshooting</span><span class="nav-done" aria-hidden="true"></span></a></li><li><a href="facilitador.html" data-slug="facilitador"><span class="nav-num"><svg class="icon i-presentation " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span class="nav-title">Guía del facilitador</span><span class="nav-done" aria-hidden="true"></span></a></li></ul></nav>
+  <main id="main">
+    <div class="page-progress"></div>
+    <article class="content">
+<h1><span class="h1-icon"><svg class="icon i-book-open " viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span> Glosario</h1>
+<aside class="callout note"><svg class="icon i-info c-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><p>Los términos del taller en una o dos frases, con un enlace al sitio donde se ven en práctica. En la guía HTML, la <strong>primera vez</strong> que aparece uno en cada página está subrayado con puntos: pasa el ratón por encima, tócalo o pulsa Enter sobre él para ver la definición sin salir de la página.</p></aside>
+<h2 id="modelos-y-capas">Modelos y capas</h2>
+<h3 id="modelo-osi">Modelo OSI</h3>
+<p><em>También:</em> <code>OSI</code></p>
+<p>Modelo de referencia que divide la comunicación en red en 7 capas, de la física (1) a la aplicación (7). No se implementa tal cual, pero es el vocabulario común: "switch de capa 2", "firewall de capa 7". Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="tcpip">TCP/IP</h3>
+<p>El conjunto de protocolos de internet y su modelo de 4 capas: acceso a la red, internet (IP), transporte (TCP y UDP) y aplicación. Es el que usan de verdad los sistemas. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="encapsulación">Encapsulación</h3>
+<p>Al enviar, cada capa añade su cabecera delante de lo que le entrega la capa de arriba; al recibir, cada una quita la suya. Por eso una captura muestra Ethernet, dentro IP y dentro TCP o ICMP. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h3 id="trama">Trama</h3>
+<p><em>También:</em> <code>tramas</code></p>
+<p>Lo que viaja por la capa de enlace: una cabecera Ethernet (MAC de origen y de destino, y qué lleva dentro) y su contenido. Es lo que reparte un switch. Ver <a href="03-capa2.html">03 · Capa 2</a>.</p>
+<h3 id="cabecera">Cabecera</h3>
+<p><em>También:</em> <code>cabeceras</code></p>
+<p>Los datos de control que cada capa pone delante de su contenido: direcciones, puertos, TTL, tipo de lo que va dentro… <code>tcpdump -v</code> las muestra enteras. Ver <a href="00-conceptos.html">00 · Conceptos</a>.</p>
+<h2 id="interfaces-y-direcciones">Interfaces y direcciones</h2>
+<h3 id="interfaz-de-red">Interfaz de red</h3>
+<p><em>También:</em> <code>interfaz</code> · <code>interfaces</code></p>
+<p>Cada punto por el que un equipo se conecta a una red: una tarjeta física, la WiFi, un cable virtual o el loopback. <code>ip link</code> las lista. Ver <a href="01-tu-maquina.html">01, paso 1</a>.</p>
+<h3 id="loopback">Loopback</h3>
+<p>La interfaz <code>lo</code>: una red interna del propio equipo, siempre con <code>127.0.0.1</code>. Lo que se envía por ella no sale del equipo. Ver <a href="00b-laboratorio.html">00b, paso 5</a>.</p>
+<h3 id="dirección-mac">Dirección MAC</h3>
+<p><em>También:</em> <code>MAC</code> · <code>MACs</code></p>
+<p>Dirección de capa 2 de una interfaz, de 48 bits (<code>0e:c0:13:58:68:38</code>). Solo tiene sentido dentro de la red local: no cruza routers. Ver <a href="03-capa2.html">03 · Capa 2</a>.</p>
+<h3 id="ipv4">IPv4</h3>
+<p>Dirección de capa 3 de 32 bits, escrita como cuatro números de 0 a 255 (<code>10.10.1.20</code>). Va siempre con un prefijo que dice qué parte es la red. Ver <a href="02-subredes.html">02 · Subredes</a>.</p>
+<h3 id="ipv6">IPv6</h3>
+<p>La versión de IP con direcciones de 128 bits, en hexadecimal (<code>fe80::9071:b7ff:fe5d:37cd</code>). Linux la activa por defecto en todas las interfaces. Se trabaja en el bloque 3. Ver <a href="00b-laboratorio.html">00b, paso 5</a>.</p>
+<h3 id="prefijo">Prefijo</h3>
+<p><em>También:</em> <code>CIDR</code> · <code>prefijos</code></p>
+<p>El <code>/24</code> de <code>10.10.1.20/24</code>: cuántos bits de la izquierda identifican la red. El resto identifica al equipo dentro de ella. Ver <a href="02-subredes.html">02, paso 3</a>.</p>
+<h3 id="máscara-de-red">Máscara de red</h3>
+<p><em>También:</em> <code>máscara</code></p>
+<p>El prefijo escrito como dirección: <code>/24</code> es <code>255.255.255.0</code>. Es la forma antigua, pero aún aparece en muchas configuraciones. Ver <a href="02-subredes.html">02, paso 3</a>.</p>
+<h3 id="dirección-de-red">Dirección de red</h3>
+<p>La primera dirección de una red (todos los bits de equipo a 0), que da nombre a la red: <code>10.10.1.0/24</code>. No se asigna a ningún equipo. Ver <a href="02-subredes.html">02, paso 3</a>.</p>
+<h3 id="broadcast">Broadcast</h3>
+<p>La dirección que llega a todos los equipos de una red: en IPv4, la última de la red (<code>10.10.1.255</code>); en Ethernet, la MAC <code>ff:ff:ff:ff:ff:ff</code>. Un switch reparte el broadcast por todos sus puertos. Ver <a href="02-subredes.html">02, paso 3</a> y <a href="03-capa2.html">03, paso 7</a>.</p>
+<h3 id="subred">Subred</h3>
+<p><em>También:</em> <code>subredes</code></p>
+<p>Cada trozo en que se divide una red alargando el prefijo: <code>10.20.0.0/24</code> en cuatro <code>/26</code>. Sirve para separar equipos por función o por nivel de confianza. Ver <a href="02-subredes.html">02, paso 6</a>.</p>
+<h3 id="rangos-privados">Rangos privados</h3>
+<p><em>También:</em> <code>RFC 1918</code></p>
+<p><code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> y <code>192.168.0.0/16</code>: direcciones para redes internas, que no existen en internet. Para salir, un router las traduce con NAT. Ver <a href="02-subredes.html">02, paso 5</a>.</p>
+<h3 id="link-local">Link-local</h3>
+<p><em>También:</em> <code>enlace local</code></p>
+<p>Direcciones que solo valen en la red local y que el equipo se pone solo: <code>169.254.x.x</code> en IPv4 (señal de que DHCP falló) y <code>fe80::…</code> en IPv6. Ver <a href="02-subredes.html">02, paso 5</a>.</p>
+<h2 id="rutas-y-equipos-de-red">Rutas y equipos de red</h2>
+<h3 id="tabla-de-rutas">Tabla de rutas</h3>
+<p>La lista que consulta un equipo para decidir por dónde envía cada paquete: para cada red de destino, por qué interfaz y a través de qué router. <code>ip route</code> la muestra. Ver <a href="01-tu-maquina.html">01, paso 3</a>.</p>
+<h3 id="ruta-por-defecto">Ruta por defecto</h3>
+<p><em>También:</em> <code>rutas por defecto</code></p>
+<p>La ruta <code>default</code> (<code>0.0.0.0/0</code>): la que se usa cuando ninguna otra encaja. Si hay varias que encajan, gana la de prefijo más largo. Ver <a href="04-router.html">04, paso 3</a>.</p>
+<h3 id="puerta-de-enlace">Puerta de enlace</h3>
+<p><em>También:</em> <code>gateway</code></p>
+<p>El router al que un equipo entrega lo que no es de su red: el <code>via</code> de su ruta por defecto. Ver <a href="04-router.html">04, paso 3</a>.</p>
+<h3 id="router">Router</h3>
+<p><em>También:</em> <code>routers</code> · <code>enrutador</code></p>
+<p>Equipo con interfaces en varias redes que reenvía paquetes de una a otra según su tabla de rutas. Trabaja en la capa 3 y resta 1 al TTL de cada paquete que reenvía. Ver <a href="04-router.html">04 · Router</a>.</p>
+<h3 id="switch">Switch</h3>
+<p><em>También:</em> <code>switches</code></p>
+<p>Equipo de capa 2 que une los equipos de una red local. Aprende en qué puerto está cada MAC y envía cada trama solo por ese puerto; el broadcast lo envía por todos. Ver <a href="03-capa2.html">03, paso 7</a>.</p>
+<h3 id="bridge">Bridge</h3>
+<p><em>También:</em> <code>bridges</code></p>
+<p>Un switch hecho por software dentro del kernel de Linux. Cada red de Podman es un bridge. Ver <a href="00b-laboratorio.html">00b, paso 3</a>.</p>
+<h3 id="veth">Veth</h3>
+<p><em>También:</em> <code>veth</code></p>
+<p>Un par de interfaces virtuales unidas como los dos extremos de un cable: lo que entra por una sale por la otra. En el laboratorio, un extremo está dentro del equipo y el otro, en el switch. Ver <a href="03-capa2.html">03, paso 7</a>.</p>
+<h3 id="network-namespace">Network namespace</h3>
+<p><em>También:</em> <code>netns</code> · <code>namespace de red</code></p>
+<p>Una pila de red aislada dentro de un mismo Linux: sus propias interfaces, IPs, rutas y firewall. Cada equipo del laboratorio tiene la suya. Ver <a href="00-conceptos.html">00 · Conceptos</a> y, hechos a mano, <a href="12-red-a-mano.html">12, paso 2</a>.</p>
+<h3 id="reenvío-ip">Reenvío IP</h3>
+<p><em>También:</em> <code>ip_forward</code> · <code>net.ipv4.ip_forward</code></p>
+<p>El ajuste del kernel que convierte un Linux en router: con <code>0</code> (por defecto) descarta los paquetes que no son para él; con <code>1</code> los reenvía. Ver <a href="04-router.html">04, paso 4</a>.</p>
+<h3 id="dmz">DMZ</h3>
+<p><em>Zona desmilitarizada</em>: la red donde van los servidores que deben ser accesibles desde fuera, separada de la red interna para que, si caen, el atacante no llegue a todo. Ver <a href="04-router.html">04 · Router</a>.</p>
+<h2 id="protocolos">Protocolos</h2>
+<h3 id="arp">ARP</h3>
+<p><em>Address Resolution Protocol</em>: cómo un equipo averigua la MAC que corresponde a una IP de su red. Pregunta a todos por broadcast ("¿quién tiene 10.10.1.20?") y el dueño contesta solo al que preguntó. Ver <a href="03-capa2.html">03 · Capa 2</a>.</p>
+<h3 id="tabla-de-vecinos">Tabla de vecinos</h3>
+<p><em>También:</em> <code>caché ARP</code> · <code>ip neigh</code></p>
+<p>Donde un equipo guarda las MAC que ya averiguó con ARP, para no preguntar cada vez. Las entradas caducan (<code>STALE</code>) y se vuelven a comprobar. Ver <a href="03-capa2.html">03, paso 5</a>.</p>
+<h3 id="icmp">ICMP</h3>
+<p>El protocolo de los mensajes de control de IP: el ping (<em>echo request</em> y <em>echo reply</em>), "destino inalcanzable", "TTL agotado", <em>redirect</em>… Ver <a href="04-router.html">04 · Router</a>.</p>
+<h3 id="ttl">TTL</h3>
+<p><em>Time to live</em>: un contador en cada paquete IP (64 al salir de un Linux) que cada router reduce en 1. Si llega a 0, el router descarta el paquete y avisa al origen con ICMP. Evita que un paquete dé vueltas para siempre. En DNS, el TTL de un registro es otra cosa: cuántos segundos se puede guardar en caché (<a href="09-dns.html">09, paso 5</a>). Ver <a href="04-router.html">04, paso 6</a>.</p>
+<h3 id="traceroute">Traceroute</h3>
+<p>Herramienta que descubre los routers del camino hasta un destino: envía paquetes con TTL 1, 2, 3… y anota quién contesta cada vez que el TTL se agota. Ver <a href="04-router.html">04, paso 7</a>.</p>
+<h3 id="puerto-tcpudp">Puerto TCP/UDP</h3>
+<p><em>También:</em> <code>puertos abiertos</code> · <code>puerto abierto</code> · <code>puertos TCP</code> · <code>puertos UDP</code></p>
+<p>Número de 0 a 65535 que identifica a qué programa de un equipo va una conexión TCP o UDP: <code>22</code> SSH, <code>53</code> DNS, <code>443</code> HTTPS. Cada puerto abierto es superficie de ataque. Ver <a href="01-tu-maquina.html">01, paso 6</a>.</p>
+<h3 id="dns">DNS</h3>
+<p>El sistema que traduce nombres (<code>podman.io</code>) a direcciones IP, y otros datos (alias, servidor de correo…). Usa el puerto 53, sobre todo por UDP. Ver <a href="09-dns.html">09 · DNS</a>.</p>
+<h3 id="resolvedor">Resolvedor</h3>
+<p><em>También:</em> <code>resolvedores</code> · <code>resolvedor DNS</code></p>
+<p>El servidor DNS al que pregunta un equipo (el de <code>/etc/resolv.conf</code>), y que busca la respuesta por él y la guarda en caché. En Ubuntu hay uno local (<code>127.0.0.53</code>, de <code>systemd-resolved</code>). Ver <a href="09-dns.html">09, paso 4</a>.</p>
+<h3 id="nat">NAT</h3>
+<p><em>Network Address Translation</em>: un router cambia las direcciones de los paquetes al reenviarlos. Lo típico: muchos equipos con IPs privadas salen a internet con la IP pública del router. Ver <a href="07-nat.html">07 · NAT</a>.</p>
+<h3 id="dhcp">DHCP</h3>
+<p>El protocolo con el que un equipo pide automáticamente su IP, su prefijo, su puerta de enlace y su DNS al conectarse a una red. El servidor escucha en el puerto UDP 67. Ver <a href="08-dhcp.html">08 · DHCP</a>.</p>
+<h2 id="transporte">Transporte</h2>
+<h3 id="mtu">MTU</h3>
+<p><em>Maximum Transmission Unit</em>: el paquete IP más grande que cabe por un enlace, cabeceras incluidas. En Ethernet, 1500 bytes. Ver <a href="05-icmp-mtu.html">05 · ICMP y MTU</a>.</p>
+<h3 id="fragmentación">Fragmentación</h3>
+<p>Partir un paquete IP en trozos para que quepa por un enlace con MTU menor. Hoy casi no se usa: los equipos prefieren averiguar la MTU del camino y enviar paquetes que ya quepan. Ver <a href="05-icmp-mtu.html">05 · Retos</a>.</p>
+<h3 id="df">DF</h3>
+<p><em>Don't Fragment</em>: un bit de la cabecera IP que prohíbe a los routers fragmentar el paquete. Si no cabe, el router lo descarta y avisa con un ICMP <em>Frag needed</em>. Ver <a href="05-icmp-mtu.html">05, paso 4</a>.</p>
+<h3 id="pmtud">PMTUD</h3>
+<p><em>Path MTU Discovery</em>: cómo averigua un equipo la MTU más pequeña del camino. Envía con DF y, si un router le contesta <em>Frag needed (mtu = N)</em>, lo apunta y reduce el tamaño. Si alguien bloquea ese ICMP, aparece un "agujero negro". Ver <a href="05-icmp-mtu.html">05, paso 5</a>.</p>
+<h3 id="tcp">TCP</h3>
+<p><em>Transmission Control Protocol</em>: transporte <strong>con conexión</strong>. Antes de enviar datos abre la conexión con un saludo, numera los bytes, confirma lo recibido y reenvía lo perdido. Lo usan la web, SSH o el correo. Ver <a href="06-tcp-udp.html">06 · TCP y UDP</a>.</p>
+<h3 id="udp">UDP</h3>
+<p><em>User Datagram Protocol</em>: transporte <strong>sin conexión</strong>. Envía cada mensaje suelto, sin saludo ni confirmaciones: más simple y rápido, pero sin garantías. Lo usan DNS, DHCP, el vídeo o los juegos. Ver <a href="06-tcp-udp.html">06, paso 6</a>.</p>
+<h3 id="saludo-en-tres-pasos">Saludo en tres pasos</h3>
+<p><em>También:</em> <code>handshake</code> · <code>SYN</code> · <code>SYN-ACK</code></p>
+<p>Cómo se abre una conexión TCP: el cliente envía SYN, el servidor responde SYN-ACK y el cliente confirma con ACK. Ver <a href="06-tcp-udp.html">06, paso 4</a>.</p>
+<h3 id="rst">RST</h3>
+<p><em>Reset</em>: el segmento TCP que corta una conexión de golpe. Es lo que contesta un puerto cerrado a un SYN ("Connection refused"). Un puerto filtrado, en cambio, no contesta nada. Ver <a href="06-tcp-udp.html">06, paso 7</a>.</p>
+<h3 id="mss">MSS</h3>
+<p><em>Maximum Segment Size</em>: los datos máximos que caben en un segmento TCP. Cada lado anuncia el suyo en el SYN (MTU menos 40 bytes de cabeceras IP y TCP). Ver <a href="06-tcp-udp.html">06, paso 4</a>.</p>
+<h3 id="time-wait">TIME-WAIT</h3>
+<p>Estado en el que queda una conexión TCP ya cerrada, durante un minuto, en el lado que cerró primero: así un paquete retrasado de la conexión vieja no se confunde con una nueva. Ver <a href="06-tcp-udp.html">06, paso 5</a>.</p>
+<h3 id="puerto-efímero">Puerto efímero</h3>
+<p><em>También:</em> <code>puertos efímeros</code></p>
+<p>El puerto de origen, alto y al azar, que el sistema elige para cada conexión saliente (<code>58632</code>). El servidor escucha en un puerto fijo; el cliente, en uno efímero. Ver <a href="06-tcp-udp.html">06, paso 5</a>.</p>
+<h2 id="nat-y-firewall">NAT y firewall</h2>
+<h3 id="nftables">nftables</h3>
+<p><em>También:</em> <code>nft</code></p>
+<p>El firewall de Linux: tablas con cadenas, enganchadas a un punto del camino del paquete (<code>input</code>, <code>forward</code>, <code>output</code>, <code>prerouting</code>, <code>postrouting</code>), con reglas que filtran o traducen. Ver <a href="07-nat.html">07 · NAT</a>.</p>
+<h3 id="snat">SNAT</h3>
+<p><em>También:</em> <code>masquerade</code></p>
+<p>NAT de origen: el router cambia la IP de <strong>origen</strong> de lo que sale. <code>masquerade</code> es la versión que usa automáticamente la IP de la interfaz de salida. Ver <a href="07-nat.html">07, paso 4</a>.</p>
+<h3 id="dnat">DNAT</h3>
+<p>NAT de destino: el router cambia la IP de <strong>destino</strong> de lo que entra. Así se publica un servidor interno ("lo que llegue a mi puerto 80, a 10.10.2.10"). Ver <a href="07-nat.html">07, paso 6</a>.</p>
+<h3 id="conntrack">Conntrack</h3>
+<p><em>También:</em> <code>conntrack</code></p>
+<p>La tabla de seguimiento de conexiones del kernel: recuerda cada conexión que atraviesa el equipo y la traducción que se le hizo, para deshacerla en las respuestas. Es también la base de un firewall con estado. Ver <a href="07-nat.html">07, paso 5</a>.</p>
+<h3 id="arp-gratuito">ARP gratuito</h3>
+<p>Un anuncio ARP que nadie ha pedido: "la <code>10.10.1.254</code> está en esta MAC". Sirve para que los vecinos actualicen su caché tras un cambio de equipo o de tarjeta. Ver <a href="07-nat.html">07, paso 1</a>.</p>
+<h2 id="servicios">Servicios</h2>
+<h3 id="dora">DORA</h3>
+<p>Los cuatro mensajes con los que un equipo consigue IP por DHCP: Discover, Offer, Request y ACK. Ver <a href="08-dhcp.html">08, paso 3</a>.</p>
+<h3 id="préstamo-dhcp">Préstamo DHCP</h3>
+<p><em>También:</em> <code>lease</code> · <code>préstamos</code></p>
+<p>Una IP que el servidor DHCP presta a un equipo durante un tiempo. El cliente debe renovarlo antes de que caduque. El registro de préstamos dice qué MAC tenía cada IP. Ver <a href="08-dhcp.html">08, paso 5</a>.</p>
+<h3 id="dhcp-falso">DHCP falso</h3>
+<p><em>También:</em> <code>servidor DHCP falso</code> · <code>rogue DHCP</code></p>
+<p>Un servidor DHCP no autorizado en la red. Si contesta antes que el legítimo, decide la puerta de enlace y el DNS de las víctimas. La defensa es <em>DHCP snooping</em> en los switches. Ver <a href="08-dhcp.html">08 · Retos</a>.</p>
+<h3 id="servidor-autoritativo">Servidor autoritativo</h3>
+<p><em>También:</em> <code>autoritativo</code></p>
+<p>El servidor DNS que tiene los datos de una zona (<code>oficina.lab</code>) y responde de ella con la marca <code>aa</code>. De lo que no es suyo no responde. Ver <a href="09-dns.html">09, paso 1</a>.</p>
+<h3 id="registro-dns">Registro DNS</h3>
+<p><em>También:</em> <code>registros DNS</code></p>
+<p>Cada dato de una zona: A (nombre → IPv4), AAAA (→ IPv6), PTR (IP → nombre), CNAME (alias), MX (servidor de correo), TXT (texto libre). Ver <a href="09-dns.html">09, paso 1</a>.</p>
+<h3 id="nxdomain">NXDOMAIN</h3>
+<p>La respuesta DNS "ese nombre no existe". No es lo mismo que REFUSED ("no te contesto") ni que no recibir respuesta. Ver <a href="09-dns.html">09, paso 2</a>.</p>
+<h3 id="http">HTTP</h3>
+<p><em>HyperText Transfer Protocol</em>: el protocolo de la web. El cliente envía un método (<code>GET</code>, <code>POST</code>), una ruta y cabeceras; el servidor responde con un código de estado (<code>200</code>, <code>404</code>…), cabeceras y un cuerpo. En HTTP/1.1, todo es texto. Ver <a href="10-http-tls.html">10 · HTTP y TLS</a>.</p>
+<h3 id="tls">TLS</h3>
+<p><em>Transport Layer Security</em>: la capa que cifra una conexión TCP y comprueba la identidad del servidor con un certificado. HTTP sobre TLS es HTTPS, en el puerto 443. Ver <a href="10-http-tls.html">10, paso 5</a>.</p>
+<h3 id="https">HTTPS</h3>
+<p>HTTP dentro de una conexión TLS, en el puerto 443. Protege el contenido (ruta, cabeceras, datos), pero no los metadatos: IPs, tamaños y el nombre del sitio. Ver <a href="10-http-tls.html">10, paso 7</a>.</p>
+<h3 id="certificado">Certificado</h3>
+<p><em>También:</em> <code>certificados</code> · <code>certificado autofirmado</code></p>
+<p>Documento que une una clave pública a unos nombres (los del SAN), con fechas de validez y firmado por una CA o por sí mismo (autofirmado). El cliente comprueba la firma, las fechas y el nombre. Ver <a href="10-http-tls.html">10, paso 4</a>.</p>
+<h3 id="ca">CA</h3>
+<p><em>También:</em> <code>autoridad de certificación</code> · <code>autoridades de certificación</code></p>
+<p>Quien firma certificados. Los sistemas traen una lista de CA de confianza; un certificado firmado por una de ellas vale para todos. Ver <a href="10-http-tls.html">10 · Retos</a>.</p>
+<h3 id="sni">SNI</h3>
+<p><em>Server Name Indication</em>: el nombre del sitio que el cliente envía, en claro, al empezar TLS, para que el servidor sepa qué certificado presentar. Ver <a href="10-http-tls.html">10, paso 7</a>.</p>
+<h2 id="ipv6-vlans-y-enrutamiento">IPv6, VLANs y enrutamiento</h2>
+<h3 id="neighbor-discovery">Neighbor Discovery</h3>
+<p><em>También:</em> <code>ND</code> · <code>NDP</code></p>
+<p>El ARP de IPv6, hecho con mensajes ICMPv6: un equipo pregunta por una dirección (<em>Neighbor Solicitation</em>) y el dueño contesta con su MAC (<em>Neighbor Advertisement</em>). También lo usa para comprobar que nadie más tiene su dirección (DAD). Ver <a href="11-ipv6.html">11, paso 2</a>.</p>
+<h3 id="anuncio-de-router">Anuncio de router</h3>
+<p><em>También:</em> <code>RA</code> · <code>Router Advertisement</code></p>
+<p>Mensaje ICMPv6 (tipo 134) con el que un router dice «estoy aquí, y esta red usa este prefijo». Con él los equipos aprenden su ruta por defecto y construyen su dirección. Uno falso desvía el tráfico, como un DHCP falso. Ver <a href="11-ipv6.html">11, paso 4</a>.</p>
+<h3 id="slaac">SLAAC</h3>
+<p><em>Stateless Address Autoconfiguration</em>: el equipo construye su propia dirección IPv6 con el prefijo del anuncio de router y un identificador propio, sin servidor que lleve la cuenta. Ver <a href="11-ipv6.html">11, paso 4</a>.</p>
+<h3 id="doble-pila">Doble pila</h3>
+<p><em>También:</em> <code>dual stack</code></p>
+<p>Equipos y routers con IPv4 e IPv6 a la vez, cada una con sus direcciones y sus rutas. Es como conviven las dos versiones hoy. Ver <a href="11-ipv6.html">11, paso 5</a>.</p>
+<h3 id="vlan">VLAN</h3>
+<p><em>También:</em> <code>VLANs</code></p>
+<p>Una red de capa 2 separada dentro del mismo switch: los puertos de la VLAN 10 no ven a los de la VLAN 20, como si fueran dos switches. Para pasar de una a otra hace falta un router. Ver <a href="12-red-a-mano.html">12, paso 4</a>.</p>
+<h3 id="trunk">Trunk</h3>
+<p><em>También:</em> <code>802.1Q</code> · <code>puerto trunk</code></p>
+<p>Un puerto que lleva varias VLAN por el mismo cable, marcando cada trama con una etiqueta 802.1Q (el número de VLAN). Los puertos <em>de acceso</em>, en cambio, llevan una sola y sin etiqueta. Ver <a href="12-red-a-mano.html">12, paso 5</a>.</p>
+<h3 id="router-on-a-stick">Router-on-a-stick</h3>
+<p>Un router con un único cable al switch, en modo trunk, y una subinterfaz por VLAN (<code>eth0.10</code>, <code>eth0.20</code>). Enruta entre VLANs sin necesitar una interfaz física por cada una. Ver <a href="12-red-a-mano.html">12, paso 5</a>.</p>
+<h3 id="enrutamiento-dinámico">Enrutamiento dinámico</h3>
+<p>Los routers se cuentan entre ellos qué redes tienen y calculan sus rutas solos, en vez de escribirlas a mano (<em>rutas estáticas</em>). Si un enlace cae, recalculan. Ver <a href="13-ospf.html">13, paso 2</a>.</p>
+<h3 id="ospf">OSPF</h3>
+<p><em>Open Shortest Path First</em>: el protocolo de enrutamiento dinámico más usado dentro de una organización. Cada router conoce el mapa entero de la red y elige el camino de menor <strong>coste</strong>. Ver <a href="13-ospf.html">13, paso 3</a>.</p>
+<h3 id="frr">FRR</h3>
+<p><em>También:</em> <code>FRRouting</code></p>
+<p>Software libre de enrutamiento para Linux (OSPF, BGP y otros). Se configura con <code>vtysh</code>, con una sintaxis parecida a la de los routers comerciales. Ver <a href="13-ospf.html">13, paso 3</a>.</p>
+<h3 id="coste-ospf">Coste OSPF</h3>
+<p><em>También:</em> <code>coste</code></p>
+<p>El precio que OSPF le pone a cada enlace. Una ruta cuesta la suma de sus enlaces, y gana la más barata. Así se marca un enlace como principal (coste bajo) y otro como respaldo (coste alto). Ver <a href="13-ospf.html">13, paso 3</a>.</p>
+<h3 id="adyacencia">Adyacencia</h3>
+<p><em>También:</em> <code>vecino OSPF</code> · <code>Full</code></p>
+<p>Dos routers OSPF que se saludan (<em>hello</em>) y han intercambiado su mapa de la red. En <code>show ip ospf neighbor</code> aparecen en estado <code>Full</code>. Si dejan de llegar saludos durante el <em>dead interval</em>, el vecino se da por caído. Ver <a href="13-ospf.html">13, paso 4</a>.</p>
+<h3 id="reconvergencia">Reconvergencia</h3>
+<p><em>También:</em> <code>convergencia</code></p>
+<p>El tiempo que tarda la red en recalcular sus rutas tras un cambio, como un enlace que cae. Mientras dura, se pierden paquetes. Ver <a href="13-ospf.html">13, paso 6</a>.</p>
+<h2 id="rendimiento-y-diagnóstico">Rendimiento y diagnóstico</h2>
+<h3 id="latencia">Latencia</h3>
+<p>Cuánto tarda un paquete en ir y volver (RTT). La mide <code>ping</code>. Depende de la distancia y de las colas por las que pasa, no del ancho de banda. Ver <a href="14-diagnostico.html">14, paso 1</a>.</p>
+<h3 id="caudal">Caudal</h3>
+<p><em>También:</em> <code>throughput</code></p>
+<p>Cuántos datos por segundo pasan de verdad de un extremo a otro. Lo mide <code>iperf3</code>. Nunca supera el ancho de banda del enlace más lento, y con pérdida y latencia TCP se queda muy por debajo. Ver <a href="14-diagnostico.html">14, paso 1</a>.</p>
+<h3 id="jitter">Jitter</h3>
+<p>Cuánto varía la latencia de un paquete a otro. Para descargar da igual, pero estropea una llamada o un vídeo en directo. <code>iperf3 -u</code> lo mide. Ver <a href="14-diagnostico.html">14, paso 3</a>.</p>
+<h3 id="netem">Netem</h3>
+<p><em>También:</em> <code>tc netem</code></p>
+<p>Una cola de <code>tc</code> que imita una WAN: añade retardo, limita el ancho de banda y pierde o desordena paquetes a propósito. Sirve para probar cómo responde una aplicación a una red mala. Ver <a href="14-diagnostico.html">14, paso 2</a>.</p>
+<h3 id="línea-base">Línea base</h3>
+<p>Las medidas de un enlace en condiciones normales (latencia, caudal, pérdida). Sin ellas no se sabe qué es «lento» ni qué es «raro». Ver <a href="14-diagnostico.html">14, paso 1</a>.</p>
+<h3 id="matriz-de-conectividad">Matriz de conectividad</h3>
+<p>La lista de quién tiene que llegar a quién (y quién no), servicio a servicio. Es la forma de especificar y comprobar una red: le importa que el tráfico llegue, no por dónde va. Ver <a href="15-reto-sede2.html">15 · Reto</a>.</p>
+<h2 id="captura-de-tráfico">Captura de tráfico</h2>
+<h3 id="tcpdump">tcpdump</h3>
+<p>Captura los paquetes que pasan por una interfaz y los muestra o los guarda en un archivo pcap. <code>-n</code> no traduce direcciones, <code>-e</code> muestra las MAC y <code>-v</code> las cabeceras completas. Ver <a href="03-capa2.html">03, paso 6</a>.</p>
+<h3 id="pcap">Pcap</h3>
+<p><em>También:</em> <code>.pcap</code> · <code>pcap</code></p>
+<p>El formato estándar de los archivos de captura. Lo leen <code>tcpdump -r</code>, <code>tshark</code> y Wireshark. Ver <a href="03-capa2.html">03, paso 6</a>.</p>
+<h3 id="bpf">BPF</h3>
+<p><em>Berkeley Packet Filter</em>: el lenguaje de los filtros de captura (<code>arp</code>, <code>icmp</code>, <code>host 10.10.1.20</code>, <code>port 53</code>). El kernel lo aplica antes de copiar nada, así que filtrar es barato. Ver <a href="03-capa2.html">03, paso 6</a>.</p>
+    </article>
+    <details class="toc" open><summary>En esta página</summary><ol><li><a href="#modelos-y-capas">Modelos y capas</a></li><li><a href="#interfaces-y-direcciones">Interfaces y direcciones</a></li><li><a href="#rutas-y-equipos-de-red">Rutas y equipos de red</a></li><li><a href="#protocolos">Protocolos</a></li><li><a href="#transporte">Transporte</a></li><li><a href="#nat-y-firewall">NAT y firewall</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#ipv6-vlans-y-enrutamiento">IPv6, VLANs y enrutamiento</a></li><li><a href="#rendimiento-y-diagnóstico">Rendimiento y diagnóstico</a></li><li><a href="#captura-de-tráfico">Captura de tráfico</a></li></ol></details>
+    
+    <nav class="pager"><a class="prev" href="cheatsheet.html"><small>← Anterior</small>Cheat sheet</a><a class="next" href="troubleshooting.html"><small>Siguiente →</small>Troubleshooting</a></nav>
+    <p class="src">Fuente: <code>docs/md/glosario.md</code> · Esta página se genera con <code>python3 scripts/build-docs.py</code> · <a href="diseno.html">Diseño</a></p>
+  </main>
+</div>
+<script>window.LAB_ID="redes-linux";window.LAB_STEPS={"00-conceptos": 0, "00b-laboratorio": 8, "01-tu-maquina": 8, "02-subredes": 7, "03-capa2": 8, "04-router": 8, "05-icmp-mtu": 6, "06-tcp-udp": 7, "07-nat": 7, "08-dhcp": 5, "09-dns": 6, "10-http-tls": 8, "11-ipv6": 5, "12-red-a-mano": 5, "13-ospf": 7, "14-diagnostico": 6, "15-reto-sede2": 3, "cheatsheet": 0, "glosario": 0, "troubleshooting": 0, "facilitador": 0};</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
