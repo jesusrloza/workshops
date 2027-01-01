@@ -151,6 +151,79 @@ El plugin lo deja activo en todas las sesiones. Con `npx skills` lo llamas tú o
 
 **Instalación, en cualquier agente:** `npx skills add vercel-labs/agent-skills --skill web-design-guidelines`. Si usas React, el mismo repo trae `vercel-react-best-practices`.
 
+## Repartir el gasto entre modelos
+
+¿Se acerca el límite de tu plan? La pregunta habitual es si hay un skill que lo detecte y siga con modelos gratuitos. **No encontramos ninguno con buena reputación, y hay un motivo:** un skill son instrucciones que lee el modelo. Cuando el límite salta, ya no hay modelo que las lea. El relevo tiene que estar **fuera** (un router) o hacerse **antes** (delegar).
+
+Estas piezas no son skills sueltos, pero resuelven el problema. De menos a más invasivo:
+
+| Opción | Qué hace | ¿Salta sola en el límite? | Reputación | Probado |
+|---|---|---|---|---|
+| `/model opusplan` | Opus planea y Sonnet implementa | no | de serie en Claude Code | documentación |
+| [OpenCode con un modelo gratuito](#delegar-en-opencode) | implementa lo que otro modelo decidió | no: lo lanzas tú o tu agente | OpenCode es muy usado | ✔ usado |
+| [codex-plugin-cc](#codex-plugin-cc) | Claude Code le pasa tareas a Codex | no | 36 mil estrellas, de OpenAI | documentación |
+| [claude-code-router](#claude-code-router) | desvía las peticiones a otros proveedores | sí, si lo configuras | 39 mil estrellas | documentación |
+| 9router | suscripción, luego barato, luego gratis | sí | 34 mil estrellas, con avisos de seguridad graves | no lo recomendamos |
+
+> ⚠️ `--fallback-model`, de Claude Code, **no** sirve para esto: cambia de modelo si el tuyo está caído o saturado, pero no por límite de uso, según [su documentación](https://code.claude.com/docs/en/model-config).
+
+### Delegar en OpenCode
+
+El modelo bueno decide y uno gratuito escribe. Sirve hoy, sin instalar ningún skill:
+
+1. Con tu mejor modelo: «No programes. Escribe en `PLAN.md` las decisiones, tan concretas que un modelo más sencillo pueda implementarlas sin decidir nada».
+2. Con el gratuito, en una rama: que lo implemente.
+3. Otra vez con el bueno: que revise **el diff**, no el proyecto entero.
+
+El paso 2, en la terminal:
+
+```text
+opencode models | grep free
+opencode run -m opencode/deepseek-v4.1-flash-free "Lee PLAN.md e impleméntalo tal cual. Ejecuta npm test."
+```
+
+Probamos el encargo del [01](../../exercises/01-menos-codigo/README.md) con tres modelos gratuitos:
+
+| Modelo gratuito | Resultado |
+|---|---|
+| DeepSeek V4.1 Flash | 2 de 2 bien, con pruebas, en 20 y 30 s. 56 y 40 líneas: convendría sumarle ponytail |
+| Nemotron 3.5 Lightning | 1 de 2: una vez terminó bien en casi 5 minutos; la otra la cortamos a los 110 s |
+| GLM 5.3 Flash | no estaba disponible |
+
+Ese es el trato: gratis, pero la lista cambia y a veces no responde.
+
+También probamos el reparto completo con la página del [03](../../exercises/03-interfaz/README.md): Opus con `--effort high` y frontend-design escribió el diseño, y DeepSeek V4.1 Flash lo programó:
+
+![Página diseñada por Opus y programada por un modelo gratuito: cielo azul marino en franjas que amanece en amarillo, un pan con una espiga, y los datos que faltan marcados entre corchetes](../assets/capturas/web-reparto.png)
+
+Es la más propia de todas las que hicimos, salió sin avisos del detector y **dejó marcados los datos que faltaban** en lugar de inventarlos, porque el encargo lo pedía. Pero mira el precio: solo el diseño costó **0.75 USD**, y Sonnet había hecho la página entera por 0.24. Repartir mejora el resultado; **ahorra solo si lo que delegas es mucho más grande que el plan**.
+
+- **Úsalo:** en tareas acotadas, con pruebas que digan si salió bien.
+- **No lo uses:** con código privado o de tu trabajo sin leer antes las condiciones. [OpenCode avisa](https://opencode.ai/docs/zen/) de que algunos modelos gratuitos usan los datos para mejorar; de DeepSeek V4.1 Flash dice que no los conserva.
+
+### codex-plugin-cc
+
+[openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc) · de OpenAI
+
+- **Cómo funciona:** `/codex:rescue` le pasa una tarea a Codex sin salir de Claude Code, y `/codex:review` le pide una revisión.
+- **Valor:** gasta el límite de **otra** cuenta tuya, la de ChatGPT (vale la gratuita), y te da una segunda opinión de otro modelo.
+- **No lo uses:** si no tienes cuenta de ChatGPT o no quieres que tu código pase por dos empresas.
+
+**Instalación en Claude Code:** `/plugin marketplace add openai/codex-plugin-cc`, `/plugin install codex@openai-codex` y `/codex:setup`.
+
+### claude-code-router
+
+[musistudio/claude-code-router](https://github.com/musistudio/claude-code-router)
+
+- **Cómo funciona:** un servidor en tu máquina entre tu agente y los proveedores. Tú pones las claves y el orden de relevo.
+- **Valor:** es lo más parecido a «cuando se acabe uno, sigue con otro».
+- **Úsalo:** con **claves de API** propias de otros proveedores.
+- **No lo uses:** para pasar por él tu suscripción de Claude sin leer antes [las condiciones](https://code.claude.com/docs/en/legal-and-compliance). El acceso con suscripción está pensado para Claude Code y las apps de Anthropic, y un tercero no puede encaminar peticiones con ella en nombre de sus usuarios.
+
+**Instalación:** `npm install -g @musistudio/claude-code-router@latest`, o su app de escritorio.
+
+**Por qué no 9router:** hace justo lo que se busca, pero guarda las credenciales de todas tus cuentas y, entre junio y diciembre de 2026, publicó 18 [avisos de seguridad](https://github.com/decolua/9router/security/advisories) altos o críticos, uno de ellos por robo completo de credenciales.
+
 ## Encontrar más
 
 - [skills.sh](https://skills.sh): buscador y clasificación por instalaciones. También `npx skills find TEMA`.

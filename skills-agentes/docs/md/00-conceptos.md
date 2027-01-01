@@ -29,6 +29,7 @@ No necesitas uno de cada. Empieza por **lo que más te molesta hoy** de tu agent
 | da por bueno lo que no probó | pstack o superpowers | [02](../../exercises/02-metodo-y-memoria/README.md) |
 | hace páginas que se parecen todas | frontend-design, impeccable | [03](../../exercises/03-interfaz/README.md) |
 | usa JavaScript para lo que el navegador ya hace | modern-web-guidance | [03](../../exercises/03-interfaz/README.md) |
+| agota el límite de tu plan | repartir el trabajo con otros modelos | [fichas](cheatsheet.md#repartir-el-gasto-entre-modelos) |
 
 ## Cómo se instalan
 
