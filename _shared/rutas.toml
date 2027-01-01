@@ -21,4 +21,4 @@ steps = ["seguridad-contenedores", "Observabilidad de contenedores", "Kubernetes
 
 [[ruta]]
 name = "Ingeniería con agentes"
-steps = ["ingenieria-agentes", "fabrica", "Decidir y hacer cumplir: arquitectura, lenguaje y costo", "Explicar y colaborar"]
+steps = ["skills-agentes", "ingenieria-agentes", "fabrica", "Decidir y hacer cumplir: arquitectura, lenguaje y costo", "Explicar y colaborar"]

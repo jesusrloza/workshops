@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 210" role="img" aria-labelledby="t-carga" class="diagram"><title id="t-carga">Carga progresiva: la descripción siempre está en contexto; el cuerpo entra cuando la tarea lo pide; los archivos, solo si el cuerpo los nombra</title><style>
+.d-bg{fill:var(--dg-bg,#f8fafc)}
+.d-box{fill:var(--dg-box,#ffffff);stroke:var(--dg-line,#94a3b8);stroke-width:1.5}
+.d-p{fill:var(--dg-p-fill,#ede9fe);stroke:var(--dg-p,#7c3aed);stroke-width:1.5}
+.d-t{fill:var(--dg-t-fill,#ccfbf1);stroke:var(--dg-t,#0d9488);stroke-width:1.5}
+.d-a{fill:var(--dg-a-fill,#fef3c7);stroke:var(--dg-a,#d97706);stroke-width:1.5}
+.d-r{fill:var(--dg-r-fill,#fee2e2);stroke:var(--dg-r,#dc2626);stroke-width:1.5}
+.d-zone{fill:none;stroke:var(--dg-line,#94a3b8);stroke-width:1.5;stroke-dasharray:6 4}
+.d-zp{fill:none;stroke:var(--dg-p,#7c3aed);stroke-width:2;stroke-dasharray:7 4}
+.d-txt{fill:var(--dg-text,#0f172a);font:600 14px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-sm{fill:var(--dg-text,#0f172a);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-mono{fill:var(--dg-text,#0f172a);font:500 12px ui-monospace,'JetBrains Mono',Menlo,monospace}
+.d-mut{fill:var(--dg-muted,#64748b);font:400 12px 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif}
+.d-ttl{fill:var(--dg-muted,#64748b);font:700 11px 'Atkinson Hyperlegible Next',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.d-arr{stroke:var(--dg-arrow,#475569);stroke-width:1.8;fill:none}
+.d-arrp{stroke:var(--dg-p,#7c3aed);stroke-width:2;fill:none}
+.d-head{fill:var(--dg-arrow,#475569)}
+.d-headp{fill:var(--dg-p,#7c3aed)}
+.d-arrok{stroke:var(--dg-ok,#15803d);stroke-width:2;fill:none}
+.d-arrno{stroke:var(--dg-r,#dc2626);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.d-headok{fill:var(--dg-ok,#15803d)}
+.d-headno{fill:var(--dg-r,#dc2626)}
+.d-ico{fill:none;stroke:var(--dg-text,#0f172a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.d-ico-ok{stroke:var(--dg-ok,#15803d)}
+.d-ico-no{stroke:var(--dg-r,#dc2626)}
+</style><defs><marker id="hn-carga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="tn-carga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="hp-carga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="tp-carga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headp"/></marker><marker id="hok-carga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="tok-carga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headok"/></marker><marker id="hno-carga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker><marker id="tno-carga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-headno"/></marker></defs><rect width="860" height="210" rx="14" class="d-bg"/><rect x="20" y="50" width="250" height="100" rx="10" class="d-p"/><text x="145.0" y="90.0" class="d-txt" text-anchor="middle">1 · Descripción</text><text x="145.0" y="108.0" class="d-mut" text-anchor="middle">siempre en contexto</text><text x="145.0" y="124.0" class="d-mut" text-anchor="middle">unas líneas por skill</text><line x1="271" y1="100" x2="303" y2="100" class="d-arr" marker-end="url(#hn-carga)"/><rect x="305" y="50" width="250" height="100" rx="10" class="d-box"/><text x="430.0" y="90.0" class="d-txt" text-anchor="middle">2 · SKILL.md</text><text x="430.0" y="108.0" class="d-mut" text-anchor="middle">cuando la tarea lo pide</text><text x="430.0" y="124.0" class="d-mut" text-anchor="middle">ponytail: 3.5 KB</text><line x1="556" y1="100" x2="588" y2="100" class="d-arr" marker-end="url(#hn-carga)"/><rect x="590" y="50" width="250" height="100" rx="10" class="d-box"/><text x="715.0" y="90.0" class="d-txt" text-anchor="middle">3 · Scripts y guías</text><text x="715.0" y="108.0" class="d-mut" text-anchor="middle">si SKILL.md los nombra</text><text x="715.0" y="124.0" class="d-mut" text-anchor="middle">sin límite: no ocupan hasta leerse</text><text x="430" y="30" class="d-mut" text-anchor="middle">de lo que siempre pesa a lo que casi nunca pesa</text><text x="430" y="185" class="d-sm" text-anchor="middle">Por eso puedes tener varios instalados, y por eso la descripción decide si se usan.</text></svg>

@@ -36,6 +36,7 @@ Están hechos para compartirse: síguelos por tu cuenta, impártelos con tu equi
 | <img src="docs/portada/ingenieria-agentes.svg" width="44" alt=""> | **[Ingeniería con agentes](ingenieria-agentes/README.md)**<br>Pruebas como contrato, skills, hooks, MCP, trabajo en paralelo y costo por tarea | ~8–10 h | disponible |
 | <img src="docs/portada/html-agentes.svg" width="44" alt=""> | **[HTML efectivo con agentes](html-agentes/README.md)**<br>Pedir páginas para explorar, revisar y explicar, con un catálogo de 31 prompts | ~6 h | en construcción |
 | <img src="docs/portada/fabrica.svg" width="44" alt=""> | **[Fábrica de software con agentes](fabrica/README.md)**<br>Spec, cola de tareas, revisión por riesgo y medición de resultados | ~10 h | en construcción |
+| <img src="docs/portada/skills-agentes.svg" width="44" alt=""> | **[Skills que valen la pena](skills-agentes/README.md)**<br>Guía breve: ponytail, brainmaxxing, pstack, superpowers y los de interfaces, probados con y sin | ~1.5 h | disponible |
 
 ¿No sabes por dónde empezar? **Podman Lab** es la base de varios talleres, y **Redes Linux** solo pide saber moverte en la terminal. Lo que viene está en el [ROADMAP](docs/ROADMAP.md).
 

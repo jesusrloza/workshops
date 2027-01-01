@@ -31,6 +31,7 @@ Talleres que pueden seguir el formato del [taller de Podman](../podman/README.md
 | **10 · Ingeniería con agentes** | Serie de tres talleres, el primero disponible, el segundo en construcción | Programar con agentes sin perder el control: verificar con pruebas, decidir arquitectura, lenguaje y costo, y explicarlo bien | Alto |
 | **11 · HTML efectivo con agentes** | Taller completo y un catálogo-chuleta (ya disponible) | **Prioridad alta, sin requisitos:** pedirle al agente páginas que se leen (planes, revisiones, diagramas, explicadores, editores). Mejora cómo hacemos las guías y los diagramas de todos los talleres | Medio |
 | **12 · Fábrica de software con agentes** | Taller completo, en construcción (00–03) | **Prioridad alta:** el día a día cuando los agentes escriben y revisan casi todo: qué escribe la persona, qué revisa y cómo se monta y se mide la fábrica. Necesita la 10a y la 11 | Alto |
+| **13 · Skills que valen la pena** ✅ | Guía breve, disponible | Los skills para agentes que más aprecia la comunidad, probados con y sin: qué hacen, cómo se instalan y cuándo usarlos. Sin requisitos | Bajo |
 | Después | Kubernetes local, CI/CD, Git… | Ver [más ideas](#más-ideas) | — |
 
 **Sobre el orden.** Los talleres dependen unos de otros para *cursarse*, no para *construirse*:
@@ -559,6 +560,20 @@ Tiene que servir a los tres talleres: pruebas y agentes (10a), arquitectura, len
 | 09 | Reto: medir dos fábricas | La misma tanda de tareas con el enfoque «una sesión por tarea» y con una cadena de roles fijos; comparar costo, minutos de persona y holdout superado | Las dos corridas tienen sus números; el informe compara con datos |
 
 **Comunes a todos los `check.sh`:** los del agente no pueden cambiar sus propias comprobaciones (deny sobre `check.sh`, el hook y las pruebas de aceptación), y cada ejercicio anota su costo real.
+
+## Fase 13 · 🧩 Skills que valen la pena
+
+**Estado:** disponible (1-1-2027). **Duración:** ~1.5 h. **Carpeta:** `skills-agentes/`. Sin requisitos y sin depender de un agente ni de una empresa. Escribir un skill propio se enseña en la 10a (03); aquí se eligen, se instalan y se comparan los de otros.
+
+| # | Módulo | Qué se aprende | Qué verifica `check.sh` |
+|---|---|---|---|
+| 00 | Qué es un skill y cómo elegirlo | Carga progresiva, los dos caminos de instalación, qué leer antes de fiarse | — |
+| 01 | Menos código | El mismo encargo con y sin ponytail | las dos ramas cumplen el encargo y pasan sus pruebas |
+| 02 | Método y memoria | Una corrección que sobrevive a la sesión (brainmaxxing); cuándo usar pstack, superpowers o los de Matt Pocock | la nota existe, está en el índice y otra sesión la aplica |
+| 03 | Mejores interfaces | La misma página con y sin frontend-design; el detector de impeccable; las guías de modern-web-guidance | las dos páginas son un solo archivo y pasaron por el detector |
+| — | Fichas | Nueve skills o colecciones: cómo funcionan, cuándo sí, cuándo no e instalación | — |
+
+**Mantenimiento:** los comandos y las cifras cambian rápido; revisar las fichas cada pocos meses.
 
 ## Más ideas
 

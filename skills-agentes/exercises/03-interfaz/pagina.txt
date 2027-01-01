@@ -1,0 +1,1 @@
+Diseña la página de inicio de la Panadería La Espiga en un solo archivo HTML, con el CSS y el JS dentro, sin recursos externos ni imágenes. Es una panadería de barrio de masa madre: hornea de noche, abre a las 7 y cierra los lunes. Secciones: portada, panes de hoy (cinco, con precio en pesos), cómo encargar y horario. En español.

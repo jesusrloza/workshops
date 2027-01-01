@@ -41,9 +41,14 @@ def colors(c: dict) -> tuple[str, str]:
     return t.get("accent", ["", "#a78bfa"])[1], t.get("accent-soft", ["", "#2a2050"])[1]
 
 
+def board_h(shops: list[dict]) -> int:
+    """Alto del tablero: filas de tres fichas; con tres filas o menos, 420."""
+    return max(420, 36 + 128 * -(-len(shops) // 3))
+
+
 def board(shops: list[dict]) -> str:
     """El tablero de herramientas: una ficha colgada por taller. Punteada si está en construcción."""
-    out = [f'<circle cx="{x}" cy="{y}" r="2.5" fill="#fff" opacity=".13"/>' for y in range(20, 420, 38) for x in range(20, 740, 38)]
+    out = [f'<circle cx="{x}" cy="{y}" r="2.5" fill="#fff" opacity=".13"/>' for y in range(20, board_h(shops), 38) for x in range(20, 740, 38)]
     for i, c in enumerate(shops):
         x, y, (fg, bg) = 14 + i % 3 * 242, 34 + i // 3 * 128, colors(c)
         dash = "" if c.get("status") == "disponible" else ' stroke-dasharray="7 6"'
@@ -62,13 +67,14 @@ def images(shops: list[dict]) -> None:
     out = REPO / "docs" / "portada"
     out.mkdir(exist_ok=True)
     font = base64.b64encode((SHARED / "assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2").read_bytes()).decode()
+    h = board_h(shops)
     (out / "portada.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="t">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {h}" role="img" aria-labelledby="t">'
         f'<title id="t">Talleres para aprender haciendo: {html.escape(", ".join(c["name"] for c in shops))}</title>'
         f"<style>@font-face{{font-family:A;src:url(data:font/woff2;base64,{font});font-weight:200 800}}text{{font-family:A,system-ui,sans-serif}}</style>"
-        '<rect width="1200" height="420" rx="18" fill="#1b1533"/>'
+        f'<rect width="1200" height="{h}" rx="18" fill="#1b1533"/><g transform="translate(0 {(h - 420) // 2})">'
         '<text fill="#fff" font-weight="750" font-size="76" letter-spacing="-2"><tspan x="48" y="150">Aprende</tspan><tspan x="48" y="228">haciendo</tspan></text>'
-        '<text fill="#d9d2f0" font-size="25"><tspan x="50" y="284">Talleres prácticos en español.</tspan><tspan x="50" y="318">Ejecuta, comprueba y repite.</tspan></text>'
+        '<text fill="#d9d2f0" font-size="25"><tspan x="50" y="284">Talleres prácticos en español.</tspan><tspan x="50" y="318">Ejecuta, comprueba y repite.</tspan></text></g>'
         f'<g transform="translate(446 0)">{board(shops)}</g></svg>\n')
     for c in shops:
         fg, bg = colors(c)
@@ -150,7 +156,7 @@ def main() -> None:
   tu trabajo. Son libres: úsalos, compártelos o impártelos con tu equipo.</p>
   <p><a href="https://github.com/jesusrloza/workshops">Ver el repositorio en GitHub</a></p>
   </div>
-  <svg viewBox="0 0 740 420" aria-hidden="true">{board(shops)}</svg>
+  <svg viewBox="0 0 740 {board_h(shops)}" aria-hidden="true">{board(shops)}</svg>
 </section>
 {"".join(sections)}
 <p>Próximos talleres e ideas: <a href="docs/ROADMAP.md">docs/ROADMAP.md</a>.</p>

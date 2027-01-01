@@ -1,0 +1,53 @@
+# Configuración del taller para las herramientas compartidas de _shared/
+id = "skills-agentes"
+name = "Skills que valen la pena"
+icon = "puzzle"   # ícono de Lucide (_shared/lucide.json)
+summary = "Guía breve: los skills para agentes que más aprecia la comunidad, qué hace cada uno, cómo se instala y cuándo usarlo. Con pruebas reales, con y sin el skill"
+level = "Inicial (basta con usar un agente de código)"
+duration = "~1.5 h"
+status = "disponible"
+red = "online"   # usa un modelo en la nube y descarga los skills
+
+[home]
+eyebrow = "Guía breve · para cualquier agente"
+title_html = "Skills que valen la pena, <em>probados.</em>"
+lead_html = """Ponytail, brainmaxxing, pstack, superpowers, modern-web-guidance… Aquí ves qué hace cada uno, con el mismo encargo hecho con y sin él. Sirven en Claude Code, Codex, OpenCode y otros.
+  Si solo quieres elegir e instalar, ve directo a las <a href="cheatsheet.html">fichas</a>."""
+first_check = "exercises/01-menos-codigo/check.sh"
+
+[docs]
+prompts = []
+
+# Paleta del taller: verde lima, entre el ámbar de la fábrica y el verde de Ingeniería con agentes.
+# El build revisa el contraste (docs/diseno.html).
+[theme]
+accent      = ["#4d7c0f", "#84cc16"]
+accent-soft = ["#ecfccb", "#24330b"]
+accent-text = ["#3f6212", "#bef264"]
+code-prompt = ["#84cc16", "#84cc16"]
+goal        = ["#4d7c0f", "#84cc16"]
+goal-bg     = ["#f7fee7", "#1c260b"]
+
+[[groups]]
+name = "Empieza aquí"
+pages = ["00-conceptos"]
+
+[[groups]]
+name = "Pruébalos"
+pages = ["01-menos-codigo", "02-metodo-y-memoria", "03-interfaz"]
+
+[[groups]]
+name = "Referencia"
+pages = ["cheatsheet", "glosario"]
+
+[icons]
+"00-conceptos" = "brain"
+"01-menos-codigo" = "ruler"
+"02-metodo-y-memoria" = "refresh-cw"
+"03-interfaz" = "palette"
+cheatsheet = "clipboard-list"
+glosario = "book-open"
+
+[test]
+slow = 'claude -p|npx '
+expected_errors = []

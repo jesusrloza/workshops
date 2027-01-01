@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panadería La Espiga · Encargos</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <h1>Encarga tu pan</h1>
+  <form id="encargo">
+    <label>Nombre <input name="nombre" required></label>
+    <label>Piezas <input name="piezas" type="number" min="1" max="50" value="1" required></label>
+    <button>Encargar</button>
+  </form>
+  <p id="aviso" role="status"></p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
